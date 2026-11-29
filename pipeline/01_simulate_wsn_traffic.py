@@ -152,6 +152,27 @@ def generate_wsn_attack_dataset(n_samples=80_000, random_seed=42):
     df['Control_Trust'] = np.round(df['Control_Trust'], 4)
     df['Is_Attack'] = (df['Attack_Type'] != 'Normal').astype(int)
     
+    # 5. Cluster & Observation Window Architecture (5 Clusters, LEACH Routing)
+    cluster_ch_map = {1: 10, 2: 30, 3: 50, 4: 70, 5: 90}
+    df['Cluster_ID'] = ((df['Node_ID'] - 1) // 20) + 1
+    df['who_CH'] = df['Cluster_ID'].map(cluster_ch_map)
+    df['Is_CH'] = (df['Node_ID'] == df['who_CH']).astype(int)
+    df['Window'] = np.clip(np.ceil(df['Time'] / 360.0).astype(int), 1, 10)
+    df['Suspicion_Score'] = np.round(1.0 - df['Composite_Trust'], 4)
+    
+    # 6. Automated Security Defense States
+    def assign_security_state(t):
+        if t >= 0.75:
+            return 'NORMAL'
+        elif t >= 0.55:
+            return 'SUSPICIOUS'
+        elif t >= 0.40:
+            return 'VERIFICATION'
+        else:
+            return 'ISOLATION_CANDIDATE'
+            
+    df['Security_State'] = df['Composite_Trust'].apply(assign_security_state)
+    
     return df
 
 if __name__ == '__main__':
