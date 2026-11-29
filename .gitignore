@@ -2,3 +2,6 @@
 /data.txt
 /dataset.csv
 /Data/dataset_wsn.csv
+/backend/node_modules/
+/backend/package.json
+/backend/package-lock.json
