@@ -1,0 +1,18 @@
+{
+  "project": "AEGIS-WSN",
+  "dataset": "Intel Berkeley Lab sensor readings",
+  "model": "Dense autoencoder",
+  "fault_types": [
+    "spike",
+    "drift",
+    "stuck-at",
+    "missing"
+  ],
+  "status": "Preliminary controlled experiments",
+  "limitations": [
+    "Fault injections require further validation",
+    "Temporal detector has false positives",
+    "Missingness detector was tested separately",
+    "Combined response states are not yet validated"
+  ]
+}
