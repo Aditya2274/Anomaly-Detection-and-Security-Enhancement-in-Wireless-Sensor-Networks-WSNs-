@@ -1,0 +1,31 @@
+==============================================================================
+AT-TERF STRESS TEST ON SIMULATOR v2 (on/off attackers, 7% interference windows)
+2026-12-03 02:45:31 | classifier models/terf_wsn_model.joblib
+Deviation monitor: baseline 0.8810 +/- 0.0867, z threshold 4.035, window 20, calibrated on 360 honest nodes (seed 2027) for 1% node FPR
+CUSUM baseline: k = 0.0434 (0.5 sigma0), h = 1.1207, same calibration nodes and target
+==============================================================================
+
+RECORD LEVEL (%)
+                                dataset              engine           alert_rule  precision  recall    f1  record_fpr  fpr_honest_nodes  fp_share_on_malicious_inactive  fpr_interference_windows
+original v2 run (5 clusters, seed 2026)  AT-TERF (original) any non-NORMAL state      80.75   92.82 86.37        5.49              5.29                           27.88                     78.20
+original v2 run (5 clusters, seed 2026)  AT-TERF (original)  ISOLATION_CANDIDATE      99.38   75.12 85.56        0.12              0.02                           85.71                      1.66
+original v2 run (5 clusters, seed 2026) AT-TERF + deviation any non-NORMAL state      71.49   99.06 83.05        9.80              5.29                           59.59                     78.67
+original v2 run (5 clusters, seed 2026) AT-TERF + deviation  ISOLATION_CANDIDATE      83.27   93.16 87.94        4.64              0.02                           99.64                      5.69
+original v2 run (5 clusters, seed 2026) CUSUM (trust) alone CUSUM alarm (S >= h)      80.05   93.90 86.42        5.81              0.00                          100.00                      6.64
+  large v2 run (60 clusters, seed 2028)  AT-TERF (original) any non-NORMAL state      80.12   88.60 84.14        5.45              5.46                           24.92                     77.23
+  large v2 run (60 clusters, seed 2028)  AT-TERF (original)  ISOLATION_CANDIDATE      99.65   67.03 80.15        0.06              0.02                           76.19                      0.83
+  large v2 run (60 clusters, seed 2028) AT-TERF + deviation any non-NORMAL state      71.03   98.35 82.48        9.94              5.49                           58.63                     78.16
+  large v2 run (60 clusters, seed 2028) AT-TERF + deviation  ISOLATION_CANDIDATE      83.01   92.32 87.42        4.68              0.04                           99.32                      4.88
+  large v2 run (60 clusters, seed 2028) CUSUM (trust) alone CUSUM alarm (S >= h)      78.76   93.15 85.35        6.22              0.02                           99.78                      6.25
+
+NODE LEVEL
+                                dataset              engine  malicious_flagged  malicious_nodes  median_delay_windows  honest_flagged  honest_nodes  malicious_flagged_before_attack_start                                                                      per_attack_flagged
+original v2 run (5 clusters, seed 2026)  AT-TERF (original)                 20               20                   2.0               1            30                                      0         {'Blackhole': '3/3', 'Flooding': '2/2', 'Grayhole': '7/7', 'Scheduling': '8/8'}
+original v2 run (5 clusters, seed 2026) AT-TERF + deviation                 20               20                   2.0               1            30                                      1         {'Blackhole': '3/3', 'Flooding': '2/2', 'Grayhole': '7/7', 'Scheduling': '8/8'}
+original v2 run (5 clusters, seed 2026) CUSUM (trust) alone                 20               20                   3.5               0            30                                      0         {'Blackhole': '3/3', 'Flooding': '2/2', 'Grayhole': '7/7', 'Scheduling': '8/8'}
+  large v2 run (60 clusters, seed 2028)  AT-TERF (original)                240              240                   2.0              10           360                                      1 {'Blackhole': '58/58', 'Flooding': '59/59', 'Grayhole': '59/59', 'Scheduling': '64/64'}
+  large v2 run (60 clusters, seed 2028) AT-TERF + deviation                240              240                   2.0              13           360                                      1 {'Blackhole': '58/58', 'Flooding': '59/59', 'Grayhole': '59/59', 'Scheduling': '64/64'}
+  large v2 run (60 clusters, seed 2028) CUSUM (trust) alone                240              240                   4.0               2           360                                      1 {'Blackhole': '58/58', 'Flooding': '59/59', 'Grayhole': '59/59', 'Scheduling': '64/64'}
+
+Note: v2 Grayhole drops 25-75% per active window; it does not contain low-rate attackers (see pipeline/06).
+==============================================================================

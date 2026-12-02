@@ -1,0 +1,7 @@
+WSN-DS evaluation-protocol check | RandomForest(60 trees, depth 14) | 5-fold stratified CV, seed 0
+
+protocol                                                    rows     acc  macroF1  GH rec  Norm FPR
+A: all rows, with id + who CH (as in GXGBoost)            374661  99.638   97.796   97.41     0.131
+B: all rows, behaviour features only                      374661  99.621   97.639   97.44     0.148
+C: duplicates removed, behaviour only (ours)              365788  99.612   97.586   97.17     0.145
+D: cluster heads only, dedup, behaviour only (ours)        42388  97.964   97.731   97.81     4.767

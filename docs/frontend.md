@@ -60,23 +60,32 @@ Clicking any security state filters the activity log table to inspect all quaran
 ---
 
 ### Interactive Manual Telemetry Input & Cyberattack Sandbox
-Located directly in Section ④, the **Manual Cyberattack Sandbox** allows operators, researchers, and evaluators to manually test arbitrary packet scenarios and verify how TERF evaluates trust and classifies attacks:
-* **Manual Input Controls (Continuous Sliders & Numeric Fields)**:
-  * `DATA_R` (Received transit packets): $10$ to $400$.
-  * `DATA_F` (Forwarded packets): $0$ to $400$.
-  * `DATA_D` (Dropped packets): Auto-calculated as `DATA_R - DATA_F` and displayed with percentage loss.
-  * `Control Packets`: $1$ to $250$ (`ADV_S + JOIN_S + SCH_S`).
-  * `Residual Battery Energy`: $0.05\text{ J}$ to $2.00\text{ J}$.
-* **Quick Attack Preset Buttons**:
-  * **🟢 Normal**: `DATA_R: 120`, `DATA_F: 114` ($5.0\%$ drop), `Control: 10`, `Energy: 1.85J` $\rightarrow$ Classified as `NORMAL TRAFFIC` ($99.8\%$), Policy: `NODE AUTHORIZED`.
-  * **🔴 Blackhole**: `DATA_R: 200`, `DATA_F: 0` ($100\%$ drop), `Control: 12`, `Energy: 1.40J` $\rightarrow$ Direct Trust collapses to $0.00$, Classified as `BLACKHOLE ATTACK` ($100.0\%$), Policy: `MALICIOUS NODE ISOLATED`.
-  * **🟠 Grayhole**: `DATA_R: 160`, `DATA_F: 88` ($45.0\%$ drop), `Control: 12`, `Energy: 1.55J` $\rightarrow$ Direct Trust degrades to $0.55$, Classified as `GRAYHOLE ATTACK` ($99.4\%$), Policy: `SUSPICIOUS - REROUTING`.
-  * **🟡 Flooding**: `DATA_R: 120`, `DATA_F: 75`, `Control: 140`, `Energy: 0.38J` $\rightarrow$ Control Trust collapses to $0.08$, Classified as `FLOODING ATTACK` ($99.9\%$), Policy: `MALICIOUS NODE ISOLATED`.
-  * **🟣 Scheduling**: `DATA_R: 130`, `DATA_F: 90`, `Control: 48`, `Energy: 1.25J` $\rightarrow$ Classified as `SCHEDULING ATTACK` ($99.2\%$), Policy: `UNDER VERIFICATION`.
-* **Real-time Diagnostic Output**:
-  * Live gauges for Direct Trust ($T_D$), Control Trust ($T_C$), Energy Trust ($T_E$), Composite Multi-factor Trust, and Suspicion Score.
-  * Natural language diagnostic explanation justifying the prediction.
-  * **"⚡ Inject Into Live Waveform Stream" Button**: Immediately forces the live canvas waveforms to plot the custom manual packet values.
+Section ④ lets operators and evaluators test arbitrary packet scenarios against the **trained TERF model** (`results/terf_model.joblib`) through the server's `/api/predict` endpoint:
+* **Manual Input Controls (sliders)**:
+  * `DATA_R` (received transit packets): $10$ to $400$.
+  * `DATA_F` (forwarded packets): $0$ to $400$ (kept ≤ `DATA_R`).
+  * `DATA_D` (dropped packets): derived as `DATA_R - DATA_F`, shown with percentage loss.
+  * `ADV_S` (advertisements sent): $0$ to $200$; `JOIN_S` (join requests sent): $0$ to $150$.
+  * `SCH_S` (TDMA schedules sent): $0$ to $90$; `SCH_R` (TDMA schedules received): $0$ to $40$.
+  * `Energy` (residual battery): $0.05$ J to $2.00$ J.
+* **Features without a slider** (`Is_CH`, `who_CH`, `Dist_To_CH`, `Rank`, `ADV_R`, `JOIN_R`, `DATA_S`) are held at the median of Normal rows in the dataset, and the panel says so.
+* **Presets = class medians** from `results/wsn_attack_simulation.csv`. Model output was verified against direct Python inference:
+
+  | Preset | DATA_R | DATA_F | ADV_S | JOIN_S | SCH_S | SCH_R | Energy | TERF prediction |
+  | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- |
+  | 🟢 Normal | 124 | 115 | 3 | 3 | 3 | 3 | 1.24 J | Normal (100.0%) |
+  | 🔴 Blackhole | 250 | 9 | 3 | 3 | 3 | 3 | 1.21 J | Blackhole (100.0%) |
+  | 🟠 Grayhole | 124 | 66 | 3 | 2 | 3 | 3 | 1.23 J | Grayhole (99.7%) |
+  | 🟣 Flooding | 126 | 87 | 123 | 88 | 54 | 3 | 0.73 J | Flooding (100.0%) |
+  | 🔵 Scheduling | 125 | 90 | 3 | 2 | 31 | 25 | 1.13 J | Scheduling (100.0%) |
+
+* **Diagnostic output**:
+  * The model's predicted class, its probability, and every class with probability ≥ 0.5%, plus the inference time.
+  * Gauges for Direct Trust ($T_D$), Control Trust ($T_C$), Energy Trust ($T_E$), Composite Trust and Suspicion (1 − Composite), computed with the same formulas as `pipeline/01`.
+  * A policy pill from the static composite-trust thresholds (0.75 / 0.55 / 0.40).
+* **Fallback:** if the model is not available (e.g. the server was started without scikit-learn), the panel shows a hand-written rule labelled **"Rule-based estimate"** and explains why.
+* **"⚡ Inject profile into live stream"** copies the sandbox's current values and model result into the live waveform panel.
+* *Note:* the live packet stream's own scenario buttons (Section ③) use fixed, illustrative profiles and do not call the model.
 
 ---
 
@@ -129,7 +138,7 @@ The export panel provides one-click browser downloads generating CSV and Markdow
 
 ## 4. Server Architecture (`frontend/server.py`)
 
-The server is implemented in [`frontend/server.py`](file:///Users/aditya/Anomaly-Detection-and-Security-Enhancement-in-Wireless-Sensor-Networks-WSNs-/frontend/server.py) using standard Python library components:
+The server is implemented in [`frontend/server.py`](../frontend/server.py) using standard Python library components:
 ```python
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import urllib.parse
@@ -139,11 +148,15 @@ import urllib.parse
 | HTTP Method | Route | Description | MIME Type |
 | :--- | :--- | :--- | :--- |
 | `GET` | `/`, `/index.html` | Serves the console dashboard UI (`frontend/index.html`) | `text/html; charset=utf-8` |
-| `GET` | `/wsn_attack_simulation.csv` | Serves the full 80,000 WSN dataset (`results/wsn_attack_simulation.csv`) | `text/csv; charset=utf-8` |
+| `GET` | `/wsn_attack_simulation.csv` | Serves the full 80,000-row dataset (`results/wsn_attack_simulation.csv`) | `text/csv; charset=utf-8` |
+| `GET` | `/api/model-info` | Model status, feature list, classes, held-constant values | `application/json` |
+| `POST` | `/api/predict` | Body `{DATA_R, DATA_F, ADV_S, JOIN_S, SCH_S, SCH_R, Energy}` → TERF class, probabilities, trust scores, latency. Validates types, ranges, `DATA_F ≤ DATA_R`, body ≤ 4 KB (HTTP 400 on bad input, 503 if the model is unavailable) | `application/json` |
 | `GET` | `/favicon.ico` | Returns empty 204 No Content | `image/x-icon` |
 
-To run the server:
+Static routes need only the standard library. The model endpoint needs numpy, pandas, scikit-learn and joblib, so run the server with the project virtual environment:
 ```bash
-python3 frontend/server.py 8000
+.venv/bin/python frontend/server.py 8000
 ```
 Then navigate to **`http://localhost:8000`** in any modern web browser.
+
+*Note:* `results/terf_model.joblib` was saved with scikit-learn 1.7.2; newer versions load it with an `InconsistentVersionWarning`. Predictions were verified to match the original results, but pinning `scikit-learn==1.7.2` avoids the warning.

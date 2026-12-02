@@ -1,0 +1,34 @@
+========================================================================
+TERF ROBUSTNESS & SIGNIFICANCE REPORT
+Dataset: results/wsn_attack_simulation.csv (80,000 rows, synthetic) | 2026-12-02 22:26:52
+========================================================================
+
+1. SEED-42 SPLIT (same split as pipeline/02, 16,000 test rows)
+   Std RF : acc 99.48  macro-F1 99.28  Grayhole recall 97.89
+   TERF   : acc 99.62  macro-F1 99.48  Grayhole recall 99.38
+   McNemar (exact): rows only Std RF got right = 6, rows only TERF got right = 28, p = 1.95e-04
+
+2. REPEATED STRATIFIED 5-FOLD CV x 10 REPEATS (50 paired folds), mean (std) %
+               accuracy        macro_f1        grayhole_recall        normal_fpr       
+                   mean    std     mean    std            mean    std       mean    std
+model                                                                                  
+Std RF           99.574  0.049   99.411  0.068          98.091  0.477      0.390  0.055
+RF + DropRatio   99.693  0.033   99.579  0.044          99.828  0.109      0.418  0.047
+TERF             99.689  0.036   99.573  0.049          99.770  0.136      0.419  0.050
+
+3. PAIRED SIGNIFICANCE (TERF minus comparator; for normal_fpr lower is better)
+            comparison          metric  mean_diff  std_diff  terf_better_folds  ties  folds wilcoxon_p  corrected_t corrected_t_p
+        TERF vs Std RF        accuracy     0.1143    0.0409                 50     0     50   7.50e-10        5.371      2.14e-06
+        TERF vs Std RF        macro_f1     0.1618    0.0575                 50     0     50   1.78e-15        5.412      1.85e-06
+        TERF vs Std RF grayhole_recall     1.6797    0.4680                 50     0     50   7.44e-10        6.907      9.25e-09
+        TERF vs Std RF      normal_fpr     0.0287    0.0234                  5     5     50   3.43e-08        2.364        0.0221
+TERF vs RF + DropRatio        accuracy    -0.0048    0.0105                 11    14     50     0.0032       -0.874        0.3862
+TERF vs RF + DropRatio        macro_f1    -0.0066    0.0144                 11    12     50     0.0016       -0.881        0.3826
+TERF vs RF + DropRatio grayhole_recall    -0.0578    0.1091                  7    18     50     0.0010       -1.019        0.3130
+TERF vs RF + DropRatio      normal_fpr     0.0002    0.0080                 12    28     50     1.0000        0.043        0.9658
+
+NOTES
+  - Corrected t-test = Nadeau & Bengio (2003); it accounts for overlapping training sets
+    and is the more conservative of the two tests.
+  - All data is synthetic (pipeline/01); results say nothing about real WSN traffic.
+========================================================================

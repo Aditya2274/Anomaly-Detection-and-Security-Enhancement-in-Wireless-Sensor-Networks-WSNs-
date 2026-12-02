@@ -1,0 +1,51 @@
+==============================================================================
+DO TRUST FEATURES HELP ACROSS MODEL FAMILIES?  dataset = wsnds_full
+365,788 rows | repeated stratified 5-fold x 1 | 2026-12-03 00:53:50
+==============================================================================
+
+MACRO F1 (%)
+features                 Raw  +Ratio  +Trust
+family                                      
+Logistic Regression   84.987  86.327  86.391
+Decision Tree         96.923  96.820  96.798
+Random Forest         97.565  97.648  97.581
+HistGradientBoosting  96.695  97.043  96.741
+MLP                   96.627  96.630  96.834
+
+GRAYHOLE RECALL (%)
+features                 Raw  +Ratio  +Trust
+family                                      
+Logistic Regression   58.811  60.723  64.469
+Decision Tree         95.521  95.650  95.564
+Random Forest         97.124  97.534  97.369
+HistGradientBoosting  98.167  98.174  98.138
+MLP                   95.794  95.226  96.046
+
+NORMAL FALSE-POSITIVE RATE (%)
+features                Raw  +Ratio  +Trust
+family                                     
+Logistic Regression   0.527   0.271   0.267
+Decision Tree         0.202   0.241   0.240
+Random Forest         0.147   0.139   0.147
+HistGradientBoosting  0.156   0.156   0.156
+MLP                   0.144   0.137   0.145
+
+FIT TIME (s)
+features                 Raw  +Ratio  +Trust
+family                                      
+Logistic Regression   26.039  24.455  26.023
+Decision Tree          2.270   2.310   2.739
+Random Forest          7.284   7.220   8.214
+HistGradientBoosting   8.683   6.129   6.602
+MLP                   81.918  68.466  82.935
+
+GRAYHOLE RECALL: mean difference in pp (corrected t-test p)
+                        +Ratio vs Raw +Trust vs +Ratio    +Trust vs Raw
+Logistic Regression   +1.91 (p=0.048)  +3.75 (p=0.003)  +5.66 (p=0.001)
+Decision Tree         +0.13 (p=0.437)  -0.09 (p=0.212)  +0.04 (p=0.833)
+Random Forest         +0.41 (p=0.021)  -0.17 (p=0.207)  +0.24 (p=0.121)
+HistGradientBoosting  +0.01 (p=0.971)  -0.04 (p=0.899)  -0.03 (p=0.799)
+MLP                   -0.57 (p=0.675)  +0.82 (p=0.620)  +0.25 (p=0.880)
+
+Full per-metric tests: results/model_family_wsnds_full_significance.csv
+==============================================================================

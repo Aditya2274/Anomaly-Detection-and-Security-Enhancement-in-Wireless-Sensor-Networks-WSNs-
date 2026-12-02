@@ -932,7 +932,7 @@
         <div>
           <div class="eyebrow">04 · What-if</div>
           <h2 class="panel-title" id="title-sandbox">Manual attack injection sandbox</h2>
-          <p class="panel-sub">Tune packet telemetry and see how TERF scores trust and classifies the node.</p>
+          <p class="panel-sub">Tune packet telemetry and see how the trained TERF model scores trust and classifies the node. Presets are the median row of each class in the dataset.</p>
         </div>
         <div class="segmented" role="group" aria-label="Sandbox presets" id="sandboxPresets">
           <button onclick="loadManualPreset('normal')" data-preset="normal"><span class="dot" style="background:var(--atk-normal)"></span>Normal</button>
@@ -947,24 +947,36 @@
         <div class="card" style="display:flex; flex-direction:column;">
           <div class="muted-label">Telemetry parameters</div>
           <div class="ctrl">
-            <div class="ctrl-top"><label for="inpManDataR">Received transit packets <code>DATA_R</code></label><b id="valManDataR">120</b></div>
-            <input type="range" id="inpManDataR" min="10" max="400" value="120" oninput="onManualInputChange('r')" style="--range-color:var(--verify)">
+            <div class="ctrl-top"><label for="inpManDataR">Received transit packets <code>DATA_R</code></label><b id="valManDataR">124</b></div>
+            <input type="range" id="inpManDataR" min="10" max="400" value="124" oninput="onManualInputChange('r')" style="--range-color:var(--verify)">
           </div>
           <div class="ctrl">
-            <div class="ctrl-top"><label for="inpManDataF">Forwarded packets <code>DATA_F</code></label><b id="valManDataF" class="text-good">114</b></div>
-            <input type="range" id="inpManDataF" min="0" max="400" value="114" oninput="onManualInputChange('f')" style="--range-color:var(--good)">
+            <div class="ctrl-top"><label for="inpManDataF">Forwarded packets <code>DATA_F</code></label><b id="valManDataF" class="text-good">115</b></div>
+            <input type="range" id="inpManDataF" min="0" max="400" value="115" oninput="onManualInputChange('f')" style="--range-color:var(--good)">
           </div>
           <div class="derived">
             <span>Dropped <code>DATA_D = DATA_R − DATA_F</code></span>
             <b id="valManDataD">6 (5.0%)</b>
           </div>
           <div class="ctrl">
-            <div class="ctrl-top"><label for="inpManControl">Control packets <code>ADV+JOIN+SCH</code></label><b id="valManControl" class="text-warn">10</b></div>
-            <input type="range" id="inpManControl" min="1" max="250" value="10" oninput="onManualInputChange('c')" style="--range-color:var(--warn)">
+            <div class="ctrl-top"><label for="inpManAdv">Advertisements sent <code>ADV_S</code></label><b id="valManAdv" class="text-warn">3</b></div>
+            <input type="range" id="inpManAdv" min="0" max="200" value="3" oninput="onManualInputChange('c')" style="--range-color:var(--warn)">
           </div>
           <div class="ctrl">
-            <div class="ctrl-top"><label for="inpManEnergy">Residual battery <code>Energy</code> (max 2.0 J)</label><b id="valManEnergy" class="text-brand">1.85 J</b></div>
-            <input type="range" id="inpManEnergy" min="5" max="200" value="185" oninput="onManualInputChange('e')">
+            <div class="ctrl-top"><label for="inpManJoin">Join requests sent <code>JOIN_S</code></label><b id="valManJoin" class="text-warn">3</b></div>
+            <input type="range" id="inpManJoin" min="0" max="150" value="3" oninput="onManualInputChange('c')" style="--range-color:var(--warn)">
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-top"><label for="inpManSch">TDMA schedules sent <code>SCH_S</code></label><b id="valManSch" class="text-warn">3</b></div>
+            <input type="range" id="inpManSch" min="0" max="90" value="3" oninput="onManualInputChange('c')" style="--range-color:var(--warn)">
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-top"><label for="inpManSchR">TDMA schedules received <code>SCH_R</code></label><b id="valManSchR" class="text-warn">3</b></div>
+            <input type="range" id="inpManSchR" min="0" max="40" value="3" oninput="onManualInputChange('c')" style="--range-color:var(--warn)">
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-top"><label for="inpManEnergy">Residual battery <code>Energy</code> (max 2.0 J)</label><b id="valManEnergy" class="text-brand">1.24 J</b></div>
+            <input type="range" id="inpManEnergy" min="5" max="200" value="124" oninput="onManualInputChange('e')">
           </div>
           <button onclick="injectManualToLiveStream()" class="btn-brand" style="width:100%; height:40px; margin-top:auto;">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z"/></svg>
@@ -978,7 +990,7 @@
             <div class="muted-label">Detected network condition</div>
             <div class="verdict-class text-good" id="manPredClass">NORMAL TRAFFIC</div>
             <div class="verdict-badges">
-              <span class="pill-status pill-normal" id="manPredPill">99.8% Confidence</span>
+              <span class="pill-status pill-normal" id="manPredPill">Evaluating…</span>
               <span class="pill-status pill-normal" id="manPolicyPill">NODE AUTHORIZED</span>
             </div>
             <p class="verdict-note" id="manDiagnosticNote">Forwarding ratio is within expected normal wireless channel margin.</p>
@@ -1002,6 +1014,7 @@
             <div class="score-box"><span>Composite trust</span><b class="text-good" id="manCompVal">0.936</b></div>
             <div class="score-box"><span>Suspicion</span><b class="text-warn" id="manSuspVal">0.064</b></div>
           </div>
+          <p id="manModelSource" style="margin:12px 0 0; font-size:12px; line-height:1.5; color:var(--text-3);">Connecting to the TERF model…</p>
         </div>
       </div>
     </section>
@@ -2055,154 +2068,178 @@ function onManualInputChange(type) {
   evaluateManualInput();
 }
 
-function evaluateManualInput() {
-  var r = parseInt(document.getElementById('inpManDataR').value, 10);
-  var f = parseInt(document.getElementById('inpManDataF').value, 10);
-  var c = parseInt(document.getElementById('inpManControl').value, 10);
-  var eVal = parseInt(document.getElementById('inpManEnergy').value, 10);
-  var energy = eVal / 100.0;
-  
-  var d = Math.max(0, r - f);
-  var dropPct = r > 0 ? ((d / r) * 100).toFixed(1) : 0;
-  
-  document.getElementById('valManDataR').textContent = r;
-  document.getElementById('valManDataF').textContent = f;
-  document.getElementById('valManDataD').textContent = d + ' (' + dropPct + '%)';
-  document.getElementById('valManControl').textContent = c;
-  document.getElementById('valManEnergy').textContent = energy.toFixed(2) + ' J';
-  
-  var eps = 0.0001;
-  var dt = Math.min(1.0, Math.max(0.0, f / (r + eps)));
-  var et = Math.min(1.0, Math.max(0.0, energy / 2.0));
-  var totalPackets = r + f + c + eps;
-  var ct = Math.min(1.0, Math.max(0.0, 1.0 - ((c / totalPackets) * 1.6)));
-  
-  var comp = Math.round((0.50 * dt + 0.30 * ct + 0.20 * et) * 1000) / 1000;
-  var susp = Math.round((1.0 - comp) * 1000) / 1000;
-  
-  document.getElementById('manDtVal').textContent = dt.toFixed(3);
-  document.getElementById('manDtBar').style.width = (dt * 100) + '%';
-  document.getElementById('manDtBar').style.background = dt >= 0.75 ? 'var(--color-good)' : dt >= 0.50 ? 'var(--color-warn)' : 'var(--color-alert)';
-  
-  document.getElementById('manCtVal').textContent = ct.toFixed(3);
-  document.getElementById('manCtBar').style.width = (ct * 100) + '%';
-  document.getElementById('manCtBar').style.background = ct >= 0.75 ? 'var(--color-good)' : ct >= 0.40 ? 'var(--color-warn)' : 'var(--color-alert)';
-  
-  document.getElementById('manEtVal').textContent = et.toFixed(3);
-  document.getElementById('manEtBar').style.width = (et * 100) + '%';
-  document.getElementById('manEtBar').style.background = et >= 0.50 ? 'var(--color-good)' : 'var(--color-warn)';
-  
-  document.getElementById('manCompVal').textContent = comp.toFixed(3);
-  document.getElementById('manCompVal').style.color = comp >= 0.75 ? 'var(--color-good)' : comp >= 0.55 ? 'var(--color-warn)' : comp >= 0.40 ? 'var(--color-verify)' : 'var(--color-alert)';
-  document.getElementById('manSuspVal').textContent = susp.toFixed(3);
-  
-  var pred = 'NORMAL TRAFFIC';
-  var conf = 99.8;
-  var note = '';
-  var pillCls = 'pill-normal';
-  var color = 'var(--color-good)';
-  
-  var dropRatio = d / (r + eps);
-  
-  if (dropRatio >= 0.88 || (f === 0 && d > 20)) {
-    pred = 'BLACKHOLE ATTACK';
-    conf = 100.0;
-    color = 'var(--color-alert)';
-    pillCls = 'pill-isolation';
-    note = 'Severe transit packet drop (' + dropPct + '% dropped). Forwarding trust collapsed to ' + dt.toFixed(2) + '. Signature zero-forwarding Blackhole anomaly.';
-  } else if (c >= 60 || ct <= 0.30) {
-    pred = 'FLOODING ATTACK';
-    conf = 99.9;
-    color = 'var(--color-purple)';
-    pillCls = 'pill-isolation';
-    note = 'Excessive control packet broadcast (' + c + ' control packets). Control Quota Trust collapsed to ' + ct.toFixed(2) + '. Rapid battery drain indicative of DoS flood.';
-  } else if (dropRatio >= 0.25 && dropRatio <= 0.75) {
-    pred = 'GRAYHOLE ATTACK (Selective Drop)';
-    conf = 99.4;
-    color = 'var(--color-warn)';
-    pillCls = 'pill-suspicious';
-    note = 'Stealthy selective dropping (' + dropPct + '% dropped). Exceeds natural wireless channel loss (expected <15%). Direct Trust degraded to ' + dt.toFixed(2) + '.';
-  } else if (c >= 30 && dropRatio >= 0.18) {
-    pred = 'SCHEDULING (TDMA) ATTACK';
-    conf = 99.2;
-    color = 'var(--color-verify)';
-    pillCls = 'pill-verification';
-    note = 'Elevated collision and contention drops combined with timing desynchronization control packets. Slot contention detected.';
-  } else {
-    pred = 'NORMAL TRAFFIC';
-    conf = 99.7;
-    color = 'var(--color-good)';
-    pillCls = 'pill-normal';
-    note = 'Packet loss (' + dropPct + '%) is within expected wireless noise margin. Communication quota and battery depletion are nominal.';
-  }
-  
-  document.getElementById('manPredClass').textContent = pred;
-  document.getElementById('manPredClass').style.color = color;
-  
-  var predPill = document.getElementById('manPredPill');
-  predPill.textContent = conf.toFixed(1) + '% Confidence';
-  predPill.className = 'pill-status ' + pillCls;
-  
-  var policyPill = document.getElementById('manPolicyPill');
-  if (comp < 0.40) {
-    policyPill.textContent = 'MALICIOUS NODE ISOLATED';
-    policyPill.style.background = 'var(--color-alert-bg)';
-    policyPill.style.color = 'var(--color-alert)';
-  } else if (comp < 0.55) {
-    policyPill.textContent = 'UNDER VERIFICATION';
-    policyPill.style.background = 'var(--color-verify-bg)';
-    policyPill.style.color = 'var(--color-verify)';
-  } else if (comp < 0.75) {
-    policyPill.textContent = 'SUSPICIOUS - REROUTING';
-    policyPill.style.background = 'var(--color-warn-bg)';
-    policyPill.style.color = 'var(--color-warn)';
-  } else {
-    policyPill.textContent = 'NODE AUTHORIZED';
-    policyPill.style.background = 'var(--color-good-bg)';
-    policyPill.style.color = 'var(--color-good)';
-  }
-  
-  document.getElementById('manDiagnosticNote').textContent = note;
-  
-  refreshRangeFills();
+// The sandbox sends its 7 inputs to /api/predict (frontend/server.py), which runs
+// the trained TERF model (results/terf_model.joblib). If the endpoint is not
+// reachable, a clearly labelled rule-based fallback is shown instead.
+var manualTypicalDataS = 44;   // replaced by /api/model-info (median DATA_S of Normal rows)
+var manualReqSeq = 0;
+var manualTimer = null;
+var MANUAL_CLASS_STYLE = {
+  Normal:     { label: 'NORMAL TRAFFIC',           color: 'var(--color-good)',   pill: 'pill-normal' },
+  Blackhole:  { label: 'BLACKHOLE ATTACK',         color: 'var(--color-alert)',  pill: 'pill-isolation' },
+  Grayhole:   { label: 'GRAYHOLE ATTACK',          color: 'var(--color-warn)',   pill: 'pill-suspicious' },
+  Flooding:   { label: 'FLOODING ATTACK',          color: 'var(--color-purple)', pill: 'pill-isolation' },
+  Scheduling: { label: 'SCHEDULING (TDMA) ATTACK', color: 'var(--color-verify)', pill: 'pill-verification' }
+};
 
-  manualCustomProfile = {
-    r: r, f: f, d: d, c: c, dt: dt, ct: ct, et: et, comp: comp, pred: pred.split(' ')[0], conf: conf
+function readManualInputs() {
+  function num(id) { return parseInt(document.getElementById(id).value, 10); }
+  return {
+    DATA_R: num('inpManDataR'), DATA_F: num('inpManDataF'),
+    ADV_S: num('inpManAdv'), JOIN_S: num('inpManJoin'), SCH_S: num('inpManSch'), SCH_R: num('inpManSchR'),
+    Energy: num('inpManEnergy') / 100.0
   };
 }
 
+// Same formulas as pipeline/01_simulate_wsn_traffic.py
+function manualTrust(v) {
+  var eps = 0.0001;
+  var control = v.ADV_S + v.JOIN_S + v.SCH_S;
+  var total = manualTypicalDataS + v.DATA_R + control + eps;
+  var dt = Math.min(1, Math.max(0, v.DATA_F / (v.DATA_R + eps)));
+  var et = Math.min(1, Math.max(0, v.Energy / 2.0));
+  var ct = Math.min(1, Math.max(0, 1.0 - (control / total) * 1.6));
+  return { Direct_Trust: dt, Energy_Trust: et, Control_Trust: ct, Composite_Trust: 0.50 * dt + 0.30 * ct + 0.20 * et };
+}
+
+function renderManualTrust(t) {
+  var dt = t.Direct_Trust, ct = t.Control_Trust, et = t.Energy_Trust, comp = t.Composite_Trust;
+  document.getElementById('manDtVal').textContent = dt.toFixed(3);
+  document.getElementById('manDtBar').style.width = (dt * 100) + '%';
+  document.getElementById('manDtBar').style.background = dt >= 0.75 ? 'var(--color-good)' : dt >= 0.50 ? 'var(--color-warn)' : 'var(--color-alert)';
+  document.getElementById('manCtVal').textContent = ct.toFixed(3);
+  document.getElementById('manCtBar').style.width = (ct * 100) + '%';
+  document.getElementById('manCtBar').style.background = ct >= 0.75 ? 'var(--color-good)' : ct >= 0.40 ? 'var(--color-warn)' : 'var(--color-alert)';
+  document.getElementById('manEtVal').textContent = et.toFixed(3);
+  document.getElementById('manEtBar').style.width = (et * 100) + '%';
+  document.getElementById('manEtBar').style.background = et >= 0.50 ? 'var(--color-good)' : 'var(--color-warn)';
+  document.getElementById('manCompVal').textContent = comp.toFixed(3);
+  document.getElementById('manCompVal').style.color = comp >= 0.75 ? 'var(--color-good)' : comp >= 0.55 ? 'var(--color-warn)' : comp >= 0.40 ? 'var(--color-verify)' : 'var(--color-alert)';
+  document.getElementById('manSuspVal').textContent = (1.0 - comp).toFixed(3);
+
+  // Static composite-trust policy (same thresholds as Security_State in pipeline/01)
+  var policyPill = document.getElementById('manPolicyPill');
+  var pol = comp < 0.40 ? ['ISOLATION CANDIDATE', 'alert'] : comp < 0.55 ? ['UNDER VERIFICATION', 'verify'] :
+            comp < 0.75 ? ['SUSPICIOUS - REROUTING', 'warn'] : ['NODE AUTHORIZED', 'good'];
+  policyPill.textContent = pol[0];
+  policyPill.style.background = 'var(--color-' + pol[1] + '-bg)';
+  policyPill.style.color = 'var(--color-' + pol[1] + ')';
+}
+
+function evaluateManualInput() {
+  var v = readManualInputs();
+  var d = Math.max(0, v.DATA_R - v.DATA_F);
+  var dropPct = v.DATA_R > 0 ? ((d / v.DATA_R) * 100).toFixed(1) : '0.0';
+  document.getElementById('valManDataR').textContent = v.DATA_R;
+  document.getElementById('valManDataF').textContent = v.DATA_F;
+  document.getElementById('valManDataD').textContent = d + ' (' + dropPct + '%)';
+  document.getElementById('valManAdv').textContent = v.ADV_S;
+  document.getElementById('valManJoin').textContent = v.JOIN_S;
+  document.getElementById('valManSch').textContent = v.SCH_S;
+  document.getElementById('valManSchR').textContent = v.SCH_R;
+  document.getElementById('valManEnergy').textContent = v.Energy.toFixed(2) + ' J';
+  renderManualTrust(manualTrust(v));
+  refreshRangeFills();
+
+  clearTimeout(manualTimer);
+  manualTimer = setTimeout(function() { requestManualPrediction(v); }, 120);
+}
+
+function requestManualPrediction(v) {
+  var seq = ++manualReqSeq;
+  fetch('/api/predict', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(v) })
+    .then(function(res) { return res.json().then(function(body) { if (!res.ok) throw new Error(body.error || ('HTTP ' + res.status)); return body; }); })
+    .then(function(out) { if (seq === manualReqSeq) renderModelVerdict(v, out); })
+    .catch(function(err) { if (seq === manualReqSeq) renderRuleVerdict(v, err && err.message); });
+}
+
+function setManualVerdict(label, color, pillText, pillCls, note, source) {
+  document.getElementById('manPredClass').textContent = label;
+  document.getElementById('manPredClass').style.color = color;
+  var predPill = document.getElementById('manPredPill');
+  predPill.textContent = pillText;
+  predPill.className = 'pill-status ' + pillCls;
+  document.getElementById('manDiagnosticNote').textContent = note;
+  document.getElementById('manModelSource').textContent = source;
+}
+
+function renderModelVerdict(v, out) {
+  var st = MANUAL_CLASS_STYLE[out.prediction] || MANUAL_CLASS_STYLE.Normal;
+  renderManualTrust(out.trust);   // server-side trust, identical formula
+  var ranked = Object.keys(out.probabilities)
+    .sort(function(a, b) { return out.probabilities[b] - out.probabilities[a]; })
+    .filter(function(k) { return out.probabilities[k] >= 0.005; })
+    .map(function(k) { return k + ' ' + (out.probabilities[k] * 100).toFixed(1) + '%'; });
+  setManualVerdict(
+    st.label, st.color,
+    (out.confidence * 100).toFixed(1) + '% model probability', st.pill,
+    'TERF class probabilities: ' + ranked.join(' · ') + '. Inference ' + out.latency_ms.toFixed(1) + ' ms.',
+    'Live TERF inference (' + out.model_file + '). Not set by the sliders, held at typical Normal values: ' + out.held_constant.join(', ') + '.'
+  );
+  var t = out.trust;
+  manualCustomProfile = {
+    r: v.DATA_R, f: v.DATA_F, d: v.DATA_R - v.DATA_F, c: v.ADV_S + v.JOIN_S + v.SCH_S,
+    dt: t.Direct_Trust, ct: t.Control_Trust, et: t.Energy_Trust, comp: t.Composite_Trust,
+    pred: out.prediction.toUpperCase(), conf: out.confidence * 100
+  };
+}
+
+// Used only when /api/predict is unreachable (e.g. server started without the .venv)
+function renderRuleVerdict(v, reason) {
+  var t = manualTrust(v);
+  var d = Math.max(0, v.DATA_R - v.DATA_F);
+  var drop = d / (v.DATA_R + 0.0001);
+  var c = v.ADV_S + v.JOIN_S + v.SCH_S;
+  var cls = 'Normal';
+  if (drop >= 0.88 || (v.DATA_F === 0 && d > 20)) cls = 'Blackhole';
+  else if (v.ADV_S + v.JOIN_S >= 60 || t.Control_Trust <= 0.30) cls = 'Flooding';
+  else if (v.SCH_S >= 12 && v.SCH_R >= 10) cls = 'Scheduling';
+  else if (drop >= 0.25 && drop <= 0.75) cls = 'Grayhole';
+  var st = MANUAL_CLASS_STYLE[cls];
+  setManualVerdict(
+    st.label, st.color, 'Rule-based estimate', st.pill,
+    'Model offline, so this is a hand-written threshold rule, not TERF output. Drop ratio ' + (drop * 100).toFixed(1) + '%, control packets ' + c + '.',
+    'TERF model unavailable' + (reason ? ' (' + reason + ')' : '') + '. Start the server with the project .venv to enable live inference.'
+  );
+  manualCustomProfile = {
+    r: v.DATA_R, f: v.DATA_F, d: d, c: c, dt: t.Direct_Trust, ct: t.Control_Trust, et: t.Energy_Trust,
+    comp: t.Composite_Trust, pred: cls.toUpperCase(), conf: null
+  };
+}
+
+function loadManualModelInfo() {
+  fetch('/api/model-info').then(function(r) { return r.json(); }).then(function(info) {
+    if (info.ok && info.held_constant && typeof info.held_constant.DATA_S === 'number') {
+      manualTypicalDataS = info.held_constant.DATA_S;
+      evaluateManualInput();
+    }
+  }).catch(function() {});
+}
+
+// Presets = median row of each class in results/wsn_attack_simulation.csv
+var MANUAL_PRESETS = {
+  normal:     { r: 124, f: 115, adv: 3,   join: 3,  sch: 3,  schr: 3,  e: 124 },
+  blackhole:  { r: 250, f: 9,   adv: 3,   join: 3,  sch: 3,  schr: 3,  e: 121 },
+  grayhole:   { r: 124, f: 66,  adv: 3,   join: 2,  sch: 3,  schr: 3,  e: 123 },
+  flooding:   { r: 126, f: 87,  adv: 123, join: 88, sch: 54, schr: 3,  e: 73 },
+  scheduling: { r: 125, f: 90,  adv: 3,   join: 2,  sch: 31, schr: 25, e: 113 }
+};
+
 function loadManualPreset(type) {
-  if (type === 'normal') {
-    document.getElementById('inpManDataR').value = 120;
-    document.getElementById('inpManDataF').value = 114;
-    document.getElementById('inpManControl').value = 10;
-    document.getElementById('inpManEnergy').value = 185;
-  } else if (type === 'blackhole') {
-    document.getElementById('inpManDataR').value = 200;
-    document.getElementById('inpManDataF').value = 0;
-    document.getElementById('inpManControl').value = 12;
-    document.getElementById('inpManEnergy').value = 140;
-  } else if (type === 'grayhole') {
-    document.getElementById('inpManDataR').value = 160;
-    document.getElementById('inpManDataF').value = 88;
-    document.getElementById('inpManControl').value = 12;
-    document.getElementById('inpManEnergy').value = 155;
-  } else if (type === 'flooding') {
-    document.getElementById('inpManDataR').value = 120;
-    document.getElementById('inpManDataF').value = 75;
-    document.getElementById('inpManControl').value = 140;
-    document.getElementById('inpManEnergy').value = 38;
-  } else if (type === 'scheduling') {
-    document.getElementById('inpManDataR').value = 130;
-    document.getElementById('inpManDataF').value = 90;
-    document.getElementById('inpManControl').value = 48;
-    document.getElementById('inpManEnergy').value = 125;
-  }
+  var p = MANUAL_PRESETS[type];
+  if (!p) return;
+  document.getElementById('inpManDataR').value = p.r;
+  document.getElementById('inpManDataF').value = p.f;
+  document.getElementById('inpManAdv').value = p.adv;
+  document.getElementById('inpManJoin').value = p.join;
+  document.getElementById('inpManSch').value = p.sch;
+  document.getElementById('inpManSchR').value = p.schr;
+  document.getElementById('inpManEnergy').value = p.e;
   evaluateManualInput();
   document.querySelectorAll('#sandboxPresets button').forEach(function(b) {
     b.classList.toggle('active', b.getAttribute('data-preset') === type);
   });
-  showToast('Loaded ' + type + ' telemetry preset', 'info');
+  showToast('Loaded ' + type + ' preset (class median from the dataset)', 'info');
 }
 
 function injectManualToLiveStream() {
@@ -2337,7 +2374,7 @@ function loop() {
   pEl.style.color = pred === 'NORMAL' ? 'var(--color-good)' : 'var(--color-alert)';
   
   var pillEl = document.getElementById('predPill');
-  pillEl.textContent = conf.toFixed(1) + '% Conf';
+  pillEl.textContent = conf == null ? 'Rule-based' : conf.toFixed(1) + '% Conf';
   pillEl.className = 'pill-status ' + (pred === 'NORMAL' ? 'pill-normal' : 'pill-isolation');
   
   var actEl = document.getElementById('actionStatus');
@@ -2500,6 +2537,7 @@ window.addEventListener('DOMContentLoaded', function() {
   onWindowChange();
   loadDataset();
   evaluateManualInput();
+  loadManualModelInfo();
   setupScrollSpy();
   loop();
 });
