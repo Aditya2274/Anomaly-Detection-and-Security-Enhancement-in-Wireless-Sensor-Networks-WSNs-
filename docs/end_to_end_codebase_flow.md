@@ -63,15 +63,15 @@ Each row represents an observation of a sensor node ($1$ to $100$) operating und
 The script iterates through each attack class and applies realistic protocol and physical channel rules:
 
 * **Normal Traffic (Lines 59–65):**
-  Uses a Beta distribution (`rng.beta(1.5, 20.0)`) to simulate natural wireless background noise ($2\%–15\%$ drop rate). The node forwards almost everything it receives (`DATA_F = DATA_R - DATA_D`). Battery drains slowly ($0.04–0.18$ J).
+  Uses a Beta distribution (`rng.beta(1.5, 20.0)`) to simulate natural wireless background noise ($2\\%–15\\%$ drop rate). The node forwards almost everything it receives (`DATA_F = DATA_R - DATA_D`). Battery drains slowly ($0.04–0.18$ J).
 * **Blackhole Attack (Lines 66–73):**
-  Attracts high transit traffic (`DATA_R = 100–400`) and drops $92\%–100\%$ of all packets. `DATA_F` is forced to zero.
+  Attracts high transit traffic (`DATA_R = 100–400`) and drops $92\\%–100\\%$ of all packets. `DATA_F` is forced to zero.
 * **Grayhole Attack (Lines 74–80):**
-  Stealth selective dropping: drops $28\%–62\%$ of packets to mimic high channel collision and evade naive threshold detectors.
+  Stealth selective dropping: drops $28\\%–62\\%$ of packets to mimic high channel collision and evade naive threshold detectors.
 * **Flooding Attack (Lines 81–91):**
   Broadcast storm: Advertisement packets (`ADV_S: 45–200`) and Join packets (`JOIN_S: 30–150`) spike. Overwhelms neighbor queues and drains battery rapidly ($0.40–0.85$ J).
 * **Scheduling Attack (Lines 92–100):**
-  Transmits outside assigned TDMA slots, creating channel contention and collision drops ($16\%–38\%$).
+  Transmits outside assigned TDMA slots, creating channel contention and collision drops ($16\\%–38\\%$).
 
 ### 3. Engineering the 4 Dynamic Trust Scores (Lines 126–154)
 Before saving the dataset, the script computes the trust metrics that form our core novelty:

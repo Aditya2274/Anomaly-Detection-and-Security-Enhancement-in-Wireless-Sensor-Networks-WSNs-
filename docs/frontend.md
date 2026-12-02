@@ -27,11 +27,11 @@ Under the LEACH protocol, the 100 sensor nodes in the WSN are partitioned into *
 
 #### Displayed Cluster Metrics:
 1. **Cluster ID** and **Cluster Head ID Badge**.
-2. **Cluster Health Score (%)**: Calculated as `round(Average_Trust * 100)`. Color-coded as Healthy (Emerald $\ge 80\%$), Degraded (Amber $60\%-79\%$), or Critical (Crimson $< 60\%$).
+2. **Cluster Health Score (%)**: Calculated as `round(Average_Trust * 100)`. Color-coded as Healthy (Emerald $\ge 80\\%$), Degraded (Amber $60\\%-79\\%$), or Critical (Crimson $< 60\\%$).
 3. **Total Sensor Nodes & Observation Count**: Displays the 20 member nodes and the exact count of observations within the selected observation window.
 4. **Security State Breakdown**: Micro-pills displaying counts of `NORMAL (N)`, `SUSPICIOUS (S)`, `VERIFICATION (V)`, and `ISOLATION_CANDIDATE (I)` nodes.
 5. **Average Historical Trust**: Rolling composite trust index ($0.000$ to $1.000$).
-6. **Average Suspicion Score**: Normalized suspicion index calculated as $1.0 - \text{Composite\_Trust}$.
+6. **Average Suspicion Score**: Normalized suspicion index calculated as $1.0 - \text{Composite\\_Trust}$.
 7. **Interactive Cluster Node Inspector**: Clicking any cluster card highlights the cluster and reveals all 20 individual sensor nodes in a grid, showing each node's role (CH or Member), trust index, security state, and packet forwarding behavior.
 
 ---
@@ -40,7 +40,7 @@ Under the LEACH protocol, the 100 sensor nodes in the WSN are partitioned into *
 The console renders an interactive horizontal bar chart and detailed legend based on the actual ground-truth `Attack_Type` values in the dataset:
 * **🟢 Normal Traffic**: Standard multi-hop LEACH data forwarding.
 * **🔴 Blackhole Attack**: 100% transit packet drop (`DATA_F = 0`).
-* **🟠 Grayhole Attack**: Stealthy selective packet dropping ($30\%-60\%$ loss).
+* **🟠 Grayhole Attack**: Stealthy selective packet dropping ($30\\%-60\\%$ loss).
 * **🟣 Flooding Attack**: Massive bursts of control packets (`ADV_S` / `JOIN_S`) exhausting battery.
 * **🔵 Scheduling Attack**: Out-of-slot TDMA transmissions causing collisions.
 

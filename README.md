@@ -45,11 +45,11 @@ WSN-DS is a single, unified tabular dataset containing **Normal traffic** alongs
 
 | Attack Category | Mechanism in WSN-DS Paper | Implementation in [`pipeline/01_simulate_wsn_traffic.py`](pipeline/01_simulate_wsn_traffic.py) |
 | :--- | :--- | :--- |
-| **1. Normal** | Nodes form clusters periodically, send data to their Cluster Head (CH), and conserve battery power. | Forwarding ratio $90\%–98\%$, realistic Beta-distributed wireless background loss ($2\%–15\%$), normal energy depletion. |
-| **2. Blackhole** | A compromised node advertises optimal zero-cost routing, attracts traffic from member nodes, and **silently drops 100% of received data packets**. | `DATA_D` (Dropped) $\approx 92\%–100\%$, `DATA_F` (Forwarded) $\approx 0$. Direct Trust collapses to $\approx 0.04$. |
-| **3. Grayhole** *(Selective Forwarding)* | The attacker selectively drops $30\%–60\%$ of data packets to disrupt communication while evading naive packet-drop thresholds. | `DATA_D` between $28\%–62\%$. Mimics congested channel loss to specifically evaluate whether TERF's trust evaluation layer exposes it. |
+| **1. Normal** | Nodes form clusters periodically, send data to their Cluster Head (CH), and conserve battery power. | Forwarding ratio $90\\%–98\\%$, realistic Beta-distributed wireless background loss ($2\\%–15\\%$), normal energy depletion. |
+| **2. Blackhole** | A compromised node advertises optimal zero-cost routing, attracts traffic from member nodes, and **silently drops 100% of received data packets**. | `DATA_D` (Dropped) $\approx 92\\%–100\\%$, `DATA_F` (Forwarded) $\approx 0$. Direct Trust collapses to $\approx 0.04$. |
+| **3. Grayhole** *(Selective Forwarding)* | The attacker selectively drops $30\\%–60\\%$ of data packets to disrupt communication while evading naive packet-drop thresholds. | `DATA_D` between $28\\%–62\\%$. Mimics congested channel loss to specifically evaluate whether TERF's trust evaluation layer exposes it. |
 | **4. Flooding** | During cluster setup, the attacker broadcasts massive bursts of fake Advertisement (`ADV`) and Join (`JOIN`) control packets to exhaust neighbor buffers and battery. | Control packet count spikes ($45–200$ control packets/round), buffer overflow drops, rapid battery drain ($0.40–0.85$ J). Control Trust collapses to $\approx 0.08$. |
-| **5. Scheduling** *(TDMA)* | In the steady-state transmission phase, the attacker transmits outside its designated TDMA time slot, colliding with legitimate member nodes. | Broadcasts out of slot, causing channel contention, desynchronization, and elevated collision rates ($16\%–38\%$). |
+| **5. Scheduling** *(TDMA)* | In the steady-state transmission phase, the attacker transmits outside its designated TDMA time slot, colliding with legitimate member nodes. | Broadcasts out of slot, causing channel contention, desynchronization, and elevated collision rates ($16\\%–38\\%$). |
 
 ---
 
