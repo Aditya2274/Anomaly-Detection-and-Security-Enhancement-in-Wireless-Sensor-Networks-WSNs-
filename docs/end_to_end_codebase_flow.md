@@ -74,7 +74,7 @@ The script iterates through each attack class and applies realistic protocol and
   Transmits outside assigned TDMA slots, creating channel contention and collision drops ($16\\%–38\\%$).
 
 ### 3. Engineering the 4 Dynamic Trust Scores (Lines 126–154)
-Before saving the dataset, the script computes the trust metrics that form our core novelty:
+Before saving the dataset, the script computes the four trust metrics used as extra features:
 ```python
 # 1. Direct Trust: ratio of forwarded packets to received packets
 df['Direct_Trust'] = np.clip(df['DATA_F'] / (df['DATA_R'] + 1e-4), 0.0, 1.0)
@@ -184,5 +184,5 @@ All scripts read existing data and write **new** files in `results/` only.
    - 1 window ≥ 0.50 → SUSPICIOUS;
    - 2 windows (or S ≥ 0.65) → VERIFICATION;
    - 3 consecutive windows → ISOLATION_CANDIDATE.
-4. **`neighbor_verification.py`** requires ≥ 3 reports with ≥ 67% agreement. **`node_lifecycle.py`** isolates a node and restores it after 5 normal windows.
+4. **`neighbor_verification.py`** requires ≥ 3 reports with ≥ 67% agreement. **`node_lifecycle.py`** isolates a node and restores it after 5 normal windows. *(Logic only: neighbour reports are not simulated yet, so every isolation request returns insufficient evidence. End-to-end isolation is semester-2 work.)*
 5. **`test_trust_deviation.py`** holds 8 assertion-based checks, including backward compatibility: without a monitor, the engine output is unchanged.

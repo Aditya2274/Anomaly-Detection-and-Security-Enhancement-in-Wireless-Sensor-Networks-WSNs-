@@ -247,7 +247,7 @@ Normal                 0         0        56   11144           0
 Scheduling             0         0         0       0         960
 ```
 
-### Trust-Enhanced Random Forest (TERF - Proposed Novelty):
+### Trust-Enhanced Random Forest (TERF - Proposed Approach):
 
 ```text
                Blackhole  Flooding  Grayhole  Normal  Scheduling
@@ -433,3 +433,22 @@ Under on/off attackers with interference (`pipeline/07`), isolation recall rises
 **Limitations:**
 * the temporal results are on simulated data, because WSN-DS merges runs without a run ID;
 * adaptive attackers that stay below the threshold (about 10–12% sustained drop) remain future work.
+
+
+---
+
+## 9. Novelty Assessment (literature check, Dec 2026)
+
+This project is best presented as an **empirical study**. The building blocks (trust ratios, Random Forests, sequential tests) are established; the contributions are what the experiments show.
+
+| Contribution | Closest prior work | Honest novelty |
+|---|---|---|
+| Cluster-head evaluation of WSN-DS (normal FPR 0.15% → 4.77%) | None found among the published WSN-DS studies we reviewed (all report full-dataset metrics) | **Strongest.** Claim it "to our knowledge" |
+| Trust features across 5 model families with corrected significance tests | Trust + ML is common (e.g. TEAD 2025); PhyProvTrust-WSN (Abouelkheir, *Sensors* 2026) adds provenance + trust to an RF IDS on WSN-DS (recall 97.1→97.4%), but for explainability, with no classifier-family or cluster-head analysis | **Low** for the idea, **moderate** for the controlled negative result |
+| Single-window detectability floor (~25%, best-rule bound) | Channel-aware detection (Shila, Cheng & Anjali, IEEE TWC 2010) already notes loss-rate detectors fail when the drop rate ≈ channel error | **Low–moderate.** We quantify a known difficulty |
+| AT-TERF calibrated trust-deviation monitor | SPRT for selective forwarding (Brown & Du, IEEE ICC 2008); consecutive-drop trust (Cho & Qu, Sensors 2023); CUSUM | **Low–moderate.** The new part is the calibrated combination with a classifier and the measured trade-offs |
+
+**Wording rule:**
+- never claim "first" or "novel" for trust features, the floor or the temporal monitor;
+- lead with the cluster-head finding;
+- earlier sections of this document that call the trust scores "the core novelty" should be read in that light.

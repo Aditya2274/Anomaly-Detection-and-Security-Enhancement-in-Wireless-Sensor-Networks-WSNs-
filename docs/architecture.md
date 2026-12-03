@@ -22,7 +22,7 @@ This document provides a concise architectural overview of the **Trust-Enhanced 
 
 ---
 
-## 3. Dynamic Multi-Factor Trust Modeling (The Core Novelty)
+## 3. Dynamic Multi-Factor Trust Modeling
 To overcome the limitations of raw packet counters, TERF continuously calculates **dynamic behavioral trust scores**:
 
 ```text
@@ -66,7 +66,7 @@ Two policies exist in the code:
 * Historical trust H = 0.7·H_prev + 0.3·Composite.
 * Suspicion S = 0.6·P(attack from TERF) + 0.4·(1 − H).
 * 1 window with S ≥ 0.50 → `SUSPICIOUS`; 2 windows or S ≥ 0.65 → `VERIFICATION`; 3 consecutive windows → `ISOLATION_CANDIDATE`.
-* Isolation then requires ≥ 3 neighbour reports with ≥ 67% agreement; a node recovers after 5 normal windows.
+* Isolation then requires ≥ 3 neighbour reports with ≥ 67% agreement; a node recovers after 5 normal windows. *(Logic only: neighbour reports are not simulated yet, so no node is actually isolated. Running this end to end is semester-2 work.)*
 * **Optional calibrated trust-deviation monitor** (`model_training/AT-TERF/trust_deviation.py`): keeps each node's Direct Trust over its last 20 windows and computes z = (μ_normal − mean) / (σ_normal / √n). The deviation score is clip(z / (2·z_threshold), 0, 1), and suspicion becomes max(classifier-based suspicion, deviation score). Baseline and z threshold are calibrated on honest nodes only, for a 1% node-level false-alarm rate. Without the monitor the engine behaves exactly as before.
   * Why: the classifier-driven suspicion inherits the classifier's blind spot. Nodes dropping < ~25% of packets never become suspicious (`pipeline/04`, `pipeline/06`).
   * Effect (synthetic, `pipeline/06`): 15% droppers detected in 95% of cases after 10 windows (original engine: 0%) at ~1% node false alarms.

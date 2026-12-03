@@ -8,8 +8,14 @@ This document tracks the completion status, strengths, and remaining milestones 
 
 ## 1. Executive Summary & Project Status
 
-* **Semester 1 (research paper):** experiments complete; a Springer-format paper draft exists (`terf_presentation/paper/main.pdf`, 15 pages, 30 verified references). Remaining work is the team's own rewrite, author details, and submission.
-* **Semester 2 (product):** the console sandbox now runs live model inference. The live stream, AT-TERF API wiring and edge deployment remain.
+* **Semester 1 (research paper):** experiments complete; a Springer-format paper draft exists (`terf_presentation/paper/main.pdf`, 16 pages, 33 verified references). Remaining work is the team's own rewrite, author details, and submission.
+* **Semester 2 (product):** the console sandbox already runs live model inference. Remaining:
+  * AT-TERF results in the dashboard (connect `backend/index.js`, add its `package.json`);
+  * a live stream driven by the model, with SHAP explanations;
+  * simulated neighbour reports, so verification, isolation and recovery run end to end;
+  * edge / TinyML export;
+  * pin scikit-learn 1.7.2.
+* **Research extension (optional, Q2 paper):** real per-node traces (NS-3/Cooja), adaptive attackers, classifier + CUSUM hybrid, learned constants.
 * **Target venue:** a Q3 journal (Scopus, current SJR); see `terf_presentation/Study_Plan.md` §12.
 
 ---
@@ -31,7 +37,7 @@ This document tracks the completion status, strengths, and remaining milestones 
    * Catches 95% of 15% droppers within 10 windows at about 1% false alarms (original: 0%; CUSUM baseline: 82%).
    * On/off + interference stress test: isolation recall 67% → 92%, honest-node FPR 0.04%.
    * Regression-checked against the existing tests; 8 new assertion tests.
-5. **Literature grounding:** 30 references, verified against the papers or bibliographic indexes, in `terf_presentation/paper/references_verified.md`.
+5. **Literature grounding:** 33 references, verified against the papers or bibliographic indexes, in `terf_presentation/paper/references_verified.md`.
    * Earlier unverifiable claims were removed from the docs. Examples: the "theorem" attributed to Govindan & Mohapatra, the quote attributed to Almomani et al., and TEAD "superiority".
    * TEAD's datasets are now verified: NSL-KDD and CIC-IDS-2017.
 6. **Interactive console:** cluster monitoring, distributions, forensic log, exports, and a **sandbox with live TERF inference** (`/api/predict`, parity-checked against Python). The live stream is still illustrative. *(The "severity levels 1–10" slider mentioned in older notes no longer exists.)*
@@ -59,7 +65,7 @@ This document tracks the completion status, strengths, and remaining milestones 
 - [ ] Export decision trees to C (`m2cgen`/`emlearn`) and measure flash/RAM on a Raspberry Pi or ESP32 (semester 2)
 
 ### Move 4: Academic Formalities & Presentation ◐
-- [x] **Defense deck:** `terf_presentation/TERF_Project_Presentation.pptx` (35 slides, speaker notes on every slide)
+- [x] **Defense deck:** `terf_presentation/Intelligent_Anomaly_Detection_System_for_Sensor_Networks.pptx` (36 slides, speaker notes on every slide)
 - [x] **Paper draft (Springer Nature template):** `terf_presentation/paper/main.pdf`, compiled locally with TeX Live in `~/Storage/texlive`
 - [x] **Study plan & viva prep:** `terf_presentation/Study_Plan.md`, `TERF_Supporting_Material.md`
 - [ ] **Rewrite the paper in our own words** (sections assigned in `Study_Plan.md` §10), then run the university's Turnitin
@@ -80,6 +86,9 @@ This document tracks the completion status, strengths, and remaining milestones 
 | Done | Viva defense deck | High | ✅ Done |
 | Done | WSN-DS validation | Medium | ✅ Done |
 | Sem. 2 | Live stream + AT-TERF API in the console; SHAP explanations | Medium | ⬜ Pending |
+| Sem. 2 | Simulated neighbour reports so isolation runs end to end | Medium | ⬜ Pending |
 | Sem. 2 | TinyML export (`m2cgen`/`emlearn`) and on-device measurement | Bonus | ⬜ Pending |
 | Q2 path | NS-3/Cooja per-node traces, LSTM baseline, adaptive attackers, hybrid classifier + CUSUM | Bonus | ⬜ Pending |
 | Any time | Backup demo video | Medium | ⬜ Pending |
+| Done | Read and cite the 2026 *Sensors* PhyProvTrust-WSN paper (read in full; low overlap) | Medium | ✅ Done |
+| Now | Update the public fork `arshad234567/Anomaly-Detection-…` after merging (it still shows the old 97.58% claims) | **High** | ⬜ Pending |
