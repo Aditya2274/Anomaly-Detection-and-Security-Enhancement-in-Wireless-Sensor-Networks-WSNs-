@@ -184,5 +184,5 @@ All scripts read existing data and write **new** files in `results/` only.
    - 1 window ≥ 0.50 → SUSPICIOUS;
    - 2 windows (or S ≥ 0.65) → VERIFICATION;
    - 3 consecutive windows → ISOLATION_CANDIDATE.
-4. **`neighbor_verification.py`** requires ≥ 3 reports with ≥ 67% agreement. **`node_lifecycle.py`** isolates a node and restores it after 5 normal windows. *(Logic only: neighbour reports are not simulated yet, so every isolation request returns insufficient evidence. End-to-end isolation is semester-2 work.)*
+4. **`neighbor_verification.py`** requires ≥ 3 reports with ≥ 67% agreement. **`node_lifecycle.py`** isolates a node and restores it after 5 normal windows. *(Logic only: neighbour reports are not simulated yet, so every isolation request returns insufficient evidence. End-to-end isolation is semester-8 work.)*
 5. **`test_trust_deviation.py`** holds 8 assertion-based checks, including backward compatibility: without a monitor, the engine output is unchanged.

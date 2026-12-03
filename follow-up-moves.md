@@ -8,8 +8,8 @@ This document tracks the completion status, strengths, and remaining milestones 
 
 ## 1. Executive Summary & Project Status
 
-* **Semester 1 (research paper):** experiments complete; a Springer-format paper draft exists (`terf_presentation/paper/main.pdf`, 16 pages, 33 verified references). Remaining work is the team's own rewrite, author details, and submission.
-* **Semester 2 (product):** the console sandbox already runs live model inference. Remaining:
+* **Semester 7 (research paper):** experiments complete; a Springer-format paper draft exists (`terf_presentation/paper/main.pdf`, 16 pages, 33 verified references). Remaining work is the team's own rewrite, author details, and submission.
+* **Semester 8 (product):** the console sandbox already runs live model inference. Remaining:
   * AT-TERF results in the dashboard (connect `backend/index.js`, add its `package.json`);
   * a live stream driven by the model, with SHAP explanations;
   * simulated neighbour reports, so verification, isolation and recovery run end to end;
@@ -50,7 +50,7 @@ This document tracks the completion status, strengths, and remaining milestones 
 - [x] `/api/predict` POST endpoint in `frontend/server.py`
 - [x] Load `results/terf_model.joblib` at server startup (start the server with `.venv/bin/python`)
 - [x] Sandbox sends feature vectors via `fetch()`; shows real class probabilities and latency; labelled rule-based fallback when the model is unavailable
-- [ ] Drive the **live stream** panel from the model (semester 2)
+- [ ] Drive the **live stream** panel from the model (semester 8)
 - [ ] Pin `scikit-learn==1.7.2` in `requirements.txt` (the saved models were pickled with 1.7.2; 1.9.1 loads them with a warning)
 
 ### Move 2: Official Kaggle WSN-DS Benchmark Validation ✅
@@ -62,7 +62,7 @@ This document tracks the completion status, strengths, and remaining milestones 
 ### Move 3: Edge & Embedded Deployment Feasibility ◐
 - [x] Deployment topology stated: motes count packets; detection runs on the cluster head or gateway (paper §5, slides)
 - [x] Cost of the temporal monitor measured: 160 bytes per node, ~3.5 µs per update
-- [ ] Export decision trees to C (`m2cgen`/`emlearn`) and measure flash/RAM on a Raspberry Pi or ESP32 (semester 2)
+- [ ] Export decision trees to C (`m2cgen`/`emlearn`) and measure flash/RAM on a Raspberry Pi or ESP32 (semester 8)
 
 ### Move 4: Academic Formalities & Presentation ◐
 - [x] **Defense deck:** `terf_presentation/Intelligent_Anomaly_Detection_System_for_Sensor_Networks.pptx` (36 slides, speaker notes on every slide)
@@ -85,9 +85,9 @@ This document tracks the completion status, strengths, and remaining milestones 
 | Done | `/api/predict` sandbox inference | Critical | ✅ Done |
 | Done | Viva defense deck | High | ✅ Done |
 | Done | WSN-DS validation | Medium | ✅ Done |
-| Sem. 2 | Live stream + AT-TERF API in the console; SHAP explanations | Medium | ⬜ Pending |
-| Sem. 2 | Simulated neighbour reports so isolation runs end to end | Medium | ⬜ Pending |
-| Sem. 2 | TinyML export (`m2cgen`/`emlearn`) and on-device measurement | Bonus | ⬜ Pending |
+| Sem. 8 | Live stream + AT-TERF API in the console; SHAP explanations | Medium | ⬜ Pending |
+| Sem. 8 | Simulated neighbour reports so isolation runs end to end | Medium | ⬜ Pending |
+| Sem. 8 | TinyML export (`m2cgen`/`emlearn`) and on-device measurement | Bonus | ⬜ Pending |
 | Q2 path | NS-3/Cooja per-node traces, LSTM baseline, adaptive attackers, hybrid classifier + CUSUM | Bonus | ⬜ Pending |
 | Any time | Backup demo video | Medium | ⬜ Pending |
 | Done | Read and cite the 2026 *Sensors* PhyProvTrust-WSN paper (read in full; low overlap) | Medium | ✅ Done |

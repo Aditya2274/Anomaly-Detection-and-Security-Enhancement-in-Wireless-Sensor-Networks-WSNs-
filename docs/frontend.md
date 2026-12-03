@@ -55,7 +55,7 @@ Visualizes the distribution of the active security defense policy using the actu
 * **VERIFICATION (`#4fa3ff`)**: $0.40 \le \text{Composite Trust} < 0.55$. Node is subjected to multi-hop challenge and cryptographic verification probes.
 * **ISOLATION_CANDIDATE (`#ff5d68`)**: $\text{Composite Trust} < 0.40$. Node routing permissions are revoked, and the node is quarantined from the topology.
 
-*These are the **intended** responses of each state. The console labels and counts states; it does not reroute traffic, probe or quarantine nodes. Enforcing responses (with neighbour verification and isolation) is semester-2 work.*
+*These are the **intended** responses of each state. The console labels and counts states; it does not reroute traffic, probe or quarantine nodes. Enforcing responses (with neighbour verification and isolation) is semester-8 work.*
 
 Clicking any security state filters the activity log table to inspect all quarantined or suspicious node records.
 

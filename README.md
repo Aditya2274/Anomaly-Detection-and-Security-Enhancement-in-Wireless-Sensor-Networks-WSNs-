@@ -167,7 +167,7 @@ Repeated stratified 5-fold CV × 10 repeats (50 paired folds) on the same datase
 ├── data/WSN-DS.csv                # Official WSN-DS (download from Kaggle; do not commit)
 ├── model_training/                # Notebooks, notebook-trained models, AT-TERF temporal layer
 │   └── AT-TERF/trust_deviation.py # Calibrated trust-deviation monitor (+ test_trust_deviation.py)
-├── backend/index.js               # Express API over the AT-TERF output CSV (prototype, not connected; semester 2)
+├── backend/index.js               # Express API over the AT-TERF output CSV (prototype, not connected; semester 8)
 └── requirements.txt               # Python package dependencies
 ```
 
@@ -249,7 +249,7 @@ WSN-DS merges simulation runs without a run identifier, so per-node temporal tes
 `model_training/AT-TERF/` turns per-window TERF outputs into per-node security states:
 - EWMA historical trust;
 - a 3-window confirmation state machine;
-- neighbour verification and node lifecycle (isolate / recover). These are logic only: neighbour reports are not simulated yet, so no node is actually isolated (semester 2).
+- neighbour verification and node lifecycle (isolate / recover). These are logic only: neighbour reports are not simulated yet, so no node is actually isolated (semester 8).
 
 **The fix:** the original suspicion score followed the classifier's attack probability, so it was blind to low-rate Grayhole nodes. A **calibrated trust-deviation monitor** (`trust_deviation.py`) now adds a z-test on each node's mean forwarding trust over its last 20 windows. Its threshold is calibrated on honest nodes only, for about 1% node-level false alarms.
 
@@ -266,7 +266,7 @@ The temporal results are on simulated data: WSN-DS cannot be split into per-node
 
 ---
 
-### This semester vs next semester
+### This semester (Semester 7) vs next semester (Semester 8)
 
 | Item | When |
 | :--- | :--- |
@@ -275,10 +275,10 @@ The temporal results are on simulated data: WSN-DS cannot be split into per-node
 | AT-TERF + calibrated trust-deviation monitor, CUSUM baseline | ✅ This semester |
 | Dashboard + sandbox with live model inference | ✅ This semester |
 | Research paper (Springer draft; rewrite and Q3 submission) | ◐ This semester, in progress |
-| Neighbour verification / isolation running end to end (simulated neighbour reports) | 🟣 Semester 2 |
-| AT-TERF results in the dashboard (`backend/index.js` + `package.json`) | 🟣 Semester 2 |
-| Live stream driven by the model; SHAP explanations | 🟣 Semester 2 |
-| Edge / TinyML export and on-device measurement; pin scikit-learn 1.7.2 | 🟣 Semester 2 |
+| Neighbour verification / isolation running end to end (simulated neighbour reports) | 🟣 Semester 8 |
+| AT-TERF results in the dashboard (`backend/index.js` + `package.json`) | 🟣 Semester 8 |
+| Live stream driven by the model; SHAP explanations | 🟣 Semester 8 |
+| Edge / TinyML export and on-device measurement; pin scikit-learn 1.7.2 | 🟣 Semester 8 |
 | Real per-node traces (NS-3/Cooja), adaptive attackers, classifier + CUSUM hybrid | ⚪ Research extension (optional) |
 
 ## 8. Interactive Frontend Architecture & Data Flow
