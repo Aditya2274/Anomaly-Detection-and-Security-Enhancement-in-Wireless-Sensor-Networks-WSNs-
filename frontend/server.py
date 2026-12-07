@@ -13,6 +13,13 @@ Endpoints
                         features the sandbox does not expose
   POST /api/predict     JSON {DATA_R, DATA_F, ADV_S, JOIN_S, SCH_S, SCH_R, Energy}
                         -> TERF class, class probabilities, trust scores
+  GET  /api/predict-row?row=N  live TERF inference on dataset row N using all 19 of its
+                        real features (feeds the console's Live Stream)
+  GET  /api/benchmarks  model comparison + per-class metrics read from the pipeline/02
+                        result files (no numbers are hard-coded in the page)
+  GET  /api/predictions-meta  provenance of results/terf_predictions.csv and whether it
+                        still matches the current model and dataset (SHA-256)
+  GET  /terf_predictions.csv  TERF prediction for every dataset row (pipeline/08)
 """
 import json, math, os, sys, time
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -22,6 +29,14 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 INDEX = os.path.join(HERE, 'index.html')
 DATA_CSV = os.path.abspath(os.path.join(HERE, '..', 'results', 'wsn_attack_simulation.csv'))
 MODEL_PATH = os.path.abspath(os.path.join(HERE, '..', 'results', 'terf_model.joblib'))
+PRED_CSV = os.path.abspath(os.path.join(HERE, '..', 'results', 'terf_predictions.csv'))
+PRED_META = os.path.abspath(os.path.join(HERE, '..', 'results', 'terf_predictions_meta.json'))
+RES_DIR = os.path.abspath(os.path.join(HERE, '..', 'results'))
+BENCH_FILES = {
+    'comparison': os.path.join(RES_DIR, 'cyberattack_model_comparison.csv'),
+    'per_class': os.path.join(RES_DIR, 'cyberattack_per_class_metrics.csv'),
+    'report': os.path.join(RES_DIR, 'cyberattack_report.txt'),
+}
 MAX_BODY = 4096
 
 # Sandbox inputs: name -> (min, max). Everything else is held at a typical value.
@@ -50,6 +65,7 @@ def load_model():
         # n_jobs does not change the forest's predictions.
         bundle['model'].n_jobs = 1
         typical, source = dict(FALLBACK_TYPICAL), 'built-in defaults'
+        df = None
         if os.path.exists(DATA_CSV):
             df = pd.read_csv(DATA_CSV)
             med = df[df['Attack_Type'] == 'Normal'][list(FALLBACK_TYPICAL)].median()
@@ -60,9 +76,79 @@ def load_model():
             'model': bundle['model'], 'scaler': bundle['scaler'],
             'features': list(bundle['features']), 'classes': list(bundle['classes']),
             'typical': typical, 'typical_source': source,
+            # Full dataset + held-out rows, for /api/predict-row (None if the CSV is missing)
+            'df': df,
+            'test_rows': set(int(i) for i in bundle.get('test_index', [])),
         })
     except Exception as e:  # missing packages or model file: console uses its rule-based fallback
         MODEL.update({'ok': False, 'error': f'{type(e).__name__}: {e}'})
+
+
+_HASH_CACHE = {}
+
+
+def _sha256(path):
+    """SHA-256 of a file, cached by (size, mtime) so repeated requests stay cheap."""
+    import hashlib
+    st = os.stat(path)
+    key = (path, st.st_size, st.st_mtime_ns)
+    if key not in _HASH_CACHE:
+        h = hashlib.sha256()
+        with open(path, 'rb') as f:
+            for block in iter(lambda: f.read(1 << 20), b''):
+                h.update(block)
+        _HASH_CACHE[key] = h.hexdigest()
+    return _HASH_CACHE[key]
+
+
+def predictions_meta():
+    """Describe results/terf_predictions.csv and check it was made from the current
+    model and dataset. A stale file is reported, never silently served as current."""
+    fix = 'Run: .venv/bin/python pipeline/08_predict_dataset.py'
+    if not (os.path.exists(PRED_CSV) and os.path.exists(PRED_META)):
+        return {'fresh': False, 'reason': 'results/terf_predictions.csv not found. ' + fix}
+    try:
+        with open(PRED_META) as f:
+            meta = json.load(f)
+    except ValueError as e:
+        return {'fresh': False, 'reason': f'prediction metadata unreadable ({e}). ' + fix}
+    problems = []
+    if not os.path.exists(MODEL_PATH) or meta.get('model_sha256') != _sha256(MODEL_PATH):
+        problems.append('the model file changed since the predictions were made')
+    if not os.path.exists(DATA_CSV) or meta.get('dataset_sha256') != _sha256(DATA_CSV):
+        problems.append('the dataset changed since the predictions were made')
+    meta['fresh'] = not problems
+    meta['reason'] = ('; '.join(problems) + '. ' + fix) if problems else None
+    return meta
+
+
+def benchmarks():
+    """Read the pipeline/02 result files. Standard library only, so it works without the .venv."""
+    import csv
+    missing = [os.path.relpath(f, os.path.join(HERE, '..')) for f in BENCH_FILES.values() if not os.path.exists(f)]
+    if missing:
+        raise FileNotFoundError('missing ' + ', '.join(missing) + '. Run: .venv/bin/python pipeline/02_train_and_evaluate_terf.py')
+    with open(BENCH_FILES['comparison'], newline='') as f:
+        models = list(csv.DictReader(f))
+    with open(BENCH_FILES['per_class'], newline='') as f:
+        per_class = list(csv.DictReader(f))
+    run_date, test_records = None, None
+    with open(BENCH_FILES['report']) as f:
+        for line in f:
+            if 'Date:' in line:
+                run_date = line.split('Date:', 1)[1].strip()
+            if 'Total records:' in line and 'Test:' in line:
+                test_records = int(line.split('Test:', 1)[1].split(')')[0].replace(',', '').strip())
+    return {
+        'source': {'comparison': 'results/cyberattack_model_comparison.csv',
+                   'per_class': 'results/cyberattack_per_class_metrics.csv',
+                   'report': 'results/cyberattack_report.txt',
+                   'script': 'pipeline/02_train_and_evaluate_terf.py'},
+        'run_date': run_date,
+        'test_records': test_records,
+        'models': models,
+        'per_class': per_class,
+    }
 
 
 def build_features(inp):
@@ -122,6 +208,42 @@ def predict(inp):
     }
 
 
+ROW_FIELDS = ('Node_ID', 'Time', 'Window', 'Cluster_ID', 'who_CH', 'Is_CH',
+              'DATA_R', 'DATA_F', 'DATA_D', 'ADV_S', 'JOIN_S', 'SCH_S', 'SCH_R', 'Energy',
+              'Direct_Trust', 'Energy_Trust', 'Control_Trust', 'Composite_Trust',
+              'Suspicion_Score', 'Security_State', 'Attack_Type')
+
+
+def predict_row(row):
+    """Run TERF on one real dataset row, with every feature taken from that row."""
+    df = MODEL['df']
+    if df is None:
+        raise LookupError('dataset not loaded on the server')
+    if not 0 <= row < len(df):
+        raise IndexError(f'row must be between 0 and {len(df) - 1}')
+    rec = df.iloc[[row]]
+    t0 = time.perf_counter()
+    proba = MODEL['model'].predict_proba(MODEL['scaler'].transform(rec[MODEL['features']]))[0]
+    latency_ms = (time.perf_counter() - t0) * 1000.0
+    probs = {MODEL['classes'][int(c)]: float(p) for c, p in zip(MODEL['model'].classes_, proba)}
+    pred = max(probs, key=probs.get)
+    vals = rec.iloc[0]
+    fields = {k: (vals[k].item() if hasattr(vals[k], 'item') else vals[k]) for k in ROW_FIELDS}
+    split = ('test' if row in MODEL['test_rows'] else 'train') if MODEL['test_rows'] else None
+    return {
+        'source': 'model',
+        'row': row,
+        'split': split,
+        'prediction': pred,
+        'confidence': probs[pred],
+        'probabilities': probs,
+        'truth': fields['Attack_Type'],
+        'correct': pred == fields['Attack_Type'],
+        'fields': fields,
+        'latency_ms': round(latency_ms, 3),
+    }
+
+
 class H(BaseHTTPRequestHandler):
     def _ok(self, data, ct='text/html; charset=utf-8', code=200, send_body=True):
         self.send_response(code)
@@ -173,6 +295,33 @@ class H(BaseHTTPRequestHandler):
                     self._ok(open(DATA_CSV,'rb').read(), ct='text/csv; charset=utf-8', send_body=send_body)
                 else:
                     self._ok(b'Dataset not found. Please run pipeline/01_simulate_wsn_traffic.py', code=404, send_body=send_body)
+            elif p == '/terf_predictions.csv':
+                meta = predictions_meta()
+                if meta['fresh']:
+                    self._ok(open(PRED_CSV,'rb').read(), ct='text/csv; charset=utf-8', send_body=send_body)
+                else:
+                    self._ok(meta['reason'].encode(), code=409, ct='text/plain; charset=utf-8', send_body=send_body)
+            elif p == '/api/predict-row':
+                if not MODEL['ok']:
+                    return self._json({'error': 'model unavailable', 'detail': MODEL['error']}, code=503, send_body=send_body)
+                q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+                try:
+                    row = int(q.get('row', [''])[0])
+                except ValueError:
+                    return self._json({'error': 'row must be an integer'}, code=400, send_body=send_body)
+                try:
+                    self._json(predict_row(row), send_body=send_body)
+                except IndexError as e:
+                    self._json({'error': str(e)}, code=400, send_body=send_body)
+                except LookupError as e:
+                    self._json({'error': str(e)}, code=503, send_body=send_body)
+            elif p == '/api/benchmarks':
+                try:
+                    self._json(benchmarks(), send_body=send_body)
+                except FileNotFoundError as e:
+                    self._json({'error': str(e)}, code=404, send_body=send_body)
+            elif p == '/api/predictions-meta':
+                self._json(predictions_meta(), send_body=send_body)
             elif p == '/api/model-info':
                 info = {'ok': MODEL['ok'], 'error': MODEL['error'], 'model_file': 'results/terf_model.joblib',
                         'inputs': list(SANDBOX_INPUTS)}
@@ -192,6 +341,8 @@ if __name__ == '__main__':
     load_model()
     print('TERF console: http://localhost:%d' % port)
     print('TERF model: ' + ('loaded (%s)' % MODEL_PATH if MODEL['ok'] else 'unavailable, sandbox uses rule-based fallback (%s)' % MODEL['error']))
+    pm = predictions_meta()
+    print('TERF predictions: ' + ('up to date (%s rows, test accuracy %.2f%%)' % (pm['rows'], pm['test_accuracy'] * 100) if pm['fresh'] else 'unavailable: ' + pm['reason']))
     server = HTTPServer(('0.0.0.0', port), H)
     try:
         server.serve_forever()

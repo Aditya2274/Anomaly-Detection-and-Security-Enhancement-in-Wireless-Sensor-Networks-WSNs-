@@ -1,0 +1,22 @@
+{
+  "generated": "2026-12-07 23:51:38",
+  "model_file": "results/terf_model.joblib",
+  "model_sha256": "9bdb1b6c962df77ff26f02ccb7ce3c753865d5fd3805b3cebc186f95a4e30b2e",
+  "dataset_file": "results/wsn_attack_simulation.csv",
+  "dataset_sha256": "43d363be23c428458bf6aa7e09ec3678a3ba72e9847c14ac0e08336d6b60578d",
+  "sklearn_version": "1.7.2",
+  "rows": 80000,
+  "test_rows": 16000,
+  "train_rows": 64000,
+  "classes": [
+    "Blackhole",
+    "Flooding",
+    "Grayhole",
+    "Normal",
+    "Scheduling"
+  ],
+  "test_accuracy": 0.996188,
+  "train_accuracy": 0.998594,
+  "inference_seconds_all_rows": 0.115,
+  "inference_ms_per_row": 0.00143
+}

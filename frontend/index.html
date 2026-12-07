@@ -171,6 +171,54 @@
   }
   .live-dot.paused { background: var(--warn); }
   .live-dot.paused::after { animation: none; opacity: 0; }
+  .live-dot.offline { background: var(--alert); }
+  .live-dot.offline::after { animation: none; opacity: 0; }
+
+  /* Shown instead of any data when the real dataset cannot be loaded (no mock fallback). */
+  .data-gate {
+    position: fixed; inset: 0; z-index: 1000; display: none;
+    align-items: center; justify-content: center; padding: 24px;
+    background: rgba(5, 9, 18, 0.92); backdrop-filter: blur(6px);
+  }
+  .data-gate.show { display: flex; }
+  .data-gate-card {
+    max-width: 620px; width: 100%; padding: 28px 30px;
+    background: var(--surface-1); border: 1px solid var(--alert-line); border-radius: var(--r-xl);
+    box-shadow: 0 20px 60px rgba(0,0,0,.5);
+  }
+  .data-gate-card h2 { margin: 0 0 6px; font-size: 20px; color: var(--alert); }
+  .data-gate-card p { margin: 10px 0; color: var(--text-2); font-size: 14px; line-height: 1.55; }
+  .data-gate-card pre {
+    margin: 12px 0; padding: 12px 14px; overflow-x: auto;
+    background: var(--surface-0); border: 1px solid var(--line); border-radius: var(--r-md);
+    font: 13px/1.5 var(--font-mono); color: var(--text-1);
+  }
+  .data-gate-reason { font-family: var(--font-mono); font-size: 12px; color: var(--text-3); }
+  .data-gate-actions { display: flex; gap: 10px; margin-top: 16px; }
+
+  /* 02 · Model predictions vs ground truth */
+  .model-card { margin-top: 16px; }
+  .model-kpis { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; margin: 4px 0 16px; }
+  .model-kpi { background: var(--surface-0); border: 1px solid var(--line); border-radius: var(--r-md); padding: 12px 14px; }
+  .model-kpi span { display: block; font-size: 12px; color: var(--text-3); }
+  .model-kpi b { display: block; margin-top: 4px; font: 700 22px/1.2 var(--font-mono); color: var(--text-1); }
+  .model-kpi small { display: block; margin-top: 2px; font-size: 11.5px; color: var(--text-3); }
+  .model-split { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 20px; align-items: start; }
+  .cm-table { width: 100%; border-collapse: separate; border-spacing: 3px; font-family: var(--font-mono); font-size: 12.5px; }
+  .cm-table th { font-weight: 600; color: var(--text-3); font-size: 11.5px; padding: 4px 6px; text-align: center; }
+  .cm-table th.cm-row { text-align: right; white-space: nowrap; }
+  .cm-table td { text-align: center; padding: 9px 4px; border-radius: 6px; background: var(--surface-0); color: var(--text-3); }
+  .cm-table td.cm-diag { background: var(--good-bg, rgba(47,208,140,.12)); color: var(--good); font-weight: 700; }
+  .cm-table td.cm-err { background: var(--alert-bg); color: var(--alert); font-weight: 700; cursor: pointer; }
+  .cm-table td.cm-err:hover { outline: 1px solid var(--alert-line); }
+  .cm-table td.cm-diag { cursor: pointer; }
+  .model-note { font-size: 12.5px; line-height: 1.55; color: var(--text-2); }
+  .model-note p { margin: 0 0 10px; }
+  .model-note b { color: var(--text-1); }
+  .model-unavailable { padding: 18px; border: 1px dashed var(--alert-line); border-radius: var(--r-md); color: var(--text-2); font-size: 13px; }
+  .pred-ok { color: var(--good); font-weight: 700; }
+  .pred-bad { color: var(--alert); font-weight: 700; }
+  @media (max-width: 1100px) { .model-split { grid-template-columns: 1fr; } .model-kpis { grid-template-columns: repeat(2, minmax(0,1fr)); } }
   @keyframes ping { 0% { transform: scale(.6); opacity: .6; } 100% { transform: scale(1.6); opacity: 0; } }
 
   /* mobile top nav (hidden on desktop) */
@@ -457,6 +505,9 @@
   .defense-icon { width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; background: var(--surface-3); color: var(--text-2); flex-shrink: 0; }
   .defense-icon svg { width: 20px; height: 20px; }
   .defense-label { font-size: 11.5px; color: var(--text-3); font-weight: 600; text-transform: uppercase; letter-spacing: .6px; }
+  .stream-source { margin-top: 12px; padding: 10px 14px; border-radius: var(--r-md); background: var(--surface-0); border: 1px solid var(--line); font: 12px/1.6 var(--font-mono); color: var(--text-2); }
+  .stream-source b { color: var(--text-1); }
+  .stream-source .warn { color: var(--alert); font-weight: 700; }
   .defense-value { font: 700 18px var(--font-mono); letter-spacing: .2px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
   /* ==========================================================================
@@ -659,6 +710,22 @@
 </head>
 <body>
 
+<div class="data-gate" id="dataGate" role="alertdialog" aria-modal="true" aria-labelledby="dataGateTitle" aria-describedby="dataGateBody">
+  <div class="data-gate-card">
+    <h2 id="dataGateTitle">Dataset not loaded</h2>
+    <div id="dataGateBody">
+      <p id="dataGateMsg">The console only shows real records from <code>results/wsn_attack_simulation.csv</code>. It does not invent data, so nothing is shown until the dataset loads.</p>
+      <p>Start the server from the project root, then open the address it prints:</p>
+      <pre>.venv/bin/python frontend/server.py 8000
+# then open  http://localhost:8000</pre>
+      <p class="data-gate-reason" id="dataGateReason"></p>
+    </div>
+    <div class="data-gate-actions">
+      <button type="button" onclick="retryLoadDataset()">Retry</button>
+    </div>
+  </div>
+</div>
+
 <a href="#main-content" class="skip-link">Skip to main content</a>
 <div class="toast-container" id="toastContainer" aria-live="polite" role="status"></div>
 
@@ -704,9 +771,9 @@
 
   <div class="sidebar-foot">
     <div class="row"><span>Protocol</span><b>LEACH</b></div>
-    <div class="row"><span>Sensor nodes</span><b>100</b></div>
-    <div class="row"><span>Clusters</span><b>5</b></div>
-    <div class="row"><span>Latency</span><b>0.0039 ms</b></div>
+    <div class="row"><span>Sensor nodes</span><b id="sideNodes" title="Distinct Node_ID values in the loaded dataset">–</b></div>
+    <div class="row"><span>Clusters</span><b id="sideClusters" title="Distinct Cluster_ID values in the loaded dataset">–</b></div>
+    <div class="row"><span>TERF latency</span><b id="sideLatency" title="Batch inference time per sample, from results/cyberattack_model_comparison.csv">–</b></div>
   </div>
 </aside>
 
@@ -716,7 +783,7 @@
     <div class="topbar-inner">
       <div class="page-title">
         <h1>Intrusion Detection Console</h1>
-        <p>Trust-Enhanced Random Forest · LEACH 5-cluster topology · WSN-DS standard</p>
+        <p>Trust-Enhanced Random Forest · LEACH 5-cluster topology · WSN-DS-style simulated data</p>
       </div>
       <div class="topbar-actions">
         <div class="chip" id="dataLoadedPill">
@@ -852,7 +919,7 @@
         <div>
           <div class="eyebrow">02 · Analytics</div>
           <h2 class="panel-title" id="title-analytics">Attack & security-state distribution</h2>
-          <p class="panel-sub">Click any row to filter the forensic log below.</p>
+          <p class="panel-sub">Ground truth, trust policy and the trained model's predictions. Click any row or matrix cell to filter the forensic log below.</p>
         </div>
       </div>
       <div class="grid-2">
@@ -876,6 +943,17 @@
           </div>
         </div>
       </div>
+
+      <div class="card model-card" id="modelCard">
+        <div class="card-head">
+          <span class="card-title">TERF model predictions vs ground truth <span class="text-dim" style="font-weight:500;">· trained Random Forest, results/terf_model.joblib</span></span>
+          <div class="segmented" role="group" aria-label="Rows used for model evaluation">
+            <button type="button" id="btnScopeTest" class="active" onclick="setModelScope('test')" title="Rows the model never saw during training">Unseen test rows</button>
+            <button type="button" id="btnScopeAll" onclick="setModelScope('all')" title="Includes the 80% of rows the model was trained on">All rows</button>
+          </div>
+        </div>
+        <div id="modelBody"><div class="model-unavailable">Waiting for model predictions…</div></div>
+      </div>
     </section>
 
     <!-- ======================= 03 LIVE STREAM ======================= -->
@@ -884,7 +962,7 @@
         <div>
           <div class="eyebrow">03 · Real-time</div>
           <h2 class="panel-title" id="title-stream">Live packet stream & active defense</h2>
-          <p class="panel-sub">Simulated node telemetry at ~5 Hz. Switch scenarios to watch TERF respond.</p>
+          <p class="panel-sub">Replays real recorded rows from the dataset (in time order, within the observation window) about 5 per second. Each row is classified live by the trained TERF model on the server. Pick which ground-truth class to replay.</p>
         </div>
         <div class="segmented" id="simControl" role="group" aria-label="Attack stream scenarios"></div>
       </div>
@@ -912,18 +990,19 @@
         <div class="defense-item">
           <div class="defense-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6v6H9zM9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg></div>
           <div>
-            <div class="defense-label">TERF classification</div>
-            <div class="defense-value"><b class="text-good" id="predClass">NORMAL</b><span class="pill-status pill-normal" id="predPill">99.8% Conf</span></div>
+            <div class="defense-label">TERF classification (live model output)</div>
+            <div class="defense-value"><b class="text-dim" id="predClass">–</b><span class="pill-status" id="predPill">waiting</span></div>
           </div>
         </div>
         <div class="defense-item">
           <div class="defense-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6l-8-3Z"/></svg></div>
           <div>
-            <div class="defense-label">Autonomous policy action</div>
-            <div class="defense-value"><b class="text-good" id="actionStatus">NODE AUTHORIZED</b></div>
+            <div class="defense-label">Trust policy action (from composite trust)</div>
+            <div class="defense-value"><b class="text-dim" id="actionStatus">–</b></div>
           </div>
         </div>
       </div>
+      <div class="stream-source" id="streamSource" aria-live="polite">Waiting for the dataset…</div>
     </section>
 
     <!-- ======================= 04 SANDBOX ======================= -->
@@ -1025,7 +1104,7 @@
         <div>
           <div class="eyebrow">05 · Forensics</div>
           <h2 class="panel-title" id="title-forensics">Node activity log</h2>
-          <p class="panel-sub">Search, filter, sort and export every observation in the active window.</p>
+          <p class="panel-sub">Search, filter, sort and export every observation in the active window. "Attack (truth)" is the simulation's label; "TERF pred" is the trained model's output.</p>
         </div>
       </div>
 
@@ -1057,6 +1136,16 @@
           <option value="VERIFICATION">Verification</option>
           <option value="ISOLATION_CANDIDATE">Isolation</option>
         </select>
+        <select id="filterPredSelect" onchange="onFilterDropdownChange()" aria-label="Filter by TERF prediction">
+          <option value="ALL">All predictions</option>
+          <option value="WRONG">Misclassified only</option>
+          <option value="CORRECT">Correct only</option>
+          <option value="P:Normal">Predicted Normal</option>
+          <option value="P:Blackhole">Predicted Blackhole</option>
+          <option value="P:Grayhole">Predicted Grayhole</option>
+          <option value="P:Flooding">Predicted Flooding</option>
+          <option value="P:Scheduling">Predicted Scheduling</option>
+        </select>
         <button onclick="resetTableFilters()" class="btn-ghost">Reset</button>
       </div>
 
@@ -1073,7 +1162,10 @@
               <th scope="col" class="num" onclick="sortTable('data_d')">DATA_D <span class="sort-icon" id="sort_data_d">⇅</span></th>
               <th scope="col" class="num" onclick="sortTable('control')">Control <span class="sort-icon" id="sort_control">⇅</span></th>
               <th scope="col" class="num" onclick="sortTable('energy')">Energy (J) <span class="sort-icon" id="sort_energy">⇅</span></th>
-              <th scope="col" onclick="sortTable('attack')">Attack <span class="sort-icon" id="sort_attack">⇅</span></th>
+              <th scope="col" onclick="sortTable('attack')" title="Ground truth label from the simulation">Attack (truth) <span class="sort-icon" id="sort_attack">⇅</span></th>
+              <th scope="col" onclick="sortTable('pred')" title="What the trained TERF model predicted">TERF pred <span class="sort-icon" id="sort_pred">⇅</span></th>
+              <th scope="col" class="num" onclick="sortTable('conf')" title="Share of the forest's trees voting for the predicted class">Conf <span class="sort-icon" id="sort_conf">⇅</span></th>
+              <th scope="col" onclick="sortTable('split')" title="test = held out from training; train = the model learned from this row">Split <span class="sort-icon" id="sort_split">⇅</span></th>
               <th scope="col" onclick="sortTable('trust')">Trust <span class="sort-icon" id="sort_trust">⇅</span></th>
               <th scope="col" class="num" onclick="sortTable('susp')">Suspicion <span class="sort-icon" id="sort_susp">⇅</span></th>
               <th scope="col" onclick="sortTable('state')">State <span class="sort-icon" id="sort_state">⇅</span></th>
@@ -1122,7 +1214,7 @@
         <div>
           <div class="eyebrow">06 · Evaluation</div>
           <h2 class="panel-title" id="title-benchmark">Classifier benchmark & trust model</h2>
-          <p class="panel-sub">Held-out evaluation on 16,000 WSN-DS test records.</p>
+          <p class="panel-sub" id="benchSub">Loading results from results/cyberattack_model_comparison.csv…</p>
         </div>
       </div>
       <div class="bench-grid">
@@ -1135,11 +1227,14 @@
                 <th scope="col" class="num">Accuracy</th>
                 <th scope="col" class="num">Recall</th>
                 <th scope="col" class="num">Macro F1</th>
+                <th scope="col" class="num" title="Share of Grayhole test rows detected (results/cyberattack_per_class_metrics.csv)">Grayhole recall</th>
                 <th scope="col" class="num">Normal FPR</th>
+                <th scope="col" class="num" title="Batch inference time per sample on the machine that ran pipeline/02">ms/sample</th>
               </tr>
             </thead>
             <tbody id="benchmarkTableBody"></tbody>
           </table>
+          <div class="cite" id="benchSource" style="padding:10px 14px;"></div>
         </div>
 
         <div class="card">
@@ -1169,7 +1264,7 @@
             <div style="background:var(--verify-bg);color:var(--verify)">Verify<b>0.40–0.55</b></div>
             <div style="background:var(--alert-bg);color:var(--alert)">Isolate<b>&lt; 0.40</b></div>
           </div>
-          <div class="cite">Benchmark: Almomani et al., 2016 (WSN-DS dataset) · LEACH NS-2 protocol environment.</div>
+          <div class="cite">Attack classes and column names follow WSN-DS (Almomani et al., 2016, LEACH on NS-2). The 80,000 records here come from this project's own WSN-DS-style simulator (pipeline/01), not from WSN-DS itself.</div>
         </div>
       </div>
     </section>
@@ -1179,7 +1274,7 @@
   <footer class="app-footer" role="contentinfo">
     <div class="footer-inner">
       <span>TERF Sentinel · Trust-Enhanced Random Forest for Wireless Sensor Networks</span>
-      <span class="mono">WSN-DS · 80,000 records · 0.0039 ms/sample</span>
+      <span class="mono" id="footerStats">WSN-DS-style simulated data</span>
     </div>
   </footer>
 </div>
@@ -1216,6 +1311,11 @@ var tableSearchTerm = '';
 var tableClusterFilter = 0;
 var tableAttackFilter = 'ALL';
 var tableStateFilter = 'ALL';
+var tablePredFilter = 'ALL';
+// TERF predictions (pipeline/08 -> results/terf_predictions.csv, served by frontend/server.py)
+var predictionInfo = { ok: false, reason: 'not loaded yet', meta: null };
+var modelScope = 'test';
+var MODEL_CLASSES = ['Normal', 'Blackhole', 'Grayhole', 'Flooding', 'Scheduling'];
 var currentPage = 1;
 var pageSize = 25;
 var totalPages = 1;
@@ -1226,7 +1326,7 @@ var sortDirection = 'asc';
 var isStreamRunning = true;
 var N = 70;
 var waveSeries = [[], [], [], []];
-var streamFault = 'normal';
+var streamFault = 'mixed';
 var manualCustomProfile = null;
 
 // Design & Color Constants
@@ -1253,12 +1353,7 @@ var CLUSTER_META = {
   5: { ch: 90, nodes: [81, 100] }
 };
 
-var BENCHMARK_DATA = [
-  { m: 'Logistic Regression', f: 'Raw Network (15)', acc: '99.49%', r: '99.28%', f1: '99.29%', fpr: '0.36%' },
-  { m: 'Decision Tree', f: 'Raw Network (15)', acc: '99.48%', r: '99.43%', f1: '99.27%', fpr: '0.48%' },
-  { m: 'Standard Random Forest', f: 'Raw Network (15)', acc: '99.49%', r: '99.51%', f1: '99.30%', fpr: '0.50%' },
-  { m: 'Trust-Enhanced RF (TERF)', f: 'Network (15) + Trust (4)', acc: '99.62%', r: '99.78%', f1: '99.48%', fpr: '0.47%' }
-];
+// Benchmark figures are read from results/ via /api/benchmarks (see loadBenchmarks).
 
 // ==========================================================================
 // 2. TOAST NOTIFICATION UTILITY
@@ -1286,120 +1381,267 @@ function showToast(message, type) {
 // ==========================================================================
 // 3. DATASET INGESTION & PARSER
 // ==========================================================================
+var DATASET_URL = '/wsn_attack_simulation.csv';
+// Columns the dashboard reads. If any is missing the file is rejected instead of guessed at.
+var REQUIRED_COLUMNS = ['Node_ID', 'Time', 'Is_CH', 'who_CH', 'DATA_F', 'DATA_D', 'ADV_S', 'JOIN_S',
+  'Energy', 'Attack_Type', 'Composite_Trust', 'Cluster_ID', 'Window', 'Suspicion_Score', 'Security_State'];
+
+// Loads the real dataset from frontend/server.py. There is deliberately no mock/synthetic
+// fallback: if the file cannot be loaded, a blocking notice explains how to start the server.
 function loadDataset() {
-  fetch('/wsn_attack_simulation.csv')
+  if (window.location.protocol === 'file:') {
+    showDataUnavailable('The page was opened directly from disk (file://), so there is no server to serve the dataset or run the model.');
+    return;
+  }
+  setDataStatus('Loading dataset…', null);
+  fetch(DATASET_URL, { cache: 'no-store' })
     .then(function(res) {
-      if (!res.ok) throw new Error('HTTP ' + res.status);
+      if (!res.ok) throw new Error('Server answered HTTP ' + res.status + ' for ' + DATASET_URL);
       return res.text();
     })
     .then(function(csvText) {
-      parseCSV(csvText);
-      document.getElementById('dataStatusText').textContent = rawCsvRecords.length.toLocaleString() + ' observations loaded';
-      showToast('Loaded ' + rawCsvRecords.length.toLocaleString() + ' dataset records', 'success');
+      var info = parseCSV(csvText);
+      hideDataUnavailable();
+      setDataStatus(rawCsvRecords.length.toLocaleString() + ' observations loaded', 'live');
+      var msg = 'Loaded ' + rawCsvRecords.length.toLocaleString() + ' dataset records';
+      if (info.skipped) msg += ' (' + info.skipped + ' malformed rows skipped)';
+      showToast(msg, info.skipped ? 'info' : 'success');
+      applyWindowFilter();
+      updateRunStats();
+      loadPredictions();
+    })
+    .catch(function(err) {
+      console.error('Dataset load failed:', err);
+      var reason = (err && err.message) || String(err);
+      if (err instanceof TypeError) reason = 'Could not reach the server (' + reason + ').';
+      showDataUnavailable(reason);
+    });
+}
+
+function retryLoadDataset() { loadDataset(); }
+
+function setDataStatus(text, mode) {
+  document.getElementById('dataStatusText').textContent = text;
+  var dot = document.getElementById('dataDot');
+  dot.classList.remove('paused', 'offline');
+  if (mode === 'offline') dot.classList.add('offline');
+  else if (mode !== 'live') dot.classList.add('paused');
+}
+
+function showDataUnavailable(reason) {
+  rawCsvRecords = [];
+  setDataStatus('No dataset: server offline', 'offline');
+  document.getElementById('dataGateReason').textContent = 'Reason: ' + reason;
+  document.getElementById('dataGate').classList.add('show');
+}
+
+function hideDataUnavailable() {
+  document.getElementById('dataGate').classList.remove('show');
+}
+
+// Loads the trained model's prediction for every dataset row and attaches it to the records.
+// The server first confirms the prediction file was made from the current model + dataset.
+function loadPredictions() {
+  fetch('/api/predictions-meta', { cache: 'no-store' })
+    .then(function(res) { if (!res.ok) throw new Error('HTTP ' + res.status + ' for /api/predictions-meta'); return res.json(); })
+    .then(function(meta) {
+      if (!meta.fresh) throw new Error(meta.reason || 'predictions are out of date');
+      predictionInfo.meta = meta;
+      return fetch('/terf_predictions.csv', { cache: 'no-store' }).then(function(res) {
+        if (!res.ok) return res.text().then(function(t) { throw new Error(t || ('HTTP ' + res.status)); });
+        return res.text();
+      });
+    })
+    .then(function(text) {
+      var n = attachPredictions(text, predictionInfo.meta);
+      predictionInfo.ok = true;
+      predictionInfo.reason = null;
+      setDataStatus(rawCsvRecords.length.toLocaleString() + ' observations · TERF predictions loaded', 'live');
+      showToast('Attached TERF predictions to ' + n.toLocaleString() + ' records', 'success');
       applyWindowFilter();
     })
     .catch(function(err) {
-      console.warn('Dataset fetch failed, using synthetic generator fallback: ', err);
-      generateSyntheticFallback();
-      document.getElementById('dataStatusText').textContent = rawCsvRecords.length.toLocaleString() + ' samples (simulated)';
-      document.getElementById('dataDot').classList.add('paused');
+      console.error('Predictions unavailable:', err);
+      predictionInfo.ok = false;
+      predictionInfo.reason = (err && err.message) || String(err);
+      rawCsvRecords.forEach(function(r) { r.pred = null; r.conf = null; r.split = null; r.correct = null; });
+      setDataStatus(rawCsvRecords.length.toLocaleString() + ' observations · no model predictions', 'paused');
       applyWindowFilter();
     });
 }
 
+// Joins prediction rows to dataset rows by row number, and checks Node_ID and Time agree
+// on every row so a mismatched file can never be displayed as if it belonged here.
+function attachPredictions(text, meta) {
+  var lines = text.trim().split(/\r?\n/);
+  var h = lines[0].split(',').map(function(x) { return x.trim(); });
+  var c = {};
+  h.forEach(function(name, i) { c[name] = i; });
+  ['Row', 'Node_ID', 'Time', 'Split', 'Predicted', 'Confidence', 'Correct'].forEach(function(k) {
+    if (!(k in c)) throw new Error('Prediction file is missing column ' + k);
+  });
+  if (lines.length - 1 !== meta.rows) throw new Error('Prediction file has ' + (lines.length - 1) + ' rows, metadata says ' + meta.rows);
+  var byRow = new Array(meta.rows);
+  for (var i = 1; i < lines.length; i++) {
+    var p = lines[i].split(',');
+    byRow[Number(p[c.Row])] = p;
+  }
+  var attached = 0;
+  rawCsvRecords.forEach(function(r) {
+    var p = byRow[r.row];
+    if (!p) throw new Error('No prediction for dataset row ' + r.row);
+    if (Number(p[c.Node_ID]) !== r.node_id || Math.abs(Number(p[c.Time]) - r.time) > 1e-6) {
+      throw new Error('Prediction row ' + r.row + ' does not match the dataset (Node_ID/Time differ)');
+    }
+    r.pred = p[c.Predicted];
+    r.conf = Number(p[c.Confidence]);
+    r.split = p[c.Split];
+    r.correct = p[c.Correct] === '1';
+    // Re-derive "correct" from the label as a cross-check against the file.
+    if (r.correct !== (r.pred === r.attack)) throw new Error('Prediction row ' + r.row + ' has an inconsistent Correct flag');
+    attached++;
+  });
+  return attached;
+}
+
+function setModelScope(scope) {
+  modelScope = scope;
+  document.getElementById('btnScopeTest').classList.toggle('active', scope === 'test');
+  document.getElementById('btnScopeAll').classList.toggle('active', scope === 'all');
+  updateModelPerformance();
+}
+
+function modelStats(records) {
+  var idx = {};
+  MODEL_CLASSES.forEach(function(k, i) { idx[k] = i; });
+  var cm = MODEL_CLASSES.map(function() { return MODEL_CLASSES.map(function() { return 0; }); });
+  var n = 0, ok = 0, confSum = 0;
+  records.forEach(function(r) {
+    if (r.pred === null || !(r.attack in idx) || !(r.pred in idx)) return;
+    cm[idx[r.attack]][idx[r.pred]]++;
+    n++; if (r.correct) ok++; confSum += r.conf;
+  });
+  return { cm: cm, n: n, ok: ok, wrong: n - ok, acc: n ? ok / n : null, conf: n ? confSum / n : null };
+}
+
+function pct(x, d) { return x === null ? '–' : (x * 100).toFixed(d === undefined ? 2 : d) + '%'; }
+
+function updateModelPerformance() {
+  var body = document.getElementById('modelBody');
+  if (!predictionInfo.ok) {
+    body.innerHTML = '<div class="model-unavailable"><b>Model predictions unavailable.</b> Nothing is estimated in their place.<br>' +
+      '<span class="data-gate-reason">Reason: ' + escapeHtml(predictionInfo.reason || 'unknown') + '</span></div>';
+    return;
+  }
+  var testRecs = filteredRecords.filter(function(r) { return r.split === 'test'; });
+  var trainRecs = filteredRecords.filter(function(r) { return r.split === 'train'; });
+  var scoped = modelScope === 'test' ? testRecs : filteredRecords;
+  var st = modelStats(scoped), stTr = modelStats(trainRecs), stTe = modelStats(testRecs);
+  var meta = predictionInfo.meta;
+
+  var html = '<div class="model-kpis">' +
+    '<div class="model-kpi"><span>Rows evaluated</span><b>' + st.n.toLocaleString() + '</b><small>' + (modelScope === 'test' ? 'held out from training' : 'train + test rows') + '</small></div>' +
+    '<div class="model-kpi"><span>Accuracy</span><b style="color:var(--good)">' + pct(st.acc) + '</b><small>predicted class = true class</small></div>' +
+    '<div class="model-kpi"><span>Misclassified</span><b style="color:' + (st.wrong ? 'var(--alert)' : 'var(--text-1)') + '">' + st.wrong.toLocaleString() + '</b><small><a href="#section-forensics" onclick="showMisclassified()">show in forensic log →</a></small></div>' +
+    '<div class="model-kpi"><span>Mean confidence</span><b>' + pct(st.conf, 1) + '</b><small>share of trees agreeing</small></div>' +
+    '</div>';
+
+  html += '<div class="model-split"><div><table class="cm-table" aria-label="Confusion matrix"><thead><tr><th class="cm-row">true ↓ / predicted →</th>';
+  MODEL_CLASSES.forEach(function(k) { html += '<th>' + k + '</th>'; });
+  html += '<th>Recall</th></tr></thead><tbody>';
+  MODEL_CLASSES.forEach(function(t, i) {
+    var rowTot = st.cm[i].reduce(function(a, b) { return a + b; }, 0);
+    html += '<tr><th class="cm-row" style="color:' + ATTACK_CONFIG[t].color + '">' + t + '</th>';
+    MODEL_CLASSES.forEach(function(pr, j) {
+      var v = st.cm[i][j];
+      var cls = i === j ? 'cm-diag' : (v ? 'cm-err' : '');
+      var click = v ? ' onclick="showConfusionCell(\'' + t + '\',\'' + pr + '\')" title="Show these ' + v + ' rows in the forensic log"' : '';
+      html += '<td class="' + cls + '"' + click + '>' + v.toLocaleString() + '</td>';
+    });
+    html += '<td>' + (rowTot ? pct(st.cm[i][i] / rowTot, 1) : '–') + '</td></tr>';
+  });
+  html += '</tbody></table></div>';
+
+  html += '<div class="model-note">' +
+    '<p>Each row is what really happened (ground truth); each column is what the model said. The <b>diagonal</b> is correct; anything else is a mistake. Click a cell to see those rows.</p>' +
+    '<p><b>Why "unseen test rows" by default:</b> the model learned from 80% of the dataset. Scoring it on those rows is like grading a student on questions they have already seen. In this window: unseen test rows <b>' + pct(stTe.acc) + '</b> (' + stTe.n.toLocaleString() + ' rows) vs training rows <b>' + pct(stTr.acc) + '</b> (' + stTr.n.toLocaleString() + ' rows).</p>' +
+    '<p class="text-dim">Predictions from <code>pipeline/08_predict_dataset.py</code> · ' + escapeHtml(meta.generated) + ' · scikit-learn ' + escapeHtml(meta.sklearn_version) +
+    ' · model sha256 ' + escapeHtml(meta.model_sha256.slice(0, 12)) + '… · verified against current model and dataset by the server.</p>' +
+    '</div></div>';
+  body.innerHTML = html;
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, function(ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]; });
+}
+
+function showMisclassified() {
+  resetTableFilters(true);
+  document.getElementById('filterPredSelect').value = 'WRONG';
+  onFilterDropdownChange();
+  jumpToForensics();
+}
+
+function showConfusionCell(truth, pred) {
+  resetTableFilters(true);
+  document.getElementById('filterAttackSelect').value = truth;
+  document.getElementById('filterPredSelect').value = 'P:' + pred;
+  onFilterDropdownChange();
+  jumpToForensics();
+}
+
+// Strict parser: every value must be present and numeric where expected.
+// A row that fails is skipped and counted, never filled with a made-up default.
 function parseCSV(text) {
-  var lines = text.trim().split('\n');
-  if (lines.length < 2) return;
+  var lines = text.trim().split(/\r?\n/);
+  if (lines.length < 2) throw new Error('Dataset file is empty.');
   var headers = lines[0].split(',').map(function(h) { return h.trim(); });
   var colMap = {};
   headers.forEach(function(h, idx) { colMap[h] = idx; });
-  
-  rawCsvRecords = [];
+  var missing = REQUIRED_COLUMNS.filter(function(c) { return !(c in colMap); });
+  if (missing.length) throw new Error('Dataset is missing required columns: ' + missing.join(', '));
+
+  function num(p, col) {
+    var raw = p[colMap[col]];
+    if (raw === undefined || raw.trim() === '') return NaN;
+    return Number(raw);
+  }
+
+  var records = [];
+  var skipped = 0;
+  var dataRow = -1;   // 0-based data-row index, same numbering as pandas / results/terf_predictions.csv
   for (var i = 1; i < lines.length; i++) {
     var line = lines[i].trim();
     if (!line) continue;
+    dataRow++;
     var p = line.split(',');
-    
-    var nid = parseInt(p[colMap['Node_ID']], 10) || 1;
-    var time = parseFloat(p[colMap['Time']]) || 0;
-    var is_ch = parseInt(p[colMap['Is_CH']], 10) || 0;
-    var who_ch = parseInt(p[colMap['who_CH']], 10) || 10;
-    var df = parseInt(p[colMap['DATA_F']], 10) || 0;
-    var dd = parseInt(p[colMap['DATA_D']], 10) || 0;
-    var adv_s = parseInt(p[colMap['ADV_S']], 10) || 0;
-    var join_s = parseInt(p[colMap['JOIN_S']], 10) || 0;
-    var energy = parseFloat(p[colMap['Energy']]) || 1.0;
-    var attack = p[colMap['Attack_Type']] || 'Normal';
-    var trust = parseFloat(p[colMap['Composite_Trust']]) || 0.85;
-    var cluster = parseInt(p[colMap['Cluster_ID']], 10) || (Math.floor((nid - 1) / 20) + 1);
-    var window = parseInt(p[colMap['Window']], 10) || (Math.min(10, Math.floor(time / 360) + 1));
-    var susp = p[colMap['Suspicion_Score']] ? parseFloat(p[colMap['Suspicion_Score']]) : Math.max(0, 1.0 - trust);
-    var state = p[colMap['Security_State']];
-    
-    if (!state) {
-      if (trust >= 0.75) state = 'NORMAL';
-      else if (trust >= 0.55) state = 'SUSPICIOUS';
-      else if (trust >= 0.40) state = 'VERIFICATION';
-      else state = 'ISOLATION_CANDIDATE';
-    }
-    
-    rawCsvRecords.push({
-      node_id: nid,
-      time: time,
-      is_ch: is_ch,
-      who_ch: who_ch,
-      data_f: df,
-      data_d: dd,
-      control: adv_s + join_s,
-      energy: energy,
-      attack: attack,
-      trust: trust,
-      cluster: cluster,
-      window: window,
-      susp: Math.round(susp * 1000) / 1000,
-      state: state
-    });
+    var rec = {
+      row: dataRow,
+      node_id: num(p, 'Node_ID'),
+      time: num(p, 'Time'),
+      is_ch: num(p, 'Is_CH'),
+      who_ch: num(p, 'who_CH'),
+      data_f: num(p, 'DATA_F'),
+      data_d: num(p, 'DATA_D'),
+      control: num(p, 'ADV_S') + num(p, 'JOIN_S'),
+      energy: num(p, 'Energy'),
+      attack: (p[colMap['Attack_Type']] || '').trim(),
+      trust: num(p, 'Composite_Trust'),
+      cluster: num(p, 'Cluster_ID'),
+      window: num(p, 'Window'),
+      susp: Math.round(num(p, 'Suspicion_Score') * 1000) / 1000,
+      state: (p[colMap['Security_State']] || '').trim()
+    };
+    var bad = !rec.attack || !rec.state;
+    // Filled by loadPredictions(); null means "no model output", never a guess.
+    rec.pred = null; rec.conf = null; rec.split = null; rec.correct = null;
+    for (var k in rec) { if (typeof rec[k] === 'number' && !isFinite(rec[k])) bad = true; }
+    if (bad) { skipped++; continue; }
+    records.push(rec);
   }
-}
-
-function generateSyntheticFallback() {
-  rawCsvRecords = [];
-  var cluster_chs = { 1: 10, 2: 30, 3: 50, 4: 70, 5: 90 };
-  var attacks = ['Normal', 'Blackhole', 'Grayhole', 'Flooding', 'Scheduling'];
-  
-  for (var i = 0; i < 10000; i++) {
-    var nid = Math.floor(Math.random() * 100) + 1;
-    var cluster = Math.floor((nid - 1) / 20) + 1;
-    var ch = cluster_chs[cluster];
-    var win = Math.floor(Math.random() * 10) + 1;
-    var time = Math.round((win - 1) * 360 + Math.random() * 360);
-    var atk = Math.random() < 0.7 ? 'Normal' : attacks[Math.floor(Math.random() * (attacks.length - 1)) + 1];
-    
-    var trust = atk === 'Normal' ? (0.78 + Math.random() * 0.18) :
-                atk === 'Blackhole' ? (0.28 + Math.random() * 0.14) :
-                atk === 'Flooding' ? (0.35 + Math.random() * 0.15) :
-                atk === 'Grayhole' ? (0.52 + Math.random() * 0.18) : (0.55 + Math.random() * 0.18);
-    trust = Math.round(trust * 1000) / 1000;
-    var susp = Math.round((1.0 - trust) * 1000) / 1000;
-    var state = trust >= 0.75 ? 'NORMAL' : trust >= 0.55 ? 'SUSPICIOUS' : trust >= 0.40 ? 'VERIFICATION' : 'ISOLATION_CANDIDATE';
-    
-    rawCsvRecords.push({
-      node_id: nid,
-      time: time,
-      is_ch: (nid === ch) ? 1 : 0,
-      who_ch: ch,
-      data_f: atk === 'Blackhole' ? 0 : Math.floor(60 + Math.random() * 60),
-      data_d: atk === 'Blackhole' ? 120 : atk === 'Grayhole' ? 50 : 5,
-      control: atk === 'Flooding' ? 120 : 12,
-      energy: Math.max(0.05, 1.8 - (time / 3600) * 0.8),
-      attack: atk,
-      trust: trust,
-      cluster: cluster,
-      window: win,
-      susp: susp,
-      state: state
-    });
-  }
+  if (!records.length) throw new Error('Dataset has no valid rows (' + skipped + ' malformed).');
+  rawCsvRecords = records;
+  return { rows: records.length, skipped: skipped };
 }
 
 // ==========================================================================
@@ -1453,6 +1695,7 @@ function applyWindowFilter() {
   updateClusterMonitoring();
   updateAttackDistribution();
   updateSecurityStateDistribution();
+  updateModelPerformance();
   currentPage = 1;
   updateNodeTable();
 }
@@ -1769,22 +2012,25 @@ function onFilterDropdownChange() {
   tableClusterFilter = parseInt(document.getElementById('filterClusterSelect').value, 10);
   tableAttackFilter = document.getElementById('filterAttackSelect').value;
   tableStateFilter = document.getElementById('filterStateSelect').value;
+  tablePredFilter = document.getElementById('filterPredSelect').value;
   currentPage = 1;
   updateNodeTable();
 }
 
-function resetTableFilters() {
+function resetTableFilters(silent) {
   document.getElementById('tableSearchInput').value = '';
   document.getElementById('filterClusterSelect').value = '0';
   document.getElementById('filterAttackSelect').value = 'ALL';
   document.getElementById('filterStateSelect').value = 'ALL';
+  document.getElementById('filterPredSelect').value = 'ALL';
+  tablePredFilter = 'ALL';
   tableSearchTerm = '';
   tableClusterFilter = 0;
   tableAttackFilter = 'ALL';
   tableStateFilter = 'ALL';
   currentPage = 1;
   updateNodeTable();
-  showToast('Table filters reset', 'info');
+  if (silent !== true) showToast('Table filters reset', 'info');
 }
 
 function sortTable(column) {
@@ -1817,6 +2063,15 @@ function goToPage(p) {
 function prevPage() { if (currentPage > 1) { currentPage--; updateNodeTable(); } }
 function nextPage() { if (currentPage < totalPages) { currentPage++; updateNodeTable(); } }
 
+function predCells(r) {
+  if (r.pred === null) return '<td class="text-dim">–</td><td class="num text-dim">–</td><td class="text-dim">–</td>';
+  var col = ATTACK_CONFIG[r.pred] ? ATTACK_CONFIG[r.pred].color : 'var(--text-2)';
+  return '<td><span class="atk-tag"><i style="background:' + col + ';"></i>' + r.pred + '</span> ' +
+         (r.correct ? '<span class="pred-ok" title="matches ground truth">✓</span>' : '<span class="pred-bad" title="does not match ground truth">✗</span>') + '</td>' +
+         '<td class="num">' + (r.conf * 100).toFixed(1) + '%</td>' +
+         '<td class="mono ' + (r.split === 'test' ? '' : 'text-dim') + '">' + r.split + '</td>';
+}
+
 function updateNodeTable() {
   var tbody = document.getElementById('nodeTableBody');
   tbody.innerHTML = '';
@@ -1826,11 +2081,15 @@ function updateNodeTable() {
     if (tableClusterFilter !== 0 && r.cluster !== tableClusterFilter) return false;
     if (tableAttackFilter !== 'ALL' && r.attack !== tableAttackFilter) return false;
     if (tableStateFilter !== 'ALL' && r.state !== tableStateFilter) return false;
+    if (tablePredFilter === 'WRONG' && r.correct !== false) return false;
+    if (tablePredFilter === 'CORRECT' && r.correct !== true) return false;
+    if (tablePredFilter.indexOf('P:') === 0 && r.pred !== tablePredFilter.slice(2)) return false;
     
     if (tableSearchTerm) {
       var match = ('' + r.node_id).includes(tableSearchTerm) ||
                   r.attack.toLowerCase().includes(tableSearchTerm) ||
                   r.state.toLowerCase().includes(tableSearchTerm) ||
+                  (r.pred !== null && r.pred.toLowerCase().includes(tableSearchTerm)) ||
                   ('cluster ' + r.cluster).includes(tableSearchTerm);
       if (!match) return false;
     }
@@ -1841,6 +2100,7 @@ function updateNodeTable() {
   filtered.sort(function(a, b) {
     var valA = a[sortColumn];
     var valB = b[sortColumn];
+    if (valA === null || valB === null) return valA === valB ? 0 : (valA === null ? 1 : -1);
     if (typeof valA === 'string') {
       return sortDirection === 'asc' ? valA.localeCompare(valB) : valB.localeCompare(valA);
     }
@@ -1868,7 +2128,7 @@ function updateNodeTable() {
   document.getElementById('btnPageLast').disabled = (currentPage === totalPages);
   
   if (pageItems.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="13" style="text-align:center; padding:40px; color:var(--text-3);">No records match the active filters.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="16" style="text-align:center; padding:40px; color:var(--text-3);">No records match the active filters.</td></tr>';
     return;
   }
   
@@ -1889,6 +2149,7 @@ function updateNodeTable() {
       '<td class="num" style="color:' + (r.control > 40 ? 'var(--warn)' : 'var(--text-2)') + '">' + r.control + '</td>' +
       '<td class="num">' + r.energy.toFixed(3) + '</td>' +
       '<td><span class="atk-tag"><i style="background:' + atkColor + ';"></i>' + r.attack + '</span></td>' +
+      predCells(r) +
       '<td><span class="trust-cell"><span class="bar"><div style="width:' + (r.trust * 100) + '%;background:' + tCol + ';"></div></span>' + r.trust.toFixed(3) + '</span></td>' +
       '<td class="num text-dim">' + r.susp.toFixed(3) + '</td>' +
       '<td><span class="pill-status ' + pillCls + '">' + (STATE_SHORT[r.state] || r.state) + '</span></td>';
@@ -1913,9 +2174,10 @@ function downloadFile(content, fileName, mimeType) {
 
 function exportFilteredObservationsCSV() {
   if (!filteredRecords.length) return showToast('No records to export in window', 'alert');
-  var header = 'Node_ID,Cluster_ID,who_CH,Time,Window,DATA_F,DATA_D,Control_Packets,Energy,Attack_Type,Composite_Trust,Suspicion_Score,Security_State\n';
+  var header = 'Node_ID,Cluster_ID,who_CH,Time,Window,DATA_F,DATA_D,Control_Packets,Energy,Attack_Type,Composite_Trust,Suspicion_Score,Security_State,TERF_Predicted,TERF_Confidence,TERF_Correct,Split\n';
   var rows = filteredRecords.map(function(r) {
-    return [r.node_id, r.cluster, r.who_ch, r.time, r.window, r.data_f, r.data_d, r.control, r.energy, r.attack, r.trust, r.susp, r.state].join(',');
+    return [r.node_id, r.cluster, r.who_ch, r.time, r.window, r.data_f, r.data_d, r.control, r.energy, r.attack, r.trust, r.susp, r.state,
+            r.pred === null ? '' : r.pred, r.conf === null ? '' : r.conf, r.correct === null ? '' : (r.correct ? 1 : 0), r.split === null ? '' : r.split].join(',');
   }).join('\n');
   downloadFile(header + rows, 'wsn_filtered_observations_win_' + minWindow + '_to_' + maxWindow + '.csv', 'text/csv');
   showToast('Exported ' + filteredRecords.length.toLocaleString() + ' observations to CSV', 'success');
@@ -2000,7 +2262,7 @@ function buildReportMarkdown() {
   
   rep += '\n---\n\n' +
     '## 2. Cyberattack Incidence Matrix\n\n' +
-    '| Attack Type | Detections | Percentage |\n' +
+    '| Attack Type | Ground-truth rows | Percentage |\n' +
     '| :--- | :---: | :---: |\n';
   var atkCounts = { 'Normal':0, 'Blackhole':0, 'Grayhole':0, 'Flooding':0, 'Scheduling':0 };
   filteredRecords.forEach(function(r){ if(atkCounts[r.attack]!==undefined) atkCounts[r.attack]++; });
@@ -2008,8 +2270,21 @@ function buildReportMarkdown() {
     rep += '| ' + k + ' | ' + atkCounts[k] + ' | ' + ((atkCounts[k]/total)*100).toFixed(2) + '% |\n';
   });
 
+  rep += '\n---\n\n## 3. TERF Model Detection Performance\n\n';
+  if (predictionInfo.ok) {
+    var te = modelStats(filteredRecords.filter(function(r){ return r.split === 'test'; }));
+    var tr = modelStats(filteredRecords.filter(function(r){ return r.split === 'train'; }));
+    rep += 'Predictions of the trained TERF model (`results/terf_model.joblib`, scikit-learn ' + predictionInfo.meta.sklearn_version + ') compared with the simulation ground truth.\n\n' +
+      '| Rows | Count | Accuracy | Misclassified |\n| :--- | :---: | :---: | :---: |\n' +
+      '| Unseen test rows | ' + te.n + ' | ' + pct(te.acc) + ' | ' + te.wrong + ' |\n' +
+      '| Training rows | ' + tr.n + ' | ' + pct(tr.acc) + ' | ' + tr.wrong + ' |\n\n' +
+      'Only the test-row figure is a fair estimate of performance on new data.\n';
+  } else {
+    rep += '_Model predictions unavailable: ' + predictionInfo.reason + '_\n';
+  }
+
   rep += '\n---\n\n' +
-    '## 3. Autonomous Quarantine & Topology Mitigation Policy\n\n' +
+    '## 4. Autonomous Quarantine & Topology Mitigation Policy\n\n' +
     '1. **Blackhole & Grayhole Isolation:** Any node in `ISOLATION_CANDIDATE` (Trust < 0.40) must have its cryptographic keys revoked and link routes pruned from cluster routing tables.\n' +
     '2. **Alternate Path Dynamic Rerouting:** Nodes under `SUSPICIOUS` status (Trust 0.55–0.75) should have transit packets diverted through verified secondary forwarders.\n' +
     '3. **Multi-Hop Challenge Probing:** Nodes under `VERIFICATION` (Trust 0.40–0.55) must solve cryptographic response challenges before re-entering active cluster aggregation.\n';
@@ -2242,33 +2517,38 @@ function loadManualPreset(type) {
   showToast('Loaded ' + type + ' preset (class median from the dataset)', 'info');
 }
 
+// Sandbox injection: the stream holds the sandbox's current inputs and shows the verdict the
+// sandbox obtained for them (TERF via /api/predict, or the labelled rule-based estimate).
 function injectManualToLiveStream() {
   if (!manualCustomProfile) evaluateManualInput();
   streamFault = 'manual';
-  
   document.querySelectorAll('#simControl button').forEach(function(btn){ btn.classList.remove('active'); });
-  
-  var pEl = document.getElementById('predClass');
-  pEl.textContent = manualCustomProfile.pred;
-  pEl.style.color = manualCustomProfile.comp >= 0.75 ? 'var(--color-good)' : 'var(--color-alert)';
-  
-  var pillEl = document.getElementById('predPill');
-  pillEl.textContent = 'Custom Profile Active';
-  pillEl.className = 'pill-status ' + (manualCustomProfile.comp >= 0.75 ? 'pill-normal' : 'pill-isolation');
-  
-  showToast('Injected custom profile into live stream', 'success');
+  clearWaves();
+  if (!isStreamRunning) toggleStream();
+  showToast('Live stream now shows your sandbox profile', 'success');
 }
 
 // ==========================================================================
-// 10. REAL-TIME WAVEFORM SIMULATOR (RETINA CANVAS ENGINE)
+// 10. LIVE STREAM: REPLAY OF REAL DATASET ROWS + LIVE TERF INFERENCE
 // ==========================================================================
+// Each tick takes the next real row (time order) of the chosen ground-truth class from the
+// current observation window and asks the server to classify it (/api/predict-row), using all
+// 19 of that row's real features. Nothing is generated: if the server cannot answer, the
+// stream pauses and says why.
 var CYBER_ATTACKS = {
-  normal: { name: 'Normal', color: '#2fd08c', desc: 'Standard reliable forwarding' },
-  blackhole: { name: 'Blackhole', color: '#ff5d68', desc: '100% transit packet drop' },
-  grayhole: { name: 'Grayhole', color: '#ff9f43', desc: 'Selective packet drop (30-60%)' },
-  flooding: { name: 'Flooding', color: '#c084fc', desc: 'ADV/JOIN broadcast storm' },
-  scheduling: { name: 'Scheduling', color: '#38bdf8', desc: 'TDMA slot desynchronization' }
+  mixed: { name: 'All traffic', color: '#8b93ff', desc: 'Every row in time order, whatever its class' },
+  normal: { name: 'Normal', cls: 'Normal', color: '#2fd08c', desc: 'Rows whose ground truth is Normal' },
+  blackhole: { name: 'Blackhole', cls: 'Blackhole', color: '#ff5d68', desc: 'Rows whose ground truth is Blackhole' },
+  grayhole: { name: 'Grayhole', cls: 'Grayhole', color: '#ff9f43', desc: 'Rows whose ground truth is Grayhole' },
+  flooding: { name: 'Flooding', cls: 'Flooding', color: '#c084fc', desc: 'Rows whose ground truth is Flooding' },
+  scheduling: { name: 'Scheduling', cls: 'Scheduling', color: '#38bdf8', desc: 'Rows whose ground truth is Scheduling' }
 };
+var STREAM_TICK_MS = 200;
+var streamQueue = [];        // dataset row numbers to replay
+var streamQueueKey = '';     // scenario + window the queue was built for
+var streamPos = 0;
+var streamTimer = null;
+var streamInFlight = false;
 
 function renderSimButtons() {
   var box = document.getElementById('simControl');
@@ -2283,83 +2563,86 @@ function renderSimButtons() {
       streamFault = k;
       document.querySelectorAll('#simControl button').forEach(function(btn){ btn.classList.remove('active'); });
       b.className = 'active';
-      showToast('Live stream scenario: ' + CYBER_ATTACKS[k].name, 'info');
+      clearWaves();
+      showToast('Live stream: replaying ' + CYBER_ATTACKS[k].name + ' rows', 'info');
+      if (!isStreamRunning) toggleStream();
     };
     box.appendChild(b);
   });
 }
 
+function clearWaves() {
+  waveSeries = [[], [], [], []];
+  for (var i = 0; i < 4; i++) drawRetinaCanvas(i);
+}
+
+function setStreamRunning(on, label) {
+  isStreamRunning = on;
+  document.getElementById('streamStatusText').textContent = label || (on ? 'Stream Active' : 'Stream Paused');
+  document.getElementById('streamPlayIcon').textContent = on ? '❚❚' : '▶';
+  document.getElementById('streamToggleBtn').setAttribute('aria-pressed', on ? 'true' : 'false');
+}
+
 function toggleStream() {
-  isStreamRunning = !isStreamRunning;
-  var b = document.getElementById('streamToggleBtn');
-  var text = document.getElementById('streamStatusText');
-  var icon = document.getElementById('streamPlayIcon');
-  
-  if (isStreamRunning) {
-    text.textContent = 'Stream Active';
-    icon.textContent = '❚❚';
-    b.setAttribute('aria-pressed', 'true');
-    loop();
-    showToast('Live telemetry stream resumed', 'info');
-  } else {
-    text.textContent = 'Stream Paused';
-    icon.textContent = '▶';
-    b.setAttribute('aria-pressed', 'false');
-    showToast('Live telemetry stream paused', 'info');
-  }
+  setStreamRunning(!isStreamRunning);
+  clearTimeout(streamTimer);
+  if (isStreamRunning) { showToast('Live stream resumed', 'info'); loop(); }
+  else showToast('Live stream paused', 'info');
+}
+
+function buildStreamQueue() {
+  var key = streamFault + '|' + minWindow + '-' + maxWindow + '|' + rawCsvRecords.length;
+  if (key === streamQueueKey) return;
+  var cls = CYBER_ATTACKS[streamFault] && CYBER_ATTACKS[streamFault].cls;
+  streamQueue = filteredRecords
+    .filter(function(r) { return !cls || r.attack === cls; })
+    .sort(function(a, b) { return a.time - b.time || a.row - b.row; })
+    .map(function(r) { return r.row; });
+  streamQueueKey = key;
+  streamPos = 0;
+}
+
+function scheduleNextTick() {
+  clearTimeout(streamTimer);
+  if (isStreamRunning) streamTimer = setTimeout(loop, STREAM_TICK_MS);
 }
 
 function loop() {
-  if (!isStreamRunning) return;
-  
-  var data_r = 100 + Math.floor(Math.random() * 60);
-  var data_f, data_d, control, dt, ct, et = 0.65;
-  var pred = 'NORMAL', conf = 99.8;
-  
-  if (streamFault === 'normal') {
-    data_d = Math.floor(data_r * 0.05);
-    data_f = data_r - data_d;
-    control = 8;
-    dt = 0.94; ct = 0.92;
-  } else if (streamFault === 'manual' && manualCustomProfile) {
-    data_r = manualCustomProfile.r;
-    data_f = manualCustomProfile.f;
-    data_d = manualCustomProfile.d;
-    control = manualCustomProfile.c;
-    dt = manualCustomProfile.dt;
-    ct = manualCustomProfile.ct;
-    et = manualCustomProfile.et;
-    pred = manualCustomProfile.pred;
-    conf = manualCustomProfile.conf;
-  } else if (streamFault === 'blackhole') {
-    data_d = data_r;
-    data_f = 0;
-    control = 10;
-    dt = 0.04; ct = 0.94;
-    pred = 'BLACKHOLE'; conf = 100.0;
-  } else if (streamFault === 'grayhole') {
-    data_d = Math.floor(data_r * 0.45);
-    data_f = data_r - data_d;
-    control = 10;
-    dt = 0.55; ct = 0.90;
-    pred = 'GRAYHOLE'; conf = 99.3;
-  } else if (streamFault === 'flooding') {
-    data_d = Math.floor(data_r * 0.35);
-    data_f = data_r - data_d;
-    control = 95;
-    dt = 0.68; ct = 0.08; et = 0.30;
-    pred = 'FLOODING'; conf = 100.0;
-  } else if (streamFault === 'scheduling') {
-    data_d = Math.floor(data_r * 0.30);
-    data_f = data_r - data_d;
-    control = 38;
-    dt = 0.70; ct = 0.65;
-    pred = 'SCHEDULING'; conf = 99.5;
+  if (!isStreamRunning || streamInFlight) return;
+  if (streamFault === 'manual') { renderManualStreamTick(); return scheduleNextTick(); }
+  if (!rawCsvRecords.length) {
+    document.getElementById('streamSource').textContent = 'Waiting for the dataset…';
+    return scheduleNextTick();
   }
-  
-  var comp = 0.50 * dt + 0.30 * ct + 0.20 * et;
-  var vals = [data_f, data_d, control, comp];
-  
+  buildStreamQueue();
+  if (!streamQueue.length) {
+    document.getElementById('streamSource').textContent = 'No ' + CYBER_ATTACKS[streamFault].name + ' rows in windows ' + minWindow + '–' + maxWindow + '.';
+    return scheduleNextTick();
+  }
+  var row = streamQueue[streamPos % streamQueue.length];
+  var pos = streamPos % streamQueue.length;
+  streamPos++;
+  streamInFlight = true;
+  fetch('/api/predict-row?row=' + row, { cache: 'no-store' })
+    .then(function(res) { return res.json().then(function(body) { if (!res.ok) throw new Error(body.detail || body.error || ('HTTP ' + res.status)); return body; }); })
+    .then(function(out) { streamInFlight = false; renderStreamTick(out, pos); scheduleNextTick(); })
+    .catch(function(err) { streamInFlight = false; streamFailed(err); });
+}
+
+function streamFailed(err) {
+  setStreamRunning(false, 'Stream Stopped');
+  var pEl = document.getElementById('predClass');
+  pEl.textContent = 'UNAVAILABLE';
+  pEl.style.color = 'var(--color-alert)';
+  var pill = document.getElementById('predPill');
+  pill.textContent = 'no model output';
+  pill.className = 'pill-status pill-isolation';
+  document.getElementById('actionStatus').textContent = '–';
+  document.getElementById('streamSource').innerHTML = '<span class="warn">Live TERF inference unavailable.</span> Nothing is shown in its place. Reason: ' +
+    escapeHtml((err && err.message) || String(err)) + '. Run the server with the project .venv, then press play.';
+}
+
+function pushWaves(vals) {
   var valIds = ['wfVal0', 'wfVal1', 'wfVal2', 'wfVal3'];
   for (var i = 0; i < 4; i++) {
     var vEl = document.getElementById(valIds[i]);
@@ -2368,31 +2651,56 @@ function loop() {
     if (waveSeries[i].length > N) waveSeries[i].shift();
     drawRetinaCanvas(i);
   }
-  
+}
+
+function setVerdict(pred, confPct, isAttack) {
   var pEl = document.getElementById('predClass');
-  pEl.textContent = pred;
-  pEl.style.color = pred === 'NORMAL' ? 'var(--color-good)' : 'var(--color-alert)';
-  
-  var pillEl = document.getElementById('predPill');
-  pillEl.textContent = conf == null ? 'Rule-based' : conf.toFixed(1) + '% Conf';
-  pillEl.className = 'pill-status ' + (pred === 'NORMAL' ? 'pill-normal' : 'pill-isolation');
-  
+  pEl.textContent = pred.toUpperCase();
+  pEl.style.color = isAttack ? 'var(--color-alert)' : 'var(--color-good)';
+  var pill = document.getElementById('predPill');
+  pill.textContent = confPct === null ? 'Rule-based' : confPct.toFixed(1) + '% Conf';
+  pill.className = 'pill-status ' + (isAttack ? 'pill-isolation' : 'pill-normal');
+}
+
+function setPolicy(comp) {
   var actEl = document.getElementById('actionStatus');
-  if (comp < 0.40) {
-    actEl.textContent = 'MALICIOUS NODE ISOLATED';
-    actEl.style.color = 'var(--color-alert)';
-  } else if (comp < 0.55) {
-    actEl.textContent = 'UNDER VERIFICATION';
-    actEl.style.color = 'var(--color-verify)';
-  } else if (comp < 0.75) {
-    actEl.textContent = 'SUSPICIOUS - REROUTING';
-    actEl.style.color = 'var(--color-warn)';
-  } else {
-    actEl.textContent = 'NODE AUTHORIZED';
-    actEl.style.color = 'var(--color-good)';
+  var pol = comp < 0.40 ? ['MALICIOUS NODE ISOLATED', 'alert'] : comp < 0.55 ? ['UNDER VERIFICATION', 'verify'] :
+            comp < 0.75 ? ['SUSPICIOUS - REROUTING', 'warn'] : ['NODE AUTHORIZED', 'good'];
+  actEl.textContent = pol[0];
+  actEl.style.color = 'var(--color-' + pol[1] + ')';
+}
+
+function renderStreamTick(out, pos) {
+  var f = out.fields;
+  pushWaves([f.DATA_F, f.DATA_D, f.ADV_S + f.JOIN_S + f.SCH_S, f.Composite_Trust]);
+  setVerdict(out.prediction, out.confidence * 100, out.prediction !== 'Normal');
+  setPolicy(f.Composite_Trust);
+
+  // Cross-check against the precomputed predictions file (step B), when loaded.
+  var rec = rawCsvRecords[out.row] && rawCsvRecords[out.row].row === out.row ? rawCsvRecords[out.row]
+          : rawCsvRecords.find(function(r) { return r.row === out.row; }) || null;
+  var check = '';
+  if (rec && rec.pred !== null) {
+    check = rec.pred === out.prediction ? ' · matches terf_predictions.csv' : ' · <span class="warn">differs from terf_predictions.csv (' + rec.pred + ')</span>';
   }
-  
-  setTimeout(loop, 180);
+  document.getElementById('streamSource').innerHTML =
+    'Row <b>#' + out.row + '</b> (' + (pos + 1).toLocaleString() + ' of ' + streamQueue.length.toLocaleString() + ' in replay) · Node <b>N' + String(f.Node_ID).padStart(3, '0') + '</b> · Cluster ' + f.Cluster_ID +
+    ' · t = ' + Number(f.Time).toFixed(1) + ' s · Window ' + f.Window + ' · <b>' + out.split + '</b> row<br>' +
+    'Ground truth: <b>' + out.truth + '</b> · TERF: <b>' + out.prediction + '</b> ' +
+    (out.correct ? '<span class="pred-ok">✓</span>' : '<span class="pred-bad">✗ misclassified</span>') +
+    ' · inference ' + out.latency_ms.toFixed(1) + ' ms on the server' + check;
+}
+
+function renderManualStreamTick() {
+  var m = manualCustomProfile;
+  if (!m) return;
+  pushWaves([m.f, m.d, m.c, m.comp]);
+  setVerdict(m.pred, m.conf, m.pred !== 'NORMAL');
+  setPolicy(m.comp);
+  document.getElementById('streamSource').innerHTML =
+    'Showing <b>your sandbox profile</b> (section 04), not a dataset row. Verdict: ' +
+    (m.conf === null ? '<span class="warn">rule-based estimate, model offline</span>' : 'TERF model via /api/predict') +
+    '. Pick a scenario above to return to real rows.';
 }
 
 var WAVE_COLORS = ['#4fa3ff', '#ff5d68', '#ffb545', '#2fd08c'];
@@ -2486,25 +2794,70 @@ function drawRetinaCanvas(i) {
 // ==========================================================================
 // 11. BENCHMARK TABLE
 // ==========================================================================
+var benchInfo = null;
+
+// Reads the classifier comparison written by pipeline/02 (results/cyberattack_*.csv) via the
+// server. Nothing is typed into the page: if the files are missing, the table says so.
+function loadBenchmarks() {
+  fetch('/api/benchmarks', { cache: 'no-store' })
+    .then(function(res) { return res.json().then(function(body) { if (!res.ok) throw new Error(body.error || ('HTTP ' + res.status)); return body; }); })
+    .then(function(info) { benchInfo = info; renderBenchmarkTable(); updateRunStats(); })
+    .catch(function(err) {
+      benchInfo = null;
+      document.getElementById('benchmarkTableBody').innerHTML = '<tr><td colspan="8" style="text-align:center; padding:30px; color:var(--text-3);">Benchmark results unavailable: ' +
+        escapeHtml((err && err.message) || String(err)) + '</td></tr>';
+      document.getElementById('benchSub').textContent = 'Benchmark results unavailable.';
+      document.getElementById('benchSource').textContent = '';
+      updateRunStats();
+    });
+}
+
 function renderBenchmarkTable() {
   var tbody = document.getElementById('benchmarkTableBody');
   tbody.innerHTML = '';
-  BENCHMARK_DATA.forEach(function(row) {
+  if (!benchInfo) return;
+  var gray = {};
+  benchInfo.per_class.forEach(function(r) { if (r['Attack Class'] === 'Grayhole') gray[r.Model] = r; });
+  benchInfo.models.forEach(function(row) {
     var tr = document.createElement('tr');
-    var isTerf = row.m.indexOf('TERF') !== -1;
+    var isTerf = row.Model.indexOf('TERF') !== -1;
     if (isTerf) tr.className = 'bench-row-terf';
-    var f1 = parseFloat(row.f1);
+    var f1 = parseFloat(row['Macro F1']);
     // stretch 99.0–99.6 to the bar so small differences are visible
     var f1w = Math.max(4, Math.min(100, (f1 - 99.0) / 0.6 * 100));
+    var g = gray[row.Model];
+    var gMissed = g ? Math.round(Number(g.Support) * (1 - Number(g.Recall) / 100)) : null;
     tr.innerHTML =
-      '<td><b>' + row.m + '</b>' + (isTerf ? '<span class="best-tag">BEST</span>' : '') + '</td>' +
-      '<td class="text-dim">' + row.f + '</td>' +
-      '<td class="num">' + row.acc + '</td>' +
-      '<td class="num">' + row.r + '</td>' +
-      '<td class="num"><span class="f1-cell"><span class="bar"><div style="width:' + f1w + '%;' + (isTerf ? '' : 'background:var(--text-3);') + '"></div></span>' + row.f1 + '</span></td>' +
-      '<td class="num text-dim">' + row.fpr + '</td>';
+      '<td><b>' + escapeHtml(row.Model.replace('Trust-Enhanced Random Forest (TERF)', 'Trust-Enhanced RF (TERF)')) + '</b>' + (isTerf ? '<span class="best-tag">BEST</span>' : '') + '</td>' +
+      '<td class="text-dim">' + escapeHtml(row['Feature Set']) + '</td>' +
+      '<td class="num">' + Number(row.Accuracy).toFixed(2) + '%</td>' +
+      '<td class="num">' + Number(row['Macro Recall']).toFixed(2) + '%</td>' +
+      '<td class="num"><span class="f1-cell"><span class="bar"><div style="width:' + f1w + '%;' + (isTerf ? '' : 'background:var(--text-3);') + '"></div></span>' + f1.toFixed(2) + '%</span></td>' +
+      '<td class="num" title="' + (g ? gMissed + ' of ' + g.Support + ' Grayhole test rows missed' : '') + '">' + (g ? Number(g.Recall).toFixed(2) + '%' : '–') + '</td>' +
+      '<td class="num text-dim">' + Number(row['FPR (Normal)']).toFixed(2) + '%</td>' +
+      '<td class="num text-dim">' + escapeHtml(row['Latency (ms/sample)']) + '</td>';
     tbody.appendChild(tr);
   });
+  var n = benchInfo.test_records;
+  document.getElementById('benchSub').textContent = 'Held-out evaluation on ' + (n ? n.toLocaleString() : '–') +
+    ' test records of the WSN-DS-style simulated dataset (stratified 80/20 split, seed 42).';
+  document.getElementById('benchSource').textContent = 'Source: ' + benchInfo.source.comparison + ' and ' + benchInfo.source.per_class +
+    ', written by ' + benchInfo.source.script + ' on ' + (benchInfo.run_date || 'unknown date') + '. Timings depend on the machine that ran it.';
+}
+
+// Sidebar + footer figures, all derived from loaded data / result files.
+function updateRunStats() {
+  var nodes = {}, clusters = {};
+  rawCsvRecords.forEach(function(r) { nodes[r.node_id] = 1; clusters[r.cluster] = 1; });
+  var nN = Object.keys(nodes).length, nC = Object.keys(clusters).length;
+  document.getElementById('sideNodes').textContent = nN ? nN : '–';
+  document.getElementById('sideClusters').textContent = nC ? nC : '–';
+  var terf = benchInfo && benchInfo.models.filter(function(m) { return m.Model.indexOf('TERF') !== -1; })[0];
+  var lat = terf ? terf['Latency (ms/sample)'] + ' ms' : '–';
+  document.getElementById('sideLatency').textContent = lat;
+  document.getElementById('footerStats').textContent = 'WSN-DS-style simulated data · ' +
+    (rawCsvRecords.length ? rawCsvRecords.length.toLocaleString() + ' records' : 'no dataset loaded') +
+    (terf ? ' · TERF ' + lat + '/sample (batch)' : '');
 }
 
 // ==========================================================================
@@ -2533,7 +2886,7 @@ function setupScrollSpy() {
 
 window.addEventListener('DOMContentLoaded', function() {
   renderSimButtons();
-  renderBenchmarkTable();
+  loadBenchmarks();
   onWindowChange();
   loadDataset();
   evaluateManualInput();

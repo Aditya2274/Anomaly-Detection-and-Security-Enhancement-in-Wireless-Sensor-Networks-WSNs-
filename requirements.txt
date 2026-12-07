@@ -1,4 +1,4 @@
 numpy>=1.26.0
 pandas>=2.0.0
-scikit-learn>=1.3.0
+scikit-learn==1.7.2  # results/terf_model.joblib and all committed results were produced with this exact version; retrain (pipeline/02, then pipeline/08) if you change it
 scipy>=1.10.0

@@ -155,10 +155,13 @@ Repeated stratified 5-fold CV × 10 repeats (50 paired folds) on the same datase
 │   ├── 05_model_family_baselines.py # 5 model families x Raw/+Ratio/+Trust; synthetic and WSN-DS
 │   ├── 06_temporal_detectability.py # Temporal detection: AT-TERF, deviation monitor, CUSUM
 │   ├── 07_at_terf_v2_stress.py    # On/off attackers + interference stress test
+│   ├── 08_predict_dataset.py      # TERF prediction for every dataset row (feeds the console)
 │   └── cusum_baseline.py          # One-sided CUSUM baseline used by 06 and 07
 ├── results/                       # Benchmark outputs and trained models
 │   ├── wsn_attack_simulation.csv  # 80,000 synthetic WSN records with trust scores
-│   ├── terf_model.joblib          # Trained TERF model artifact
+│   ├── terf_model.joblib          # Trained TERF model artifact (scikit-learn 1.7.2, includes test-row indices)
+│   ├── terf_predictions.csv       # TERF prediction per dataset row + train/test split (pipeline/08)
+│   ├── terf_predictions_meta.json # Provenance (model/dataset SHA-256) and test/train accuracy
 │   ├── cyberattack_report.txt     # Benchmark summary report
 │   ├── cyberattack_model_comparison.csv # Cross-model metrics
 │   ├── cyberattack_per_class_metrics.csv # Per-attack class breakdown
@@ -200,19 +203,28 @@ python3 pipeline/03_robustness_eval.py
 ```
 *Runs 50 paired CV folds (Std RF vs RF + DropRatio vs TERF) plus McNemar and corrected t-tests. Writes `results/robustness_*` only; takes a few minutes.*
 
+### Step 2c: Predict Every Row for the Console
+```bash
+.venv/bin/python pipeline/08_predict_dataset.py
+```
+*Runs the saved TERF model over all 80,000 rows and writes `results/terf_predictions.csv` plus `results/terf_predictions_meta.json`. Re-run it whenever step 1 or 2 is re-run; the server refuses to serve predictions whose SHA-256 no longer matches the current model and dataset.*
+
 ### Step 3: Launch the Live Security Operations Console
 ```bash
 .venv/bin/python frontend/server.py 8000
 ```
+The console must be opened through the server (not as a `file://` page). It shows only real data: if the dataset cannot be loaded it displays a "Dataset not loaded" notice, and if predictions are missing or stale it says so instead of estimating them.
 Use the project `.venv` Python so the sandbox can load `results/terf_model.joblib` for live inference (with plain `python3` and no scikit-learn installed, the sandbox shows a labelled rule-based fallback). Open **[http://localhost:8000](http://localhost:8000)** in your browser to access the full-featured dashboard:
 * **Cluster-Level Monitoring (5 Clusters):** Individual health cards for LEACH Clusters 1 through 5, tracking Cluster Heads (Nodes 10, 30, 50, 70, 90), member node status, average historical trust, average suspicion, and interactive per-node inspection.
 * **Attack-Type Distribution:** Interactive visualization of ground-truth distributions (`Normal`, `Blackhole`, `Grayhole`, `Flooding`, `Scheduling`) with exact counts and percentages.
 * **Security-State Distribution:** Breakdown of the 4 autonomous defense policy states (`NORMAL`, `SUSPICIOUS`, `VERIFICATION`, `ISOLATION_CANDIDATE`).
+* **Model Predictions vs Ground Truth:** Accuracy, misclassification count, mean confidence and a clickable 5×5 confusion matrix from the trained TERF model's predictions (`pipeline/08`). Defaults to the 16,000 held-out test rows; an "All rows" toggle includes training rows, with both accuracies shown side by side.
 * **Observation Window Filtering:** Dual range sliders (Windows 1 to 10 covering 0–3,600s simulation time) with instant dynamic recalculation of all charts, cluster stats, and node activity tables from actual CSV records.
-* **Forensic Activity Log:** Searchable, sortable telemetry table with live inspection by Node ID, attack type, or security state.
+* **Forensic Activity Log:** Searchable, sortable telemetry table with live inspection by Node ID, attack type, or security state, plus the TERF prediction, its confidence, a ✓/✗ against ground truth and the row's train/test split (filter: misclassified only, correct only, or by predicted class).
+* **Benchmarks & Sidebar Figures from Result Files:** The classifier table (accuracy, macro recall/F1, Grayhole recall, Normal FPR, ms/sample), the sidebar latency and the footer are read from `results/cyberattack_*` via `/api/benchmarks`; node and cluster counts are counted from the loaded dataset. No metric is typed into the page.
 * **Export & Reporting:** One-click CSV exports for filtered records, cluster statistics, attack distribution, security states, and a downloadable executive Markdown audit report.
 * **Manual Attack Sandbox (live model inference):** Seven sliders (`DATA_R`, `DATA_F`, `ADV_S`, `JOIN_S`, `SCH_S`, `SCH_R`, `Energy`) are sent to `/api/predict`, which runs the trained TERF model and returns class probabilities. Presets are the median row of each class in the dataset; features without a slider are held at typical Normal values.
-* **Live Stream Waveforms (illustrative):** Canvas streams of `DATA_F`, `DATA_D`, control broadcasts, and composite trust. Scenario buttons use fixed, hand-written profiles, not model output.
+* **Live Stream (real rows, live inference):** Replays real dataset rows in time order (all traffic, or one ground-truth class, within the observation window) about 5 per second. Each row is classified live by TERF through `/api/predict-row` using all 19 of its real features; the panel shows the row, node, time, train/test split, ground truth vs prediction (✓/✗) and server inference time. If the server cannot answer, the stream stops and says why.
 
 *(For detailed architectural documentation, see [`docs/frontend.md`](docs/frontend.md)).*
 
@@ -274,11 +286,12 @@ The temporal results are on simulated data: WSN-DS cannot be split into per-node
 | Detectability floor, model families, WSN-DS validation (full + cluster heads) | ✅ This semester |
 | AT-TERF + calibrated trust-deviation monitor, CUSUM baseline | ✅ This semester |
 | Dashboard + sandbox with live model inference | ✅ This semester |
+| Dashboard shows only real data: per-row model predictions, confusion matrix, live stream replaying real rows | ✅ This semester |
 | Research paper (Springer draft; rewrite and Q3 submission) | ◐ This semester, in progress |
 | Neighbour verification / isolation running end to end (simulated neighbour reports) | 🟣 Semester 8 |
 | AT-TERF results in the dashboard (`backend/index.js` + `package.json`) | 🟣 Semester 8 |
-| Live stream driven by the model; SHAP explanations | 🟣 Semester 8 |
-| Edge / TinyML export and on-device measurement; pin scikit-learn 1.7.2 | 🟣 Semester 8 |
+| SHAP explanations | 🟣 Semester 8 |
+| Edge / TinyML export and on-device measurement | 🟣 Semester 8 |
 | Real per-node traces (NS-3/Cooja), adaptive attackers, classifier + CUSUM hybrid | ⚪ Research extension (optional) |
 
 ## 8. Interactive Frontend Architecture & Data Flow

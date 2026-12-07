@@ -59,6 +59,22 @@ Visualizes the distribution of the active security defense policy using the actu
 
 Clicking any security state filters the activity log table to inspect all quarantined or suspicious node records.
 
+### Model Predictions vs Ground Truth
+Sections 1–3 above describe the **simulation's own labels and formula trust scores**; none of them involves the trained model. This card (section 02 of the console) shows what the trained TERF model predicts for each row, loaded from `results/terf_predictions.csv` (written by `pipeline/08_predict_dataset.py`):
+* **Scope toggle**: *Unseen test rows* (default: the 16,000 rows the model never saw in training, the only fair accuracy estimate) or *All rows* (adds the 64,000 training rows). Both accuracies are shown side by side in the explanatory note.
+* **KPIs**: rows evaluated, accuracy, misclassified count (links to the forensic log filtered to mistakes), mean confidence (share of trees voting for the winning class).
+* **Confusion matrix**: rows = true class, columns = predicted class, plus per-class recall. Clicking a cell filters the forensic log to exactly those rows.
+* **Provenance**: generation time, scikit-learn version and model SHA-256. The server checks the SHA-256 of the model and dataset against the prediction file's metadata; if either changed, the card says "Model predictions unavailable" with the reason and the command to regenerate. Nothing is estimated in their place.
+
+All figures follow the observation-window slider. See [frontend_real_data_fix_report.md](frontend_real_data_fix_report.md) for the full write-up.
+
+### Live Packet Stream (Section ③)
+* **Source**: real rows of `results/wsn_attack_simulation.csv`, replayed in time order about 5 per second, restricted to the observation window. Scenario buttons choose *All traffic* or one ground-truth class (Normal, Blackhole, Grayhole, Flooding, Scheduling).
+* **Classification**: every row is sent to `/api/predict-row`, which runs TERF on that row's 19 real features. The verdict, its confidence and server inference time are shown, with the ground truth and a ✓/✗, and a cross-check against `results/terf_predictions.csv`.
+* **Policy action**: the trust policy state from the row's composite trust (same thresholds as Task 3); it is labelled as a trust-policy action, not a model output.
+* **Waveforms**: `DATA_F`, `DATA_D`, control packets (`ADV_S + JOIN_S + SCH_S`) and composite trust of the replayed rows.
+* **No fallback**: if the server cannot answer, the stream stops with "Live TERF inference unavailable" and the reason; nothing is generated in its place.
+
 ---
 
 ### Interactive Manual Telemetry Input & Cyberattack Sandbox
@@ -87,7 +103,7 @@ Section ④ lets operators and evaluators test arbitrary packet scenarios agains
   * A policy pill from the static composite-trust thresholds (0.75 / 0.55 / 0.40).
 * **Fallback:** if the model is not available (e.g. the server was started without scikit-learn), the panel shows a hand-written rule labelled **"Rule-based estimate"** and explains why.
 * **"⚡ Inject profile into live stream"** copies the sandbox's current values and model result into the live waveform panel.
-* *Note:* the live packet stream's own scenario buttons (Section ③) use fixed, illustrative profiles and do not call the model.
+* *Note:* the live packet stream's own scenario buttons (Section ③) replay **real dataset rows**, each classified live by TERF through `/api/predict-row` (see "Live Packet Stream" below). An injected sandbox profile is labelled as such in the stream, with its verdict source (TERF or rule-based).
 
 ---
 
@@ -105,14 +121,15 @@ WSN communication occurs across observation windows / simulation rounds. The con
   3. Attack-Type Distribution Chart & Legend.
   4. Security-State Distribution Chart & Legend.
   5. Forensic Node Activity Table.
-  *Note: All filtering operates strictly on actual parsed CSV records in-memory, without mock or hardcoded numbers.*
+  *Note: All filtering operates strictly on actual parsed CSV records in-memory, without mock or hardcoded numbers. The console must be opened through `frontend/server.py`; if the dataset cannot be loaded (e.g. the page is opened as a `file://` URL) a blocking "Dataset not loaded" notice is shown instead of any data. There is no synthetic fallback. See [frontend_real_data_fix_report.md](frontend_real_data_fix_report.md).*
 
 ---
 
 ### Task 5: Forensic Activity Log, Interactive Sorting & Pagination
 * **Client-Side Pagination**: Real-time rendering with user-selectable page sizes ($15$, $25$, $50$, $100$ records per page). Fast navigation buttons (First, Prev, Page $X$ of $Y$, Next, Last) with record window counters (`Showing 1 to 25 of 80,000 observations`).
 * **Multi-Column Interactive Sorting**: Click any column header to sort ascending or descending with visual sort indicators (`▲`/`▼`): Node ID, Cluster, CH ID, Timestamp, Window, `DATA_F`, `DATA_D`, Control Packets, Energy, Attack Type, Composite Trust, Suspicion, or Security State.
-* **Granular Multi-Select Filtering**: Direct dropdown filters for Cluster ($1-5$), Attack Type, and Security State, combined with a real-time text search query box.
+* **Granular Multi-Select Filtering**: Direct dropdown filters for Cluster ($1-5$), Attack Type, Security State and TERF prediction (misclassified only, correct only, or a predicted class), combined with a real-time text search query box.
+* **Model columns**: "Attack (truth)" is the simulation label; "TERF pred" is the trained model's prediction with ✓/✗ against the truth, "Conf" its confidence, and "Split" whether the row was held out (`test`) or used for training (`train`). These columns show "–" when predictions are unavailable.
 * **Sticky Table Headers & Accessible Scoping**: Uses semantic `<table>`, `<caption>`, and `<th scope="col">` with subtle hover highlights and high-contrast color badges.
 
 ---
@@ -151,6 +168,10 @@ import urllib.parse
 | :--- | :--- | :--- | :--- |
 | `GET` | `/`, `/index.html` | Serves the console dashboard UI (`frontend/index.html`) | `text/html; charset=utf-8` |
 | `GET` | `/wsn_attack_simulation.csv` | Serves the full 80,000-row dataset (`results/wsn_attack_simulation.csv`) | `text/csv; charset=utf-8` |
+| `GET` | `/terf_predictions.csv` | TERF prediction per dataset row (`results/terf_predictions.csv`); HTTP 409 with the reason if it no longer matches the model/dataset | `text/csv; charset=utf-8` |
+| `GET` | `/api/predict-row?row=N` | Live TERF inference on dataset row `N` with all 19 of its real features → prediction, probabilities, ground truth, correct flag, train/test split, the row's telemetry and trust fields, latency. HTTP 400 for a bad row, 503 if the model or dataset is unavailable | `application/json` |
+| `GET` | `/api/benchmarks` | Classifier comparison and per-class metrics read from `results/cyberattack_model_comparison.csv`, `results/cyberattack_per_class_metrics.csv` and the run date from `results/cyberattack_report.txt` (HTTP 404 with the fix if a file is missing). Feeds the Benchmarks table, sidebar latency and footer | `application/json` |
+| `GET` | `/api/predictions-meta` | Provenance of the prediction file plus `fresh` / `reason` (SHA-256 check against current model and dataset) | `application/json` |
 | `GET` | `/api/model-info` | Model status, feature list, classes, held-constant values | `application/json` |
 | `POST` | `/api/predict` | Body `{DATA_R, DATA_F, ADV_S, JOIN_S, SCH_S, SCH_R, Energy}` → TERF class, probabilities, trust scores, latency. Validates types, ranges, `DATA_F ≤ DATA_R`, body ≤ 4 KB (HTTP 400 on bad input, 503 if the model is unavailable) | `application/json` |
 | `GET` | `/favicon.ico` | Returns empty 204 No Content | `image/x-icon` |
@@ -161,4 +182,4 @@ Static routes need only the standard library. The model endpoint needs numpy, pa
 ```
 Then navigate to **`http://localhost:8000`** in any modern web browser.
 
-*Note:* `results/terf_model.joblib` was saved with scikit-learn 1.7.2; newer versions load it with an `InconsistentVersionWarning`. Predictions were verified to match the original results, but pinning `scikit-learn==1.7.2` avoids the warning.
+*Note:* `results/terf_model.joblib` was re-saved on 2026-12-07 with scikit-learn 1.7.2 (pinned in `requirements.txt`, the version of all committed results); it predicts the same class as the earlier model on all 80,000 rows and now also stores the held-out test-row indices. If you change the scikit-learn version, re-run `pipeline/02` and `pipeline/08`.

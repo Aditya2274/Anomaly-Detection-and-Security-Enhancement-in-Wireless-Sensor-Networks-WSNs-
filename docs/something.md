@@ -500,7 +500,7 @@ From the user's point of view, using the system takes just 3 simple actions:
 As documented in `follow-up-moves.md`, it is important to be clear about what runs today versus what the next integration step connects:
 
 * **Already built today:** Synthetic WSN-DS traffic generation (`pipeline/01_simulate_wsn_traffic.py`), multi-model training and the serialized `results/terf_model.joblib` artifact (`pipeline/02_train_and_evaluate_terf.py`), and the interactive Security Operations Console (`frontend/server.py` + `frontend/index.html`).
-* **How the current UI works:** Right now, `frontend/index.html` uses client-side JavaScript (`sampleStep()`) to simulate live telemetry waveforms and quarantine rules for demonstration.
+* **How the current UI works:** `frontend/index.html` shows only real data served by `frontend/server.py`: the 80,000 dataset rows, the trained TERF model's prediction for each row (`pipeline/08`), and a live stream that replays real rows and classifies each one through `GET /api/predict-row`. Without the server it shows a "Dataset not loaded" notice instead of any data (see `docs/frontend_real_data_fix_report.md`).
 * **To make it work on real telemetry for a normal user:** Adding a `POST /api/predict` route in `frontend/server.py` that loads `results/terf_model.joblib` (using the `joblib.load` flow above) lets either live gateway feeds or uploaded WSN CSV logs flow directly through the real trained TERF model into the browser console—and validating against the official Kaggle `WSN-DS.csv` confirms performance on NS-2 benchmark traces as well.
 
 ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────

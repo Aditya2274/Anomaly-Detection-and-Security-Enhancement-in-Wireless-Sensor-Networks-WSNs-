@@ -23,15 +23,19 @@ flowchart TD
 
     subgraph Stage3 ["STAGE 3: Local Server Bridge (frontend/server.py)"]
         C1["Python http.server on port 8000"] --> C2["Serves frontend/index.html + dataset CSV"]
-        B4 --> C3["Loads results/terf_model.joblib<br/>POST /api/predict"]
+        B4 --> C3["Loads results/terf_model.joblib<br/>POST /api/predict · GET /api/predict-row"]
+        B4 --> P8["pipeline/08_predict_dataset.py<br/>results/terf_predictions.csv (+ SHA-256 meta)"]
+        P8 --> C4["GET /terf_predictions.csv<br/>only if model + dataset hashes match"]
     end
 
     subgraph Stage4 ["STAGE 4: Live Security Operations Dashboard (frontend/index.html)"]
         C3 --> D0["Manual Sandbox<br/>(live TERF inference)"]
-        C2 --> D1["Interactive Control Buttons<br/>(Trigger Normal, Blackhole, Grayhole, Flooding, Scheduling)"]
-        D1 --> D2["Stream Engine (sampleStep & loop)<br/>Simulates packet flow at 160ms intervals"]
+        C2 --> D1["Scenario Buttons<br/>(All traffic, Normal, Blackhole, Grayhole, Flooding, Scheduling)"]
+        D1 --> D2["Stream Engine (loop)<br/>Replays real dataset rows ~5/s, each classified by C3"]
+        C3 --> D2
         D2 --> D3["HTML5 Canvas Waveforms:<br/>Forwarded, Dropped, Control, Composite Trust"]
-        D2 --> D4["Illustrative Policy Layer:<br/>fixed scenario profiles + static trust thresholds"]
+        D2 --> D4["Trust Policy Layer:<br/>static composite-trust thresholds of the replayed row"]
+        C4 --> D6["Model vs Ground Truth card + forensic columns<br/>(accuracy, confusion matrix, test/train split)"]
         B4 -.-> D5["Embedded Benchmark Table:<br/>Displays Trained Model Accuracy & F1 Scores"]
     end
 ```
@@ -136,6 +140,8 @@ A lightweight local HTTP server built on Python's standard library (`http.server
 * `GET /api/model-info` reports whether the model loaded, its features, and the held-constant values.
 * `POST /api/predict` takes JSON `{DATA_R, DATA_F, ADV_S, JOIN_S, SCH_S, SCH_R, Energy}` and validates it (numbers only, bounded ranges, `DATA_F ≤ DATA_R`, body ≤ 4 KB). It builds the 19 features with the same formulas as `pipeline/01` and returns the TERF class, all class probabilities, the trust scores and the inference time.
 * If the model cannot load, `/api/predict` returns HTTP 503 and the dashboard falls back to a labelled rule-based estimate.
+* `GET /api/predict-row?row=N` runs TERF on dataset row `N` using all 19 of its real features and returns the prediction, probabilities, ground truth, train/test split, the row's fields and the latency (feeds the live stream).
+* `GET /api/predictions-meta` and `GET /terf_predictions.csv` serve the per-row predictions from `pipeline/08_predict_dataset.py`, but only while the SHA-256 of the model and dataset match the ones recorded when the predictions were made (HTTP 409 otherwise).
 
 ---
 
@@ -143,7 +149,7 @@ A lightweight local HTTP server built on Python's standard library (`http.server
 **File:** `frontend/index.html`
 
 ### 1. Data-backed panels (from the real CSV)
-`loadDataset()` fetches `/wsn_attack_simulation.csv` and parses it in the browser. Cluster health, attack and security-state distributions, the observation-window filter, the forensic table and all exports are computed from these rows. The `Security_State` shown is the static policy stored in the CSV (`Composite_Trust` ≥ 0.75 NORMAL, ≥ 0.55 SUSPICIOUS, ≥ 0.40 VERIFICATION, else ISOLATION_CANDIDATE).
+`loadDataset()` fetches `/wsn_attack_simulation.csv` and parses it in the browser with a strict parser (required columns checked; malformed rows skipped and counted, never filled with defaults). There is no synthetic fallback: if the file cannot be loaded (e.g. the page is opened as `file://`), a blocking "Dataset not loaded" notice is shown. `loadPredictions()` then attaches the TERF prediction for every row from `/terf_predictions.csv`, after the server has verified it matches the current model and dataset. Cluster health, attack and security-state distributions, the observation-window filter, the forensic table and all exports are computed from these rows. The `Security_State` shown is the static policy stored in the CSV (`Composite_Trust` ≥ 0.75 NORMAL, ≥ 0.55 SUSPICIOUS, ≥ 0.40 VERIFICATION, else ISOLATION_CANDIDATE).
 
 ### 2. Manual attack sandbox (live model inference)
 * Seven sliders: `DATA_R`, `DATA_F`, `ADV_S`, `JOIN_S`, `SCH_S`, `SCH_R`, `Energy`. `DATA_D` is derived.
@@ -153,8 +159,8 @@ A lightweight local HTTP server built on Python's standard library (`http.server
 * The policy pill uses the same static composite-trust thresholds as above.
 * If the endpoint is unavailable, `renderRuleVerdict()` shows a hand-written threshold rule, clearly labelled "Rule-based estimate".
 
-### 3. Live packet stream (illustrative)
-`loop()` runs every 180 ms. The scenario buttons (Normal, Blackhole, Grayhole, Flooding, Scheduling) set fixed traffic profiles with hand-picked trust values and labels; **this panel does not call the model**. "Inject profile into live stream" copies the sandbox's last model result into the stream. The policy action uses the same thresholds (0.40 / 0.55 / 0.75).
+### 3. Live packet stream (real rows, live inference)
+`loop()` takes the next real row (time order, within the observation window) of the chosen scenario: *All traffic* or one ground-truth class. It calls `GET /api/predict-row?row=N`, which runs TERF on that row's 19 real features, and schedules the next tick 200 ms after the answer arrives (about 5 rows per second). The panel shows the verdict and confidence, the ground truth with ✓/✗, the train/test split, server inference time, and a cross-check against `results/terf_predictions.csv`. The policy action uses the row's composite trust with the same thresholds (0.40 / 0.55 / 0.75). If the request fails the stream stops and shows the reason; nothing is generated. "Inject profile into live stream" shows the sandbox's current inputs and verdict, labelled as a sandbox profile.
 
 ### 4. Waveform rendering
 `drawRetinaCanvas(i)` redraws four canvases: forwarded packets (`DATA_F`), dropped packets (`DATA_D`), control broadcasts, and composite trust.
