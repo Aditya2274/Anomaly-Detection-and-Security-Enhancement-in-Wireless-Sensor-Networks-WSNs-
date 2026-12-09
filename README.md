@@ -45,7 +45,7 @@ WSN-DS is a single, unified tabular dataset containing **Normal traffic** alongs
 
 | Attack Category | Mechanism in WSN-DS Paper | Implementation in [`pipeline/01_simulate_wsn_traffic.py`](pipeline/01_simulate_wsn_traffic.py) |
 | :--- | :--- | :--- |
-| **1. Normal** | Nodes form clusters periodically, send data to their Cluster Head (CH), and conserve battery power. | Forwarding ratio $90\\%–98\\%$, realistic Beta-distributed wireless background loss ($2\\%–15\\%$), normal energy depletion. |
+| **1. Normal** | Nodes form clusters periodically, send data to their Cluster Head (CH), and conserve battery power. | Forwarding ratio $90\\%–98\\%$, Beta(1.5, 20) wireless background loss (mean ≈ $7\\%$, 95% of values below ≈ $18\\%$; a modelling assumption, see `pipeline/09`), normal energy depletion. |
 | **2. Blackhole** | A compromised node advertises optimal zero-cost routing, attracts traffic from member nodes, and **silently drops 100% of received data packets**. | `DATA_D` (Dropped) $\approx 92\\%–100\\%$, `DATA_F` (Forwarded) $\approx 0$. Direct Trust collapses to $\approx 0.04$. |
 | **3. Grayhole** *(Selective Forwarding)* | The attacker selectively drops $30\\%–60\\%$ of data packets to disrupt communication while evading naive packet-drop thresholds. | `DATA_D` between $28\\%–62\\%$. Mimics congested channel loss to specifically evaluate whether TERF's trust evaluation layer exposes it. |
 | **4. Flooding** | During cluster setup, the attacker broadcasts massive bursts of fake Advertisement (`ADV`) and Join (`JOIN`) control packets to exhaust neighbor buffers and battery. | Control packet count spikes ($45–200$ control packets/round), buffer overflow drops, rapid battery drain ($0.40–0.85$ J). Control Trust collapses to $\approx 0.08$. |
@@ -156,6 +156,7 @@ Repeated stratified 5-fold CV × 10 repeats (50 paired folds) on the same datase
 │   ├── 06_temporal_detectability.py # Temporal detection: AT-TERF, deviation monitor, CUSUM
 │   ├── 07_at_terf_v2_stress.py    # On/off attackers + interference stress test
 │   ├── 08_predict_dataset.py      # TERF prediction for every dataset row (feeds the console)
+│   ├── 09_noise_sensitivity.py    # Do the detectability results survive other honest-loss assumptions?
 │   └── cusum_baseline.py          # One-sided CUSUM baseline used by 06 and 07
 ├── results/                       # Benchmark outputs and trained models
 │   ├── wsn_attack_simulation.csv  # 80,000 synthetic WSN records with trust scores
@@ -256,6 +257,7 @@ WSN-DS merges simulation runs without a run identifier, so per-node temporal tes
 | `pipeline/04_detectability_curve.py` | How low can a Grayhole drop rate go before single-window models miss it? | `results/detectability_*` |
 | `pipeline/06_temporal_detectability.py` | Does temporal trust (incl. the AT-TERF deviation monitor and a CUSUM baseline, `pipeline/cusum_baseline.py`) catch low-rate droppers? | `results/temporal_detectability*` |
 | `pipeline/07_at_terf_v2_stress.py` | Does the AT-TERF deviation monitor stay safe under on/off attacks and interference? | `results/at_terf_v2_stress*` |
+| `pipeline/09_noise_sensitivity.py` | Do the detectability results hold if honest links are cleaner or noisier than Beta(1.5, 20) (mean loss 3–30%)? | `results/noise_sensitivity*` |
 
 ### AT-TERF temporal layer and key temporal results
 `model_training/AT-TERF/` turns per-window TERF outputs into per-node security states:
@@ -275,6 +277,8 @@ WSN-DS merges simulation runs without a run identifier, so per-node temporal tes
 | Monitor cost | 20 values per node (160 bytes), ~3.5 µs per update |
 
 The temporal results are on simulated data: WSN-DS cannot be split into per-node sequences.
+
+**These numbers depend on the honest-loss assumption** (Beta(1.5, 20), hand-set, not fitted to measured traces). `pipeline/09` reruns them with honest loss averaging 3%, 7% (narrow, default, wide), 13%, 20% and 30%. This range covers link loss measured on real motes (Zhao & Govindan, SenSys 2003: indoors, half of the links lost more than 10% and a third more than 30%). The absolute numbers move a lot (15% droppers caught after 10 windows: 0–100%; single-window 50% point: 11% to 77%), but in every setting the deviation monitor detects lower drop rates than the best single-window rule, is at least as good as CUSUM, and keeps honest-node false alarms near 1% (0.6–1.5% after 30 windows).
 
 ---
 

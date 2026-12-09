@@ -56,7 +56,7 @@ flowchart TD
 
 #### C. Channel Contention & Desynchronization *(MAC / Data Link Layer)*
 
-* **Scheduling Attack:** Under TDMA (Time-Division Multiple Access), each node is allocated a distinct time slot to transmit without interference. The attacker deliberately transmits out-of-slot, inducing frame collisions, transmission retries, and schedule breakdown.
+* **Scheduling Attack:** Under TDMA (Time-Division Multiple Access), each node is allocated a distinct time slot to transmit without interference. In WSN-DS (Almomani et al., 2016) the attacker is a malicious cluster head that, during LEACH setup, **assigns the same TDMA slot to every member node**, so their transmissions collide and packets are lost. (Quote this version in a viva: it is the one the dataset implements.)
 
 ---
 
@@ -428,7 +428,7 @@ Every single-window detector misses Grayhole nodes that drop less than about 25%
 
 Under on/off attackers with interference (`pipeline/07`), isolation recall rises from 67% to 92%, and honest-node record FPR stays at 0.04%. CUSUM alone flags fewer honest nodes (2 vs 13 of 360) but is slower (median delay 4 vs 2 windows) and cannot name the attack type.
 
-**Closest prior work:** Cho & Qu (Sensors 2023) model consecutive packet drops. Our monitor differs: it tests windowed mean trust against an honest baseline, with a threshold calibrated to a target false-alarm rate, and is combined with a classifier-driven state machine.
+**Closest prior work:** sequential tests on forwarding behaviour: SPRT for selective forwarding (Brown & Du, IEEE ICC 2008) and CUSUM (Page, *Biometrika* 1954). Cho & Qu (Sensors 2023) model consecutive packet drops instead. Our monitor is a windowed-mean test from the same family as SPRT and CUSUM, so the test itself is not new. Calibrating the threshold on honest nodes is not a difference either: our CUSUM baseline is calibrated the same way, and SPRT fixes its error rates by design. What is new is combining the monitor with the classifier (score = max(classifier suspicion, deviation), fed to the state machine) and measuring the trade-offs against a calibrated CUSUM baseline.
 
 **Limitations:**
 * the temporal results are on simulated data, because WSN-DS merges runs without a run ID;
@@ -446,9 +446,133 @@ This project is best presented as an **empirical study**. The building blocks (t
 | Cluster-head evaluation of WSN-DS (normal FPR 0.15% → 4.77%) | None found among the published WSN-DS studies we reviewed (all report full-dataset metrics) | **Strongest.** Claim it "to our knowledge" |
 | Trust features across 5 model families with corrected significance tests | Trust + ML is common (e.g. TEAD 2025); PhyProvTrust-WSN (Abouelkheir, *Sensors* 2026) adds provenance + trust to an RF IDS on WSN-DS (recall 97.1→97.4%), but for explainability, with no classifier-family or cluster-head analysis | **Low** for the idea, **moderate** for the controlled negative result |
 | Single-window detectability floor (~25%, best-rule bound) | Channel-aware detection (Shila, Cheng & Anjali, IEEE TWC 2010) already notes loss-rate detectors fail when the drop rate ≈ channel error | **Low–moderate.** We quantify a known difficulty |
-| AT-TERF calibrated trust-deviation monitor | SPRT for selective forwarding (Brown & Du, IEEE ICC 2008); consecutive-drop trust (Cho & Qu, Sensors 2023); CUSUM | **Low–moderate.** The new part is the calibrated combination with a classifier and the measured trade-offs |
+| AT-TERF calibrated trust-deviation monitor | SPRT for selective forwarding (Brown & Du, IEEE ICC 2008); consecutive-drop trust (Cho & Qu, Sensors 2023); CUSUM (Page, Biometrika 1954) | **Low–moderate.** The new part is the calibrated combination with a classifier and the measured trade-offs |
 
 **Wording rule:**
 - never claim "first" or "novel" for trust features, the floor or the temporal monitor;
 - lead with the cluster-head finding;
 - earlier sections of this document that call the trust scores "the core novelty" should be read in that light.
+
+---
+
+## 10. Points Clarified in the Dec 2026 Review
+
+### 10.1 Name: AT-TERF
+* **TERF** = Trust-Enhanced Random Forest.
+* **AT-TERF** = **Adaptive Temporal** TERF. *The code never spells out "AT"; this expansion follows from the docs ("Adaptive AT-TERF policy", "AT-TERF temporal layer"). Confirm it as a team and use it consistently on slides and in the paper.*
+* TERF judges one window at a time. AT-TERF remembers each node's history (EWMA trust, deviation monitor, state machine) and decides over many windows.
+
+### 10.2 What "window" means (three uses)
+1. **Observation period (a row):** one node observed for a fixed period, roughly one LEACH round. In `pipeline/01` the `Window` column is 1–10 (360 s each); in the sequence simulators it is 1–100 (v1) or 1–150 (v2).
+2. **Rolling window:** `TrustDeviationMonitor(window=20)` keeps each node's last 20 Direct Trust values; `min_windows=3` keeps the score at 0 until a node has 3 windows of history.
+3. **Confirmation windows:** `SecurityDecisionEngine(confirmation_windows=3)` needs 3 consecutive suspicious windows before `ISOLATION_CANDIDATE`; one normal window resets the count.
+
+### 10.3 Statistical tests and significance level
+* **Main test:** Nadeau–Bengio (2003) corrected resampled t-test, paired and two-sided, over 50 CV folds (5-fold × 10 repeats), df = 49. The extra $n_{test}/n_{train}$ variance term accounts for overlapping training sets.
+* **Also used:** Wilcoxon signed-rank (paired folds) and exact McNemar (seed-42 split).
+* **Significance level:** the code reports exact p-values and sets no threshold; read them against the conventional **α = 0.05**.
+* **When the tests disagree:** TERF vs RF + DropRatio gives Wilcoxon p ≈ 0.001–0.003 but corrected t-test p > 0.3. Wilcoxon ignores fold overlap and is too optimistic here, so the corrected t-test is the result to report (no significant difference).
+* **Report openly:** TERF's Normal FPR is significantly higher than Std RF's (p = 0.022), though only by ~0.03 pp.
+
+### 10.4 Why keep trust features if they do not help strong classifiers
+For RF, HGB and MLP they add nothing significant beyond a drop-ratio feature (§8.1, slide 23). They still earn their place because:
+1. **They are the state AT-TERF tracks over time.** A bounded per-node score in [0, 1] is what the EWMA and the deviation monitor follow; that is what catches low-rate Grayhole nodes (§8.3–8.4).
+2. **They help simple models:** +8 pp Grayhole recall for Logistic Regression on WSN-DS cluster heads (p = 1.4e-8). This matters where only a small model can run.
+3. **They make alarms explainable:** "forwarding trust 0.61 vs normal 0.93" says what is wrong; raw counters do not.
+4. **They are comparable across nodes**, so one honest-node baseline and one calibrated threshold serve every node.
+
+*Open gap:* Direct Trust is essentially a normalized drop ratio. To show that tracking trust (not just the ratio) matters, compare a deviation monitor on `Drop_Ratio` with one on `Direct_Trust` in `pipeline/06`.
+
+### 10.5 Hand-set constants: where they come from
+| Constant | Formula | Status |
+|---|---|---|
+| 1.6 | Control Trust = 1 − 1.6 × control / total | Hand-chosen (initial pipeline, Nov 2026) |
+| 0.50 / 0.30 / 0.20 | Composite Trust weights | Hand-chosen (initial pipeline) |
+| α = 0.7 | H = 0.7·H_prev + 0.3·Composite | Hand-chosen (AT-TERF, Nov 2026) |
+| 0.6 / 0.4 | S = 0.6·P(attack) + 0.4·(1 − H) | Hand-chosen (AT-TERF) |
+| 0.50, 0.65, 3 windows; 3 reports, 67%, 5 windows | State thresholds, neighbour verification, recovery | Hand-chosen (AT-TERF) |
+| z* (3.14 / 4.04), CUSUM k and h | Deviation monitor and CUSUM thresholds | **Calibrated** on honest nodes for 1% node-level FPR |
+
+* **No code fits the hand-chosen values.** The reasoning below explains why they are sensible; it is a justification, not a derivation.
+  * **1.6:** honest nodes send ~6% control traffic → Control Trust ≈ 0.90; flooding nodes in `pipeline/01` send ~57% → ≈ 0.09. Control Trust reaches 0 when control traffic is 62.5% (1/1.6) of all traffic.
+  * **0.50 / 0.30 / 0.20:** forwarding behaviour is the most direct sign of Blackhole/Grayhole; control traffic covers Flooding/Scheduling; energy is the noisiest signal. The weights sum to 1, so the score stays in [0, 1].
+  * **α = 0.7:** one noisy window cannot erase a good history, yet a real attack shows within a few windows.
+* **Circularity risk:** the same team designed the simulators and the constants, so the constants may suit the synthetic data better than real data.
+  * WSN-DS (NS-2, Almomani et al.) is an independent check: the same constants were applied unchanged.
+  * The AT-TERF constants are tested only on our own simulators.
+* **To do:** a sensitivity analysis that varies each constant by ±20–50% and reports recall and false alarms, mainly for the AT-TERF constants.
+
+### 10.5a Honest-loss assumption: Beta(1.5, 20)
+* **Where:** `pipeline/01_simulate_wsn_traffic.py` line 61 (copied into `pipeline/04` and `06`). Added in the first commit (2026-11-03) with only a code comment ("2% to 15% packet loss") as justification.
+* **What it is:** each honest row draws its loss fraction from Beta(1.5, 20): mean 7%, median 5.7%, 95th percentile 17.6%, 99th percentile 24%. About 9% of honest rows lose 15% or more.
+* **Why these numbers (reconstructed, not recorded):** mean = a/(a+b) = 7% fixes b ≈ 13.3a; a = 1.5 (just above 1) puts the most common value at a small loss (≈ 2.6%) instead of 0; small a and b keep the spread wide.
+* **Not derived from data or a paper.** Supporting literature for the *range*, not the exact values:
+  * Zhao & Govindan (SenSys 2003): indoors, "fully half of the links experienced more than 10% packet loss, and a third more than 30%". Our model is milder than that.
+  * Srinivasan et al. (ACM TOSN 2010): real loss is bursty and temporally correlated; our windows are independent (a limitation).
+  * Yu & Xiao (2006) evaluate at a 15% channel error rate; Ganeriwal et al. (2008) use Beta for forwarding reputation.
+* **Sensitivity (`pipeline/09`, `results/noise_sensitivity_report.txt`):**
+
+| Honest loss | Single-window rule: 50% point | 15% droppers caught after 10 windows (deviation / CUSUM) |
+|---|---|---|
+| Beta(1.5, 48.5), mean 3% | 11.2% | 100% / 100% |
+| **Beta(1.5, 20), mean 7% (default)** | **24.4%** | **92.8% / 75.2%** |
+| Beta(1.5, 10), mean 13% | 43.2% | 0% / 0% |
+| Beta(6, 80), mean 7%, narrow | 14.8% | 100% / 100% |
+| Beta(1, 13.3), mean 7%, wide | 29.3% | 65.8% / 26.2% |
+| Beta(1.5, 6), mean 20% | 60.0% | 0% / 0% (90% detection needs a 39% dropper) |
+| Beta(1.5, 3.5), mean 30% | 77.1% | 0% / 0% (90% detection needs a 57% dropper) |
+
+  * **Not robust:** the absolute numbers ("floor ≈ 25%", "95% of 15% droppers") hold for the default model only.
+  * **Why 3–30%:** it spans the link loss Zhao & Govindan measured on real motes, from benign outdoor to harsh indoor (a third of indoor links lost more than 30%). This grounds the *range tested*; it does not prove the default 7%.
+  * **Robust in all seven settings:** the deviation monitor detects lower drop rates than the best single-window rule; it is at least as good as CUSUM; honest-node false alarms stay near 1% after recalibration.
+  * The default row (92.8% / 75.2%) is an independent rerun of `pipeline/06` (95.4% / 82.4%): the difference is sampling variation.
+* **Viva answer:** "Beta(1.5, 20) is a modelling assumption, not fitted to measured data. Measurements on real motes show honest link loss from a few percent to over 30%, so we tested 3–30%. The absolute detection limits move with the noise, which we report, but the temporal monitor beats single-window detection throughout."
+
+
+### 10.6 Sequence simulators v1 and v2
+Both produce per-node time series, which WSN-DS cannot (no run IDs).
+
+| | v1 (`sequence_simulator.py`) | v2 (`sequence_simulator_v2.py`) |
+|---|---|---|
+| Size | 5 clusters × 10 nodes × 100 windows | 5 × 10 × 150 (plus a 60-cluster, 600-node run) |
+| Attackers | Fixed: nodes 3/5/7/9 = Blackhole/Grayhole/Flooding/Scheduling | 4 random nodes per cluster, random attack type |
+| Attack start | Fixed: windows 30/40/50/60 | Random, windows 20–90 |
+| On/off attackers | No | Half alternate 8 windows on, 8 off |
+| Normal loss | 2–15% | 2–18%, plus 7% interference windows at 20–55% |
+| Blackhole / Grayhole drop | 92–100% / 28–62% | 65–98% / 25–75% |
+| Flooding | 45–100 ADV | 5–35 extra ADV |
+
+* **v1 is a sanity check** that the AT-TERF state machine fires correctly.
+* **v2 is a stress test** (`pipeline/07`):
+  * The deviation monitor raises isolation recall from 67% to 92%, with a median delay of 2 windows (CUSUM: 4).
+  * It flags 13 of 360 honest nodes (CUSUM: 2).
+* **v2 exposed weak transfer:** the classifier trained on cleaner data gets only 59.5% of v2 Blackhole and 14.6% of v2 Flooding right, because it learned its training simulator's ranges.
+* **v2 has no low-rate attacker** (Grayhole ≥ 25%); the 15%-dropper results come from `pipeline/06`.
+* Both simulators draw each window's traffic independently; only energy carries over between windows.
+
+### 10.7 Why compare with CUSUM and not SPRT
+* **Likely question:** "Brown & Du (2008) already detect selective forwarding with SPRT. Why didn't you compare with it?"
+* **Answer:** "CUSUM is essentially a repeated SPRT that restarts whenever the evidence favours 'honest'. It is the standard way to run SPRT continuously on a stream, so our calibrated CUSUM baseline stands in for that family. The deviation monitor detects more 15% droppers than CUSUM (95.4% vs 82.4% within 10 windows) and isolates faster on v2 (median 2 vs 4 windows), but it flags more honest nodes on v2 (13 vs 2 of 360). We do not claim the test itself is new."
+* **Follow-up: "z = 2.326 is a one-sided test at 1%. Why calibrate?"** The monitor re-tests every window on overlapping histories, so a node gets many chances to cross the threshold, and the node-level false-alarm rate would be well above 1%. `calibrate_z_threshold()` (`model_training/AT-TERF/trust_deviation.py`) picks the threshold so that at most 1% of honest nodes are ever flagged. This also covers correlation between consecutive windows, which the textbook z-test ignores.
+
+### 10.8 Is AT-TERF a "window-based CUSUM"? (No: get the description right)
+* **Common mix-up:** "AT-TERF is a CUSUM that forgets old windows and stores only the result." Two parts of that are wrong.
+* **1. The deviation monitor is a sliding-window mean test, not a CUSUM.** Its textbook name is a moving-average test (a moving-average control chart), a sibling of CUSUM.
+
+  | | CUSUM (`pipeline/cusum_baseline.py`) | Deviation monitor (`trust_deviation.py`) |
+  |---|---|---|
+  | Stores | **one number** per node: the running score | **the last 20 raw Direct Trust values** per node (`deque(maxlen=20)`) |
+  | Each window | adds (μ₀ − trust − k), floored at 0 | drops the oldest value, adds the newest, recomputes the mean |
+  | Forgetting | gradual: honest windows pull the score back to 0 | abrupt: window 21 is gone completely |
+  | Decision | score ≥ h | one-sided z-test of the 20-window mean against honest nodes |
+
+  So it is CUSUM that "stores only the result"; the monitor keeps the raw values.
+* **2. AT-TERF is more than the monitor.** Each window:
+  1. the TERF classifier gives a suspicion score (does this window look like an attack?);
+  2. the deviation monitor gives a deviation score (has trust been low across recent windows?);
+  3. `AdaptiveTrustEngine` takes **max(suspicion, deviation)** and also tracks EWMA historical trust (α = 0.7);
+  4. `SecurityDecisionEngine` needs **3 consecutive** windows with score ≥ 0.50 for `ISOLATION_CANDIDATE`; one window below 0.50 resets the count.
+
+  The classifier catches obvious attacks in a single window and names the type; the monitor catches slow droppers the classifier cannot see.
+* **Viva answer:** "AT-TERF combines the per-window TERF classifier with a sliding-window trust test, a moving-average relative of CUSUM, and confirms over 3 windows before isolating a node. The test catches slow droppers the classifier misses; the classifier names the attack type."
+* **If asked how it differs from CUSUM:** "CUSUM keeps one running score and forgets gradually; ours keeps the last 20 windows and drops anything older. In our experiments ours detects faster (95.4% vs 82.4% of 15% droppers within 10 windows; median isolation delay 2 vs 4 windows on v2) but flags more honest nodes on v2 (13 vs 2 of 360). Most of those 13 come from the classifier, not the monitor: the original AT-TERF without the monitor already flagged 10, so the monitor added 3. The comparison is full AT-TERF against CUSUM alone."

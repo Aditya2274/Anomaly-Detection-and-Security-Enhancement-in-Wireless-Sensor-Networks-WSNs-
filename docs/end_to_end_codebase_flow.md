@@ -67,7 +67,7 @@ Each row represents an observation of a sensor node ($1$ to $100$) operating und
 The script iterates through each attack class and applies realistic protocol and physical channel rules:
 
 * **Normal Traffic (Lines 59–65):**
-  Uses a Beta distribution (`rng.beta(1.5, 20.0)`) to simulate natural wireless background noise ($2\\%–15\\%$ drop rate). The node forwards almost everything it receives (`DATA_F = DATA_R - DATA_D`). Battery drains slowly ($0.04–0.18$ J).
+  Uses a Beta distribution (`rng.beta(1.5, 20.0)`) to simulate natural wireless background noise: mean drop ≈ $7\\%$, most values $1\\%–18\\%$. The parameters are hand-set, not fitted to measured traces; `pipeline/09` tests other values. The node forwards almost everything it receives (`DATA_F = DATA_R - DATA_D`). Battery drains slowly ($0.04–0.18$ J).
 * **Blackhole Attack (Lines 66–73):**
   Attracts high transit traffic (`DATA_R = 100–400`) and drops $92\\%–100\\%$ of all packets. `DATA_F` is forced to zero.
 * **Grayhole Attack (Lines 74–80):**
@@ -180,6 +180,7 @@ All scripts read existing data and write **new** files in `results/` only.
 | `05_model_family_baselines.py --dataset {synthetic, wsnds_ch, wsnds_full}` | LR / DT / RF / HistGradientBoosting / MLP × Raw / +Ratio / +Trust on identical folds; WSN-DS loader (dedup, drop identifiers, forwarding ratio) | `model_family_*_report.txt` |
 | `06_temporal_detectability.py` | Simulates honest and Grayhole nodes over 30 windows and compares TERF, the original AT-TERF, AT-TERF + deviation monitor, CUSUM, and mean/EWMA trust, all calibrated on separate honest nodes | `temporal_detectability_report.txt` |
 | `07_at_terf_v2_stress.py` | On/off attackers and 7% interference windows (simulator v2, 600 nodes × 150 windows): original vs fixed AT-TERF vs CUSUM | `at_terf_v2_stress_report.txt` |
+| `09_noise_sensitivity.py` | Reruns the single-window and temporal detectability experiments under seven honest-loss models (mean 3%, 7% ×3 spreads, 13%, 20%, 30%; range based on Zhao & Govindan 2003), retraining TERF and recalibrating the monitor and CUSUM each time | `noise_sensitivity_report.txt` |
 | `cusum_baseline.py` | One-sided CUSUM on Direct Trust with an honest-calibrated threshold (used by 06 and 07) | — |
 
 # Stage 6: AT-TERF Temporal Layer (`model_training/AT-TERF/`)
