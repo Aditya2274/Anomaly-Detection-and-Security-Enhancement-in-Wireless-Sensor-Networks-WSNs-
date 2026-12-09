@@ -1,3 +1,11 @@
+> **Updated (Q3 revision):** the numbers below now match the committed results (Std RF 98.05% → TERF 99.38% Grayhole recall, 25 → 8 missed, −68%).
+> The project now also includes:
+> - real-data validation on WSN-DS;
+> - a detectability-floor analysis;
+> - the AT-TERF calibrated trust-deviation monitor, compared with CUSUM.
+>
+> For the current full picture use `terf_presentation/Study_Plan.md` and `terf_presentation/TERF_Supporting_Material.md`.
+
 Here is a zero-to-hero crash course on everything in this repository (terf_deliverable). It is written in simple, plain English with intuitive
   analogies so you can confidently explain the project, defend it against your teacher's questions, and even demonstrate it live.
   ──────
@@ -11,7 +19,7 @@ Here is a zero-to-hero crash course on everything in this repository (terf_deliv
   │ Our project, TERF (Trust-Enhanced Random Forest), is an intelligent security system. Instead of relying on encryption, it monitors how nodes behave.
   │ We invented mathematical Trust Scores (measuring packet forwarding reliability and battery usage) and fed them into a Machine Learning algorithm
   │ (Random Forest). This allows us to catch stealthy insider attacks—specifically Grayhole attacks, where malicious nodes secretly drop packets while
-  │ pretending it was just bad Wi-Fi—slashing missed attacks by 74%."
+  │ pretending it was just bad Wi-Fi—cutting missed attacks by 68% on our synthetic data."
   ──────
    Part 2: Machine Learning 101 (The Core Concepts)
 
@@ -79,7 +87,7 @@ Here is a zero-to-hero crash course on everything in this repository (terf_deliv
 ### The Problem With Standard Machine Learning
 
   Standard Random Forest only looks at raw numbers (e.g., Dropped Packets = 35). It cannot tell whether 35 dropped packets was caused by a tree blocking
-  the Wi-Fi signal or a sneaky Grayhole attacker. Because of this ambiguity, standard models misclassified 31 Grayhole attacks as safe Normal traffic.
+  the Wi-Fi signal or a sneaky Grayhole attacker. Because of this ambiguity, the standard Random Forest misclassified 25 of 1,280 Grayhole test rows as safe Normal traffic.
 
 ### Our Solution: Feature Engineering with "Trust Scores"
 
@@ -99,8 +107,9 @@ Here is a zero-to-hero crash course on everything in this repository (terf_deliv
 ### The Empirical Proof:
 
   When we fed these Trust scores into Random Forest (TERF):
-  • Missed Grayhole attacks dropped from 31 down to just 8 (a 74.2% reduction in false negatives).
-  • Grayhole Recall jumped from 97.58% to 99.38%.
+  • Missed Grayhole attacks dropped from 25 down to 8 (a 68% reduction in false negatives).
+  • Grayhole Recall rose from 98.05% to 99.38% (and the gain held in all 50 repeated CV folds).
+  • Caveat: a Random Forest given only one drop-ratio feature does just as well, and on real WSN-DS data trust features help only simple models.
   • Algorithmic analysis showed Direct_Trust and Composite_Trust became the #1 and #2 most important features used by the model across all trees.
   ──────
    Part 5: How the Codebase is Organized
@@ -135,8 +144,8 @@ Here is a zero-to-hero crash course on everything in this repository (terf_deliv
 
   │ Answer:
   │ "Sensor nodes and IoT gateways have severe constraints: small microcontrollers (like ARM Cortex-M or 8-bit AVR), tiny RAM (8–64 KB), and strictly
-  │ limited battery power. Deep neural networks require high computational power, GPU acceleration, and introduce latency. Random Forest runs in 0.0039
-  │ milliseconds per packet, uses minimal memory, and allows us to inspect exactly why decisions were made via Gini feature importance."
+  │ limited battery power. Deep neural networks require high computational power, GPU acceleration, and introduce latency. Random Forest predicts in about
+  │ 0.0008 ms per row in batch on a PC (not measured on-device), uses little memory, and allows us to inspect exactly why decisions were made via Gini feature importance."
 
 ### Q3: "How do you know your model didn't just overfit (memorize the data)?"
 
@@ -150,7 +159,7 @@ Here is a zero-to-hero crash course on everything in this repository (terf_deliv
   │ "Detecting Blackhole and Flooding attacks is relatively trivial because their packet spikes or total drops are extreme. Our novelty is solving
   │ Grayhole (Selective Forwarding) detection in noisy wireless environments. By integrating mathematical Direct Trust and Composite Trust into the
   │ feature space, we gave the Random Forest the exact signal needed to separate deliberate partial packet drops from natural wireless collisions,
-  │ eliminating 74% of missed attacks."
+  │ cutting missed Grayhole attacks by 68% on our synthetic test set."
   ──────
    Part 7: How to Run the Demo for Your Teacher
 
@@ -385,8 +394,8 @@ Both snapshots show the exact same raw drop count (`DATA_D = 35`). A standard cl
    * `Composite_Trust = 0.50 * Direct_Trust + 0.30 * Control_Trust + 0.20 * Energy_Trust`
 2. **Higher Stealth Attack Recall Without Sacrificing Speed (`results/cyberattack_report.txt`):**
    * On the 16,000-row held-out test set, Blackhole, Flooding, and Scheduling already achieve **100.00%** Precision and Recall on all models—**Grayhole** is the real battleground.
-   * **Standard Random Forest:** Grayhole Recall = **97.58%**, F1 = **96.71%** (missed **31** of 1,280 Grayhole records).
-   * **TERF (Network + Trust Scores):** Grayhole Recall = **99.38%**, F1 = **97.66%** (missed **8** of 1,280 Grayhole records—a **74.2% reduction in missed Grayhole attacks**), with overall accuracy **99.62%**, Normal False Positive Rate **0.47%**, and inference latency **0.0038 ms/sample**.
+   * **Standard Random Forest:** Grayhole Recall = **98.05%**, F1 = **96.87%** (missed **25** of 1,280 Grayhole records).
+   * **TERF (Network + Trust Scores):** Grayhole Recall = **99.38%**, F1 = **97.66%** (missed **8** of 1,280 Grayhole records—a **68% reduction in missed Grayhole attacks**), with overall accuracy **99.62%**, Normal False Positive Rate **0.47%**, and inference latency **0.0038 ms/sample**.
    * Per `docs/novelty_proof_and_defense.md`, Gini feature importance confirms `Direct_Trust` (`22.73%`) and `Composite_Trust` (`18.94%`) act as the #1 and #2 decision features across the forest.
 
 ---
@@ -491,7 +500,7 @@ From the user's point of view, using the system takes just 3 simple actions:
 As documented in `follow-up-moves.md`, it is important to be clear about what runs today versus what the next integration step connects:
 
 * **Already built today:** Synthetic WSN-DS traffic generation (`pipeline/01_simulate_wsn_traffic.py`), multi-model training and the serialized `results/terf_model.joblib` artifact (`pipeline/02_train_and_evaluate_terf.py`), and the interactive Security Operations Console (`frontend/server.py` + `frontend/index.html`).
-* **How the current UI works:** Right now, `frontend/index.html` uses client-side JavaScript (`sampleStep()`) to simulate live telemetry waveforms and quarantine rules for demonstration.
+* **How the current UI works:** `frontend/index.html` shows only real data served by `frontend/server.py`: the 80,000 dataset rows, the trained TERF model's prediction for each row (`pipeline/08`), and a live stream that replays real rows and classifies each one through `GET /api/predict-row`. Without the server it shows a "Dataset not loaded" notice instead of any data (see `docs/frontend_real_data_fix_report.md`).
 * **To make it work on real telemetry for a normal user:** Adding a `POST /api/predict` route in `frontend/server.py` that loads `results/terf_model.joblib` (using the `joblib.load` flow above) lets either live gateway feeds or uploaded WSN CSV logs flow directly through the real trained TERF model into the browser console—and validating against the official Kaggle `WSN-DS.csv` confirms performance on NS-2 benchmark traces as well.
 
 ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────

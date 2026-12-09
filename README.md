@@ -1,6 +1,12 @@
 # TERF: Trust-Enhanced Random Forest for WSN Intrusion Detection
 
-This repository contains the capstone project implementation of **Trust-Enhanced Random Forest (TERF)**, an intelligent machine learning intrusion detection system for **Wireless Sensor Networks (WSNs)** based on the **WSN-DS** benchmark dataset.
+This repository contains the capstone project implementation of **Trust-Enhanced Random Forest (TERF)**, an intelligent machine learning intrusion detection system for **Wireless Sensor Networks (WSNs)** modelled on the **WSN-DS** benchmark.
+
+> **Data used in this repository:**
+> - **Controlled experiments:** our own simulator (`pipeline/01_simulate_wsn_traffic.py`, seed 42, and the temporal simulators), which borrows WSN-DS's attack classes and column names.
+> - **Real-data validation:** the official **WSN-DS** benchmark (`data/WSN-DS.csv`, an NS-2 LEACH simulation) through `pipeline/05` (section 7).
+>
+> No NS-2 simulation is run in this repository, and no real-world deployment traffic is used.
 
 ---
 
@@ -14,8 +20,11 @@ flowchart TD
     C --> D2["Decision Tree (Interpretable Baseline)"]
     C --> D3["Standard Random Forest (Raw 15 features)"]
     C --> D4["Trust-Enhanced Random Forest - TERF<br/>(15 Network + 4 Trust features)"]
+    C --> R["Robustness & significance<br/>(pipeline/03_robustness_eval.py)"]
     D4 --> E["4. Artifacts & Benchmark Reports<br/>• results/terf_model.joblib<br/>• results/cyberattack_report.txt<br/>• results/cyberattack_model_comparison.csv"]
-    D4 --> F["5. Live Security Operations Console<br/>(frontend/server.py 8000)"]
+    D4 --> F["5. Live Security Operations Console<br/>(frontend/server.py 8000, /api/predict loads terf_model.joblib)"]
+    C --> X["Research experiments<br/>04 detectability floor · 05 model families + WSN-DS<br/>06 temporal detection + CUSUM · 07 on/off + interference stress test"]
+    D4 --> AT["AT-TERF temporal layer<br/>(model_training/AT-TERF: EWMA trust, calibrated<br/>trust-deviation monitor, state machine, isolation)"]
 ```
 
 ---
@@ -27,7 +36,8 @@ The intrusion detection framework in this project is based on the **WSN-DS (Wire
 * **Original Research Paper:**
   > Almomani, I., Al-Kasasbeh, B., & Al-Akhras, M. (2016). *“WSN-DS: A Dataset for Intrusion Detection Systems in Wireless Sensor Networks.”* Journal of Sensors, Volume 2016, Article ID 4731953. [doi:10.1155/2016/4731953](https://doi.org/10.1155/2016/4731953)
 * **Official Kaggle Distribution:** [https://www.kaggle.com/datasets/bassamkasasbeh1/wsnds](https://www.kaggle.com/datasets/bassamkasasbeh1/wsnds) (by Dr. Bassam Al-Kasasbeh).
-* **Protocol Environment:** Simulated in **NS-2 (Network Simulator 2)** using the **LEACH (Low-Energy Adaptive Clustering Hierarchy)** routing protocol with 100 wireless sensor nodes.
+* **Protocol Environment (of the original WSN-DS):** simulated in **NS-2 (Network Simulator 2)** using the **LEACH (Low-Energy Adaptive Clustering Hierarchy)** routing protocol with 100 wireless sensor nodes, 374,661 records.
+* **Our data:** `pipeline/01_simulate_wsn_traffic.py` draws each attack class from its own NumPy distributions (ranges in the table below). It is a WSN-DS-*inspired* simulator, not an NS-2 reproduction.
 
 ### The 4 Specific Cyberattacks in WSN-DS
 
@@ -35,17 +45,17 @@ WSN-DS is a single, unified tabular dataset containing **Normal traffic** alongs
 
 | Attack Category | Mechanism in WSN-DS Paper | Implementation in [`pipeline/01_simulate_wsn_traffic.py`](pipeline/01_simulate_wsn_traffic.py) |
 | :--- | :--- | :--- |
-| **1. Normal** | Nodes form clusters periodically, send data to their Cluster Head (CH), and conserve battery power. | Forwarding ratio $90\%–98\%$, realistic Beta-distributed wireless background loss ($2\%–15\%$), normal energy depletion. |
-| **2. Blackhole** | A compromised node advertises optimal zero-cost routing, attracts traffic from member nodes, and **silently drops 100% of received data packets**. | `DATA_D` (Dropped) $\approx 92\%–100\%$, `DATA_F` (Forwarded) $\approx 0$. Direct Trust collapses to $\approx 0.04$. |
-| **3. Grayhole** *(Selective Forwarding)* | The attacker selectively drops $30\%–60\%$ of data packets to disrupt communication while evading naive packet-drop thresholds. | `DATA_D` between $28\%–62\%$. Mimics congested channel loss to specifically evaluate whether TERF's trust evaluation layer exposes it. |
+| **1. Normal** | Nodes form clusters periodically, send data to their Cluster Head (CH), and conserve battery power. | Forwarding ratio $90\\%–98\\%$, realistic Beta-distributed wireless background loss ($2\\%–15\\%$), normal energy depletion. |
+| **2. Blackhole** | A compromised node advertises optimal zero-cost routing, attracts traffic from member nodes, and **silently drops 100% of received data packets**. | `DATA_D` (Dropped) $\approx 92\\%–100\\%$, `DATA_F` (Forwarded) $\approx 0$. Direct Trust collapses to $\approx 0.04$. |
+| **3. Grayhole** *(Selective Forwarding)* | The attacker selectively drops $30\\%–60\\%$ of data packets to disrupt communication while evading naive packet-drop thresholds. | `DATA_D` between $28\\%–62\\%$. Mimics congested channel loss to specifically evaluate whether TERF's trust evaluation layer exposes it. |
 | **4. Flooding** | During cluster setup, the attacker broadcasts massive bursts of fake Advertisement (`ADV`) and Join (`JOIN`) control packets to exhaust neighbor buffers and battery. | Control packet count spikes ($45–200$ control packets/round), buffer overflow drops, rapid battery drain ($0.40–0.85$ J). Control Trust collapses to $\approx 0.08$. |
-| **5. Scheduling** *(TDMA)* | In the steady-state transmission phase, the attacker transmits outside its designated TDMA time slot, colliding with legitimate member nodes. | Broadcasts out of slot, causing channel contention, desynchronization, and elevated collision rates ($16\%–38\%$). |
+| **5. Scheduling** *(TDMA)* | In the steady-state transmission phase, the attacker transmits outside its designated TDMA time slot, colliding with legitimate member nodes. | Broadcasts out of slot, causing channel contention, desynchronization, and elevated collision rates ($16\\%–38\\%$). |
 
 ---
 
 ## 2. Feature Schema (Direct WSN-DS Mapping)
 
-The dataset generated by [`pipeline/01_simulate_wsn_traffic.py`](pipeline/01_simulate_wsn_traffic.py) reproduces the exact 15 network features of the WSN-DS paper:
+The dataset generated by [`pipeline/01_simulate_wsn_traffic.py`](pipeline/01_simulate_wsn_traffic.py) uses WSN-DS-style column names for its 15 network features. The schema is **not** identical to the Kaggle file (for example, WSN-DS has `Data_Sent_To_BS` and consumed energy rather than `DATA_F` / `DATA_D` / residual `Energy`):
 
 | Feature Name | Description under LEACH Protocol |
 | :--- | :--- |
@@ -66,7 +76,7 @@ The dataset generated by [`pipeline/01_simulate_wsn_traffic.py`](pipeline/01_sim
 | `Attack_Type` | Ground-truth label: `Normal`, `Blackhole`, `Grayhole`, `Flooding`, `Scheduling` |
 | `Cluster_ID` | LEACH cluster partition identifier ($1$ to $5$) |
 | `Window` | Discrete observation window / round ($1$ to $10$, covering $360\text{s}$ each) |
-| `Suspicion_Score` | Normalized anomaly suspicion metric ($1.0 - \text{Composite\_Trust}$) |
+| `Suspicion_Score` | Normalized anomaly suspicion metric ($1.0 - \text{Composite\\_Trust}$) |
 | `Security_State` | Active defense state: `NORMAL`, `SUSPICIOUS`, `VERIFICATION`, `ISOLATION_CANDIDATE` |
 
 ---
@@ -76,7 +86,7 @@ The dataset generated by [`pipeline/01_simulate_wsn_traffic.py`](pipeline/01_sim
 From raw WSN packet metrics, 4 dynamic trust scores are calculated to augment the machine learning feature space:
 
 1. **Direct Forwarding Trust:**
-   $$\text{Direct Trust} = \frac{\text{DATA\_F}}{\text{DATA\_R} + \epsilon}$$
+   $$\text{Direct Trust} = \frac{\text{DATA\\_F}}{\text{DATA\\_R} + \epsilon}$$
    *(Normal: $\approx 0.93$; Grayhole: $\approx 0.55$; Blackhole: $\approx 0.04$)*
 
 2. **Energy Trust:**
@@ -93,22 +103,35 @@ From raw WSN packet metrics, 4 dynamic trust scores are calculated to augment th
 
 ## 4. Benchmark Performance: Standard Classifiers vs. TERF
 
-Evaluated on 16,000 held-out test records (80/20 stratified split of 80,000 simulated WSN-DS records):
+Evaluated on 16,000 held-out test records (80/20 stratified split, seed 42, of the 80,000 **synthetic** records). Source: `results/cyberattack_model_comparison.csv`.
 
-| Model | Feature Set | Accuracy | Macro Recall | Macro F1 | Normal FPR | Inference Latency |
+| Model | Feature Set | Accuracy | Macro Recall | Macro F1 | Normal FPR | Latency* |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| **Logistic Regression** | Raw Network (15 features) | 99.48% | 99.27% | 99.28% | 0.37% | 0.0007 ms |
-| **Decision Tree** | Raw Network (15 features) | 99.49% | 99.49% | 99.29% | 0.50% | 0.0001 ms |
-| **Standard Random Forest** | Raw Network (15 features) | 99.47% | 99.42% | 99.27% | 0.48% | 0.0038 ms |
-| **Trust-Enhanced RF (TERF)** | **Network + Trust Scores** | **99.62%** | **99.78%** | **99.48%** | **0.47%** | **0.0039 ms** |
+| **Logistic Regression** | Raw Network (15 features) | 99.49% | 99.28% | 99.29% | 0.36% | 0.0001 ms |
+| **Decision Tree** | Raw Network (15 features) | 99.48% | 99.43% | 99.27% | 0.48% | 0.0000 ms |
+| **Standard Random Forest** | Raw Network (15 features) | 99.49% | 99.51% | 99.30% | 0.50% | 0.0009 ms |
+| **Trust-Enhanced RF (TERF)** | **Network + Trust Scores** | **99.62%** | **99.78%** | **99.48%** | **0.47%** | **0.0008 ms** |
 
-### Key Novelty: Grayhole Selective Forwarding Detection
-* **Standard Random Forest:** Grayhole Recall = **97.58%**, F1 = **96.71%**
-* **Trust-Enhanced Random Forest (TERF):** Grayhole Recall = **99.38%**, F1 = **97.66%**  
-  *(+1.8% recall gain because Direct Trust separates selective packet loss from normal channel collisions)*
-* **Blackhole Detection:** **100.0%** Precision & Recall
-* **Flooding Detection:** **100.0%** Precision & Recall
-* **Scheduling/TDMA Detection:** **100.0%** Precision & Recall
+\*Batch prediction time divided by the number of test rows on a PC; not single-sample or on-device latency.
+
+### Key Result: Grayhole Selective Forwarding Detection
+* **Standard Random Forest:** Grayhole Recall = **98.05%**, F1 = **96.87%** (25 of 1,280 Grayhole rows missed)
+* **Trust-Enhanced Random Forest (TERF):** Grayhole Recall = **99.38%**, F1 = **97.66%** (8 missed)
+  *(+1.33 pp recall, 68% fewer missed Grayhole rows. Grayhole precision is 96.0%: 53 Normal rows are flagged as Grayhole.)*
+* **Blackhole, Flooding, Scheduling:** 100.0% precision and recall for both Random Forests.
+
+### Robustness & Significance (`pipeline/03_robustness_eval.py`)
+Repeated stratified 5-fold CV × 10 repeats (50 paired folds) on the same dataset; source `results/robustness_report.txt`:
+
+| Model | Accuracy | Macro F1 | Grayhole Recall | Normal FPR |
+| :--- | :---: | :---: | :---: | :---: |
+| Standard RF (15 raw) | 99.57 ± 0.05 | 99.41 ± 0.07 | 98.09 ± 0.48 | 0.39 ± 0.06 |
+| RF + DropRatio (15 raw + `DATA_D/DATA_R`) | 99.69 ± 0.03 | 99.58 ± 0.04 | 99.83 ± 0.11 | 0.42 ± 0.05 |
+| TERF (15 raw + 4 trust) | 99.69 ± 0.04 | 99.57 ± 0.05 | 99.77 ± 0.14 | 0.42 ± 0.05 |
+
+* **TERF vs Standard RF:** TERF is better in all 50 folds on accuracy, macro F1 and Grayhole recall (Nadeau–Bengio corrected t-test p < 1e-5; McNemar on the seed-42 split p = 1.95e-4). Normal FPR is slightly **higher** for TERF (+0.03 pp, p = 0.02).
+* **TERF vs RF + DropRatio:** no significant difference (corrected t-test p > 0.3). The gain comes from giving the forest a drop/forward **ratio** feature; the other trust scores add nothing measurable on this data.
+* The synthetic classes are separable by design: a single `Direct_Trust < 0.75` rule catches every Grayhole row at 0.84% Normal FPR. Section 7 therefore adds real WSN-DS validation and a detectability analysis.
 
 ---
 
@@ -125,14 +148,29 @@ Evaluated on 16,000 held-out test records (80/20 stratified split of 80,000 simu
 │   ├── index.html                 # Comprehensive WSN Security Operations Console
 │   └── server.py                  # Zero-dependency local web server (Python stdlib)
 ├── pipeline/
-│   ├── 01_simulate_wsn_traffic.py # Protocol-level WSN-DS simulation & trust engineering
-│   └── 02_train_and_evaluate_terf.py # Multi-model training, benchmarking & report generation
+│   ├── 01_simulate_wsn_traffic.py # Synthetic WSN-DS-style traffic & trust engineering
+│   ├── 02_train_and_evaluate_terf.py # Multi-model training, benchmarking & report generation
+│   ├── 03_robustness_eval.py      # Repeated CV, ablation & significance tests
+│   ├── 04_detectability_curve.py  # Single-window detectability floor (incl. best possible rule)
+│   ├── 05_model_family_baselines.py # 5 model families x Raw/+Ratio/+Trust; synthetic and WSN-DS
+│   ├── 06_temporal_detectability.py # Temporal detection: AT-TERF, deviation monitor, CUSUM
+│   ├── 07_at_terf_v2_stress.py    # On/off attackers + interference stress test
+│   ├── 08_predict_dataset.py      # TERF prediction for every dataset row (feeds the console)
+│   └── cusum_baseline.py          # One-sided CUSUM baseline used by 06 and 07
 ├── results/                       # Benchmark outputs and trained models
-│   ├── wsn_attack_simulation.csv  # 80,000 simulated WSN records with trust scores
-│   ├── terf_model.joblib          # Trained TERF model artifact
+│   ├── wsn_attack_simulation.csv  # 80,000 synthetic WSN records with trust scores
+│   ├── terf_model.joblib          # Trained TERF model artifact (scikit-learn 1.7.2, includes test-row indices)
+│   ├── terf_predictions.csv       # TERF prediction per dataset row + train/test split (pipeline/08)
+│   ├── terf_predictions_meta.json # Provenance (model/dataset SHA-256) and test/train accuracy
 │   ├── cyberattack_report.txt     # Benchmark summary report
 │   ├── cyberattack_model_comparison.csv # Cross-model metrics
-│   └── cyberattack_per_class_metrics.csv # Per-attack class breakdown
+│   ├── cyberattack_per_class_metrics.csv # Per-attack class breakdown
+│   ├── robustness_* , detectability_* , model_family_* # Outputs of pipeline/03-05
+│   └── temporal_detectability* , at_terf_v2_stress* , wsnds_protocol_check.txt # Outputs of 06-07 and the WSN-DS protocol check
+├── data/WSN-DS.csv                # Official WSN-DS (download from Kaggle; do not commit)
+├── model_training/                # Notebooks, notebook-trained models, AT-TERF temporal layer
+│   └── AT-TERF/trust_deviation.py # Calibrated trust-deviation monitor (+ test_trust_deviation.py)
+├── backend/index.js               # Express API over the AT-TERF output CSV (prototype, not connected; semester 8)
 └── requirements.txt               # Python package dependencies
 ```
 
@@ -159,35 +197,102 @@ python3 pipeline/02_train_and_evaluate_terf.py
 ```
 *Trains Logistic Regression, Decision Tree, Standard Random Forest, and TERF. Saves reports and model artifacts into `results/`.*
 
+### Step 2b (optional): Robustness & Significance
+```bash
+python3 pipeline/03_robustness_eval.py
+```
+*Runs 50 paired CV folds (Std RF vs RF + DropRatio vs TERF) plus McNemar and corrected t-tests. Writes `results/robustness_*` only; takes a few minutes.*
+
+### Step 2c: Predict Every Row for the Console
+```bash
+.venv/bin/python pipeline/08_predict_dataset.py
+```
+*Runs the saved TERF model over all 80,000 rows and writes `results/terf_predictions.csv` plus `results/terf_predictions_meta.json`. Re-run it whenever step 1 or 2 is re-run; the server refuses to serve predictions whose SHA-256 no longer matches the current model and dataset.*
+
 ### Step 3: Launch the Live Security Operations Console
 ```bash
-python3 frontend/server.py 8000
+.venv/bin/python frontend/server.py 8000
 ```
-Open **[http://localhost:8000](http://localhost:8000)** in your browser to access the full-featured dashboard:
+The console must be opened through the server (not as a `file://` page). It shows only real data: if the dataset cannot be loaded it displays a "Dataset not loaded" notice, and if predictions are missing or stale it says so instead of estimating them.
+Use the project `.venv` Python so the sandbox can load `results/terf_model.joblib` for live inference (with plain `python3` and no scikit-learn installed, the sandbox shows a labelled rule-based fallback). Open **[http://localhost:8000](http://localhost:8000)** in your browser to access the full-featured dashboard:
 * **Cluster-Level Monitoring (5 Clusters):** Individual health cards for LEACH Clusters 1 through 5, tracking Cluster Heads (Nodes 10, 30, 50, 70, 90), member node status, average historical trust, average suspicion, and interactive per-node inspection.
 * **Attack-Type Distribution:** Interactive visualization of ground-truth distributions (`Normal`, `Blackhole`, `Grayhole`, `Flooding`, `Scheduling`) with exact counts and percentages.
 * **Security-State Distribution:** Breakdown of the 4 autonomous defense policy states (`NORMAL`, `SUSPICIOUS`, `VERIFICATION`, `ISOLATION_CANDIDATE`).
+* **Model Predictions vs Ground Truth:** Accuracy, misclassification count, mean confidence and a clickable 5×5 confusion matrix from the trained TERF model's predictions (`pipeline/08`). Defaults to the 16,000 held-out test rows; an "All rows" toggle includes training rows, with both accuracies shown side by side.
 * **Observation Window Filtering:** Dual range sliders (Windows 1 to 10 covering 0–3,600s simulation time) with instant dynamic recalculation of all charts, cluster stats, and node activity tables from actual CSV records.
-* **Forensic Activity Log:** Searchable, sortable telemetry table with live inspection by Node ID, attack type, or security state.
+* **Forensic Activity Log:** Searchable, sortable telemetry table with live inspection by Node ID, attack type, or security state, plus the TERF prediction, its confidence, a ✓/✗ against ground truth and the row's train/test split (filter: misclassified only, correct only, or by predicted class).
+* **Benchmarks & Sidebar Figures from Result Files:** The classifier table (accuracy, macro recall/F1, Grayhole recall, Normal FPR, ms/sample), the sidebar latency and the footer are read from `results/cyberattack_*` via `/api/benchmarks`; node and cluster counts are counted from the loaded dataset. No metric is typed into the page.
 * **Export & Reporting:** One-click CSV exports for filtered records, cluster statistics, attack distribution, security states, and a downloadable executive Markdown audit report.
-* **Live Stream Waveforms:** Real-time canvas streams of `DATA_F`, `DATA_D`, control broadcasts, and composite trust with interactive attack injection controls.
+* **Manual Attack Sandbox (live model inference):** Seven sliders (`DATA_R`, `DATA_F`, `ADV_S`, `JOIN_S`, `SCH_S`, `SCH_R`, `Energy`) are sent to `/api/predict`, which runs the trained TERF model and returns class probabilities. Presets are the median row of each class in the dataset; features without a slider are held at typical Normal values.
+* **Live Stream (real rows, live inference):** Replays real dataset rows in time order (all traffic, or one ground-truth class, within the observation window) about 5 per second. Each row is classified live by TERF through `/api/predict-row` using all 19 of its real features; the panel shows the row, node, time, train/test split, ground truth vs prediction (✓/✗) and server inference time. If the server cannot answer, the stream stops and says why.
 
 *(For detailed architectural documentation, see [`docs/frontend.md`](docs/frontend.md)).*
 
 ---
 
-## 7. Ingesting the Official Kaggle WSN-DS CSV
+## 7. Real-Data Validation on the Official WSN-DS Dataset
 
-To use the official Kaggle dataset instead of the built-in simulator:
-1. Download `WSN-DS.csv` from [Kaggle](https://www.kaggle.com/datasets/bassamkasasbeh1/wsnds).
-2. Save it as `results/wsn_attack_simulation.csv`.
-3. Run:
-   ```bash
-   python3 pipeline/02_train_and_evaluate_terf.py
-   ```
-   The training pipeline will directly ingest the official Kaggle dataset and evaluate TERF without requiring code changes.
+Download `WSN-DS.csv` from [Kaggle](https://www.kaggle.com/datasets/bassamkasasbeh1/wsnds) to `data/WSN-DS.csv`, then:
+```bash
+python3 pipeline/05_model_family_baselines.py --dataset wsnds_ch --repeats 2   # cluster heads only
+python3 pipeline/05_model_family_baselines.py --dataset wsnds_full --repeats 1 # full dataset (slow: ~1 h with the MLP)
+```
+
+`pipeline/02` cannot read WSN-DS directly, because its columns differ (no `DATA_F`, `DATA_D` or residual `Energy`). The loader in `pipeline/05`:
+- removes 8,873 duplicate rows;
+- drops the identifiers `id` and `who CH`;
+- derives a forwarding ratio `Data_Sent_To_BS / (DATA_R + 1)`, Control Trust (same formula) and Energy Trust (`1 − consumed energy / 5 J`).
+
+**Key results:**
+- Grayhole recall is 97.2–98.5%, in line with published tree ensembles.
+- Trust/ratio features significantly help Logistic Regression (+8 pts on cluster heads) but not tree ensembles, gradient boosting or MLPs.
+- Restricted to cluster heads, normal false alarms rise from about 0.15% to about 4.8% (`results/wsnds_protocol_check.txt`).
+
+WSN-DS merges simulation runs without a run identifier, so per-node temporal tests are not possible on it.
+
+### Further experiments
+| Script | Question | Output |
+| :--- | :--- | :--- |
+| `pipeline/04_detectability_curve.py` | How low can a Grayhole drop rate go before single-window models miss it? | `results/detectability_*` |
+| `pipeline/06_temporal_detectability.py` | Does temporal trust (incl. the AT-TERF deviation monitor and a CUSUM baseline, `pipeline/cusum_baseline.py`) catch low-rate droppers? | `results/temporal_detectability*` |
+| `pipeline/07_at_terf_v2_stress.py` | Does the AT-TERF deviation monitor stay safe under on/off attacks and interference? | `results/at_terf_v2_stress*` |
+
+### AT-TERF temporal layer and key temporal results
+`model_training/AT-TERF/` turns per-window TERF outputs into per-node security states:
+- EWMA historical trust;
+- a 3-window confirmation state machine;
+- neighbour verification and node lifecycle (isolate / recover). These are logic only: neighbour reports are not simulated yet, so no node is actually isolated (semester 8).
+
+**The fix:** the original suspicion score followed the classifier's attack probability, so it was blind to low-rate Grayhole nodes. A **calibrated trust-deviation monitor** (`trust_deviation.py`) now adds a z-test on each node's mean forwarding trust over its last 20 windows. Its threshold is calibrated on honest nodes only, for about 1% node-level false alarms.
+
+| Result (synthetic temporal data) | Value |
+|---|---|
+| Best possible **single-window** rule at 1% false alarms, nodes dropping 15% | detects only **1.3%** (`pipeline/04`) |
+| AT-TERF (original), 15% droppers within 10 windows | 0% |
+| **AT-TERF + deviation**, 15% droppers within 10 windows | **95.4%** (honest-node FPR 0.65%) |
+| Calibrated CUSUM baseline, same setting | 82.4% (FPR 0.30%) |
+| On/off + interference stress test: isolation recall, original → fixed | 67% → **92%** (honest-node record FPR 0.02% → 0.04%; CUSUM alone 93%, median delay 4 vs 2 windows) |
+| Monitor cost | 20 values per node (160 bytes), ~3.5 µs per update |
+
+The temporal results are on simulated data: WSN-DS cannot be split into per-node sequences.
 
 ---
+
+### This semester (Semester 7) vs next semester (Semester 8)
+
+| Item | When |
+| :--- | :--- |
+| Simulator, trust features, TERF + baselines, robustness and significance tests | ✅ This semester |
+| Detectability floor, model families, WSN-DS validation (full + cluster heads) | ✅ This semester |
+| AT-TERF + calibrated trust-deviation monitor, CUSUM baseline | ✅ This semester |
+| Dashboard + sandbox with live model inference | ✅ This semester |
+| Dashboard shows only real data: per-row model predictions, confusion matrix, live stream replaying real rows | ✅ This semester |
+| Research paper (Springer draft; rewrite and Q3 submission) | ◐ This semester, in progress |
+| Neighbour verification / isolation running end to end (simulated neighbour reports) | 🟣 Semester 8 |
+| AT-TERF results in the dashboard (`backend/index.js` + `package.json`) | 🟣 Semester 8 |
+| SHAP explanations | 🟣 Semester 8 |
+| Edge / TinyML export and on-device measurement | 🟣 Semester 8 |
+| Real per-node traces (NS-3/Cooja), adaptive attackers, classifier + CUSUM hybrid | ⚪ Research extension (optional) |
 
 ## 8. Interactive Frontend Architecture & Data Flow
 
@@ -196,6 +301,8 @@ The dashboard operates via an in-memory client-side analytics pipeline:
 ```mermaid
 flowchart LR
     A["results/wsn_attack_simulation.csv<br/>(80,000 WSN records)"] -->|Served via HTTP GET| B["frontend/server.py<br/>(Port 8000)"]
+    M["results/terf_model.joblib"] -->|Loaded at startup| B
+    B -->|POST /api/predict| S["Manual Sandbox<br/>(live TERF inference)"]
     B -->|Ingested in ~15ms| C["frontend/index.html<br/>(In-Memory Client Engine)"]
     C --> D1["Observation Window Filter<br/>(Windows 1–10 / 0–3600s)"]
     D1 --> E1["5-Cluster Health Engine<br/>(CH Nodes: 10, 30, 50, 70, 90)"]

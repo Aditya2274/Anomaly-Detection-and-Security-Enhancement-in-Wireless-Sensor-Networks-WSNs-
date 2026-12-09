@@ -22,14 +22,20 @@ flowchart TD
     end
 
     subgraph Stage3 ["STAGE 3: Local Server Bridge (frontend/server.py)"]
-        C1["Python http.server on port 8000"] --> C2["Serves frontend/index.html"]
+        C1["Python http.server on port 8000"] --> C2["Serves frontend/index.html + dataset CSV"]
+        B4 --> C3["Loads results/terf_model.joblib<br/>POST /api/predict · GET /api/predict-row"]
+        B4 --> P8["pipeline/08_predict_dataset.py<br/>results/terf_predictions.csv (+ SHA-256 meta)"]
+        P8 --> C4["GET /terf_predictions.csv<br/>only if model + dataset hashes match"]
     end
 
     subgraph Stage4 ["STAGE 4: Live Security Operations Dashboard (frontend/index.html)"]
-        C2 --> D1["Interactive Control Buttons<br/>(Trigger Normal, Blackhole, Grayhole, Flooding, Scheduling)"]
-        D1 --> D2["Stream Engine (sampleStep & loop)<br/>Simulates packet flow at 160ms intervals"]
+        C3 --> D0["Manual Sandbox<br/>(live TERF inference)"]
+        C2 --> D1["Scenario Buttons<br/>(All traffic, Normal, Blackhole, Grayhole, Flooding, Scheduling)"]
+        D1 --> D2["Stream Engine (loop)<br/>Replays real dataset rows ~5/s, each classified by C3"]
+        C3 --> D2
         D2 --> D3["HTML5 Canvas Waveforms:<br/>Forwarded, Dropped, Control, Composite Trust"]
-        D2 --> D4["Decision & Quarantine Layer:<br/>Live Classification + Trust Bar Meters + Node Isolation"]
+        D2 --> D4["Trust Policy Layer:<br/>static composite-trust thresholds of the replayed row"]
+        C4 --> D6["Model vs Ground Truth card + forensic columns<br/>(accuracy, confusion matrix, test/train split)"]
         B4 -.-> D5["Embedded Benchmark Table:<br/>Displays Trained Model Accuracy & F1 Scores"]
     end
 ```
@@ -39,7 +45,7 @@ flowchart TD
 # Stage 1: How the Cyberattacks Dataset Is Generated
 **File:** `pipeline/01_simulate_wsn_traffic.py`
 
-This script synthesizes **80,000 realistic Wireless Sensor Network records** strictly following the **WSN-DS** benchmark specifications.
+This script synthesizes **80,000 Wireless Sensor Network records** using WSN-DS-style column names and attack classes. Values are drawn from per-class NumPy distributions (seed 42); this is a synthetic generator, not an NS-2 reproduction of WSN-DS.
 
 ### 1. Defining Topology & Class Proportions (Lines 18–47)
 The function `generate_wsn_attack_dataset()` sets up:
@@ -61,18 +67,18 @@ Each row represents an observation of a sensor node ($1$ to $100$) operating und
 The script iterates through each attack class and applies realistic protocol and physical channel rules:
 
 * **Normal Traffic (Lines 59–65):**
-  Uses a Beta distribution (`rng.beta(1.5, 20.0)`) to simulate natural wireless background noise ($2\%–15\%$ drop rate). The node forwards almost everything it receives (`DATA_F = DATA_R - DATA_D`). Battery drains slowly ($0.04–0.18$ J).
+  Uses a Beta distribution (`rng.beta(1.5, 20.0)`) to simulate natural wireless background noise ($2\\%–15\\%$ drop rate). The node forwards almost everything it receives (`DATA_F = DATA_R - DATA_D`). Battery drains slowly ($0.04–0.18$ J).
 * **Blackhole Attack (Lines 66–73):**
-  Attracts high transit traffic (`DATA_R = 100–400`) and drops $92\%–100\%$ of all packets. `DATA_F` is forced to zero.
+  Attracts high transit traffic (`DATA_R = 100–400`) and drops $92\\%–100\\%$ of all packets. `DATA_F` is forced to zero.
 * **Grayhole Attack (Lines 74–80):**
-  Stealth selective dropping: drops $28\%–62\%$ of packets to mimic high channel collision and evade naive threshold detectors.
+  Stealth selective dropping: drops $28\\%–62\\%$ of packets to mimic high channel collision and evade naive threshold detectors.
 * **Flooding Attack (Lines 81–91):**
   Broadcast storm: Advertisement packets (`ADV_S: 45–200`) and Join packets (`JOIN_S: 30–150`) spike. Overwhelms neighbor queues and drains battery rapidly ($0.40–0.85$ J).
 * **Scheduling Attack (Lines 92–100):**
-  Transmits outside assigned TDMA slots, creating channel contention and collision drops ($16\%–38\%$).
+  Transmits outside assigned TDMA slots, creating channel contention and collision drops ($16\\%–38\\%$).
 
 ### 3. Engineering the 4 Dynamic Trust Scores (Lines 126–154)
-Before saving the dataset, the script computes the trust metrics that form our core novelty:
+Before saving the dataset, the script computes the four trust metrics used as extra features:
 ```python
 # 1. Direct Trust: ratio of forwarded packets to received packets
 df['Direct_Trust'] = np.clip(df['DATA_F'] / (df['DATA_R'] + 1e-4), 0.0, 1.0)
@@ -128,64 +134,61 @@ The script trains:
 # Stage 3: The Server Bridge
 **File:** `frontend/server.py`
 
-This is a lightweight local HTTP server built with Python’s standard library:
-* **Line 8:** Locates `frontend/index.html`.
-* **Lines 9–26:** Implements `BaseHTTPRequestHandler.do_GET()` to serve the dashboard when the browser requests `http://localhost:8000/`.
-* **Lines 28–30:** Binds the server to port `8000` (`HTTPServer(('0.0.0.0', port), H)`). It requires zero external web frameworks (no Flask or Django needed).
+A lightweight local HTTP server built on Python's standard library (`http.server`), plus an optional model endpoint:
+* `GET /`, `/index.html` serves the dashboard; `GET /wsn_attack_simulation.csv` serves the 80,000-row dataset.
+* At startup, `load_model()` loads `results/terf_model.joblib` (model, scaler, feature list, classes) and computes the median of Normal rows for the features the sandbox does not expose (`Is_CH`, `who_CH`, `Dist_To_CH`, `Rank`, `ADV_R`, `JOIN_R`, `DATA_S`). This needs numpy, pandas, scikit-learn and joblib, so start it with the project `.venv`.
+* `GET /api/model-info` reports whether the model loaded, its features, and the held-constant values.
+* `POST /api/predict` takes JSON `{DATA_R, DATA_F, ADV_S, JOIN_S, SCH_S, SCH_R, Energy}` and validates it (numbers only, bounded ranges, `DATA_F ≤ DATA_R`, body ≤ 4 KB). It builds the 19 features with the same formulas as `pipeline/01` and returns the TERF class, all class probabilities, the trust scores and the inference time.
+* If the model cannot load, `/api/predict` returns HTTP 503 and the dashboard falls back to a labelled rule-based estimate.
+* `GET /api/predict-row?row=N` runs TERF on dataset row `N` using all 19 of its real features and returns the prediction, probabilities, ground truth, train/test split, the row's fields and the latency (feeds the live stream).
+* `GET /api/predictions-meta` and `GET /terf_predictions.csv` serve the per-row predictions from `pipeline/08_predict_dataset.py`, but only while the SHA-256 of the model and dataset match the ones recorded when the predictions were made (HTTP 409 otherwise).
 
 ---
 
 # Stage 4: How Results Are Rendered on the Dashboard
 **File:** `frontend/index.html`
 
-The dashboard is a **real-time Security Operations Center** running inside the browser. Here is how the visual components connect to the underlying ML pipeline:
+### 1. Data-backed panels (from the real CSV)
+`loadDataset()` fetches `/wsn_attack_simulation.csv` and parses it in the browser with a strict parser (required columns checked; malformed rows skipped and counted, never filled with defaults). There is no synthetic fallback: if the file cannot be loaded (e.g. the page is opened as `file://`), a blocking "Dataset not loaded" notice is shown. `loadPredictions()` then attaches the TERF prediction for every row from `/terf_predictions.csv`, after the server has verified it matches the current model and dataset. Cluster health, attack and security-state distributions, the observation-window filter, the forensic table and all exports are computed from these rows. The `Security_State` shown is the static policy stored in the CSV (`Composite_Trust` ≥ 0.75 NORMAL, ≥ 0.55 SUSPICIOUS, ≥ 0.40 VERIFICATION, else ISOLATION_CANDIDATE).
 
-### 1. Interactive Attack Injection Buttons (Lines 176–192)
-At the bottom of Panel ① are 5 buttons: **Normal Traffic**, **Blackhole Attack**, **Grayhole Attack**, **Flooding Attack**, and **Scheduling Attack**.
-* When a user clicks a button, `b.onclick` sets `activeFault = 'blackhole'`, etc.
-* This changes the active attack simulation state in memory.
+### 2. Manual attack sandbox (live model inference)
+* Seven sliders: `DATA_R`, `DATA_F`, `ADV_S`, `JOIN_S`, `SCH_S`, `SCH_R`, `Energy`. `DATA_D` is derived.
+* Each change is debounced (120 ms) and sent to `POST /api/predict`; only the newest response is rendered.
+* The verdict shows the model's predicted class and its probability, all class probabilities, and the inference time. A footer names the model file and the features held at typical values.
+* Presets (`MANUAL_PRESETS`) are the median row of each class in `results/wsn_attack_simulation.csv`, and each is classified correctly by the model.
+* The policy pill uses the same static composite-trust thresholds as above.
+* If the endpoint is unavailable, `renderRuleVerdict()` shows a hand-written threshold rule, clearly labelled "Rule-based estimate".
 
-### 2. Attack Severity Slider & Dynamic Stress Scaling (Lines 202–252)
-The dashboard features an **Attack Severity** slider (`#mag`, range 1 to 10, default 5) that dynamically scales the intensity of active cyberattacks:
-* **Grayhole Attack (Selective Packet Dropping):**
-  Modulates packet drop ratio: $\text{Drop Ratio} = 0.42 + (\text{Severity} \times 0.025)$.
-  * Level 1 (Stealth): Drops ~44.5% of packets, mimicking marginal wireless loss.
-  * Level 10 (Aggressive): Drops ~67.0% of packets, driving rapid Direct Trust collapse.
-* **Flooding Attack (Broadcast Storm & Battery Drain):**
-  Scales broadcast control packets: $\text{Control Packets} = 80 + (\text{Severity} \times 15)$ (from 95 to 230 packets/interval).
-  Also accelerates energy depletion trust: $E_T = \max(0.08, 0.50 - \text{Severity} \times 0.04)$, simulating battery exhaustion from broadcast flooding.
-* **Scheduling Attack (TDMA Desynchronization):**
-  Scales slot contention packets: $\text{Control} = 35 + (\text{Severity} \times 4)$.
-* **Blackhole Attack:**
-  100% transit packet drop by definition ($\text{DATA}_F = 0$, Direct Trust $= 0.00$).
+### 3. Live packet stream (real rows, live inference)
+`loop()` takes the next real row (time order, within the observation window) of the chosen scenario: *All traffic* or one ground-truth class. It calls `GET /api/predict-row?row=N`, which runs TERF on that row's 19 real features, and schedules the next tick 200 ms after the answer arrives (about 5 rows per second). The panel shows the verdict and confidence, the ground truth with ✓/✗, the train/test split, server inference time, and a cross-check against `results/terf_predictions.csv`. The policy action uses the row's composite trust with the same thresholds (0.40 / 0.55 / 0.75). If the request fails the stream stops and shows the reason; nothing is generated. "Inject profile into live stream" shows the sandbox's current inputs and verdict, labelled as a sandbox profile.
 
-### 3. The Simulation & Inference Loop (Lines 263–314)
-The function `loop()` runs every **160 milliseconds** via `setTimeout(loop, 160)`:
-1. It calls `sampleStep()`, which generates the current tick of packet numbers based on `activeFault`:
-   * If `activeFault === 'blackhole'`: `DATA_D = DATA_R`, `DATA_F = 0`, `Direct_Trust = 0.0`.
-   * If `activeFault === 'grayhole'`: `DATA_D = 42% - 62%`, `Direct_Trust = 0.50`.
-   * If `activeFault === 'flooding'`: `Control = 80 - 150`, `Control_Trust = 0.08`.
-2. It pushes these values into circular FIFO history buffers (`series[0..3].push()`, `series[0..3].shift()`).
+### 4. Waveform rendering
+`drawRetinaCanvas(i)` redraws four canvases: forwarded packets (`DATA_F`), dropped packets (`DATA_D`), control broadcasts, and composite trust.
 
-### 4. Real-Time Waveform Rendering (Lines 316–350)
-The function `drawCanvas(i)` redraws the 4 HTML5 `<canvas>` elements on every frame:
-* **Canvas 0 (Cyan):** Forwarded Packets (`DATA_F`)
-* **Canvas 1 (Coral Red):** Dropped Packets (`DATA_D`)
-* **Canvas 2 (Amber Yellow):** Control Broadcasts (`ADV + JOIN + SCH`)
-* **Canvas 3 (Emerald Green):** Dynamic Composite Trust Score
+### 5. Benchmark table
+`renderBenchmarkTable()` displays the values from `results/cyberattack_model_comparison.csv` (hard-coded in the page): Standard RF accuracy 99.49%, TERF accuracy 99.62%, TERF Normal FPR 0.47%. Per-class Grayhole recall is 98.05% (Standard RF) vs 99.38% (TERF).
 
-### 5. Updating the Model State & Action Layer (Lines 272–304)
-On every tick, the UI updates:
-* **The Big State Label (`stateLabel`):** Shows the current predicted class (`NORMAL` in green, `BLACKHOLE` in red, etc.).
-* **Classifier Pill (`predPill`):** Displays the model's prediction confidence (e.g., `99.8% Conf`).
-* **Dynamic Trust Meter Bars (`dtFill`, `ctFill`):** Adjusts progress bar width and transitions colors ($>0.7$ green, $0.4–0.7$ yellow, $<0.4$ red).
-* **Automated Quarantine Defense (`actionStatus`):**
-  * If `Composite_Trust > 0.75`: `NODE AUTHORIZED` (Green).
-  * If `Composite_Trust` is $0.50–0.75$: `SUSPICIOUS - REROUTING` (Yellow).
-  * If `Composite_Trust < 0.38`: **`MALICIOUS NODE ISOLATED`** (Red), and the *Nodes Isolated* counter increments.
+---
 
-### 6. The Embedded Benchmark Table (Lines 360–379)
-In Panel ③, the function `renderTable()` dynamically populates the HTML table using the **exact benchmark numbers measured by our training pipeline**:
-* Standard Random Forest: Grayhole Recall = $97.58\%$
-* Trust-Enhanced Random Forest (TERF): Grayhole Recall = $99.38\%$
-* Overall Accuracy: $99.62\%$ | Normal FPR: $0.47\%$
+# Stage 5: Research Experiments (`pipeline/03`–`07`)
+All scripts read existing data and write **new** files in `results/` only.
+
+| Script | What it does | Key output |
+|---|---|---|
+| `03_robustness_eval.py` | 50 paired CV folds: Std RF vs RF + drop ratio vs TERF; McNemar and Nadeau–Bengio corrected t-tests | `robustness_report.txt` |
+| `04_detectability_curve.py` | Trains on the standard split, then tests fresh Grayhole nodes with a fixed per-packet drop probability d = 2–60%. Includes the best possible single-window rule (99th-percentile threshold) | `detectability_report.txt` |
+| `05_model_family_baselines.py --dataset {synthetic, wsnds_ch, wsnds_full}` | LR / DT / RF / HistGradientBoosting / MLP × Raw / +Ratio / +Trust on identical folds; WSN-DS loader (dedup, drop identifiers, forwarding ratio) | `model_family_*_report.txt` |
+| `06_temporal_detectability.py` | Simulates honest and Grayhole nodes over 30 windows and compares TERF, the original AT-TERF, AT-TERF + deviation monitor, CUSUM, and mean/EWMA trust, all calibrated on separate honest nodes | `temporal_detectability_report.txt` |
+| `07_at_terf_v2_stress.py` | On/off attackers and 7% interference windows (simulator v2, 600 nodes × 150 windows): original vs fixed AT-TERF vs CUSUM | `at_terf_v2_stress_report.txt` |
+| `cusum_baseline.py` | One-sided CUSUM on Direct Trust with an honest-calibrated threshold (used by 06 and 07) | — |
+
+# Stage 6: AT-TERF Temporal Layer (`model_training/AT-TERF/`)
+1. **`terf_inference.py`** loads `models/terf_wsn_model.joblib` and returns P(attack) = 1 − P(Normal) per window.
+2. **`adaptive_trust.py`** updates EWMA trust: H = 0.7·H_prev + 0.3·Composite. Its classifier suspicion is S^c = 0.6·P + 0.4·(1 − H).
+   With a **`TrustDeviationMonitor`** (`trust_deviation.py`) the suspicion becomes S = max(S^c, S^dev). Here S^dev = clip(z / 2z*, 0, 1), and z is the z-score of the node's mean Direct Trust over its last 20 windows against the honest baseline. z* is calibrated on honest nodes for 1% node-level false alarms.
+3. **`security_decision.py`:**
+   - 1 window ≥ 0.50 → SUSPICIOUS;
+   - 2 windows (or S ≥ 0.65) → VERIFICATION;
+   - 3 consecutive windows → ISOLATION_CANDIDATE.
+4. **`neighbor_verification.py`** requires ≥ 3 reports with ≥ 67% agreement. **`node_lifecycle.py`** isolates a node and restores it after 5 normal windows. *(Logic only: neighbour reports are not simulated yet, so every isolation request returns insufficient evidence. End-to-end isolation is semester-8 work.)*
+5. **`test_trust_deviation.py`** holds 8 assertion-based checks, including backward compatibility: without a monitor, the engine output is unchanged.

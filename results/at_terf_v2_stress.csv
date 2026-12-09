@@ -1,0 +1,11 @@
+engine,alert_rule,precision,recall,f1,record_fpr,fpr_interference_windows,fpr_honest_nodes,fp_share_on_malicious_inactive,dataset
+AT-TERF (original),any non-NORMAL state,80.747,92.824,86.365,5.492,78.199,5.289,27.879,"original v2 run (5 clusters, seed 2026)"
+AT-TERF (original),ISOLATION_CANDIDATE,99.379,75.117,85.561,0.116,1.659,0.022,85.714,"original v2 run (5 clusters, seed 2026)"
+AT-TERF + deviation,any non-NORMAL state,71.491,99.061,83.048,9.802,78.673,5.289,59.593,"original v2 run (5 clusters, seed 2026)"
+AT-TERF + deviation,ISOLATION_CANDIDATE,83.273,93.159,87.939,4.643,5.687,0.022,99.642,"original v2 run (5 clusters, seed 2026)"
+CUSUM (trust) alone,CUSUM alarm (S >= h),80.046,93.897,86.42,5.808,6.635,0.0,100.0,"original v2 run (5 clusters, seed 2026)"
+AT-TERF (original),any non-NORMAL state,80.117,88.598,84.144,5.445,77.232,5.461,24.924,"large v2 run (60 clusters, seed 2028)"
+AT-TERF (original),ISOLATION_CANDIDATE,99.65,67.031,80.149,0.058,0.826,0.019,76.19,"large v2 run (60 clusters, seed 2028)"
+AT-TERF + deviation,any non-NORMAL state,71.027,98.349,82.484,9.936,78.156,5.491,58.63,"large v2 run (60 clusters, seed 2028)"
+AT-TERF + deviation,ISOLATION_CANDIDATE,83.009,92.32,87.417,4.68,4.876,0.043,99.319,"large v2 run (60 clusters, seed 2028)"
+CUSUM (trust) alone,CUSUM alarm (S >= h),78.755,93.149,85.349,6.223,6.252,0.019,99.777,"large v2 run (60 clusters, seed 2028)"

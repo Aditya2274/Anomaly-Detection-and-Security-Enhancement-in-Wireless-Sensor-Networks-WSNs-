@@ -1,0 +1,51 @@
+==============================================================================
+DO TRUST FEATURES HELP ACROSS MODEL FAMILIES?  dataset = synthetic
+80,000 rows | repeated stratified 5-fold x 2 | 2026-12-02 23:05:33
+==============================================================================
+
+MACRO F1 (%)
+features                 Raw  +Ratio  +Trust
+family                                      
+Logistic Regression   99.336  99.470  99.467
+Decision Tree         99.339  99.480  99.386
+Random Forest         99.398  99.580  99.576
+HistGradientBoosting  99.493  99.548  99.548
+MLP                   99.434  99.469  99.476
+
+GRAYHOLE RECALL (%)
+features                 Raw  +Ratio  +Trust
+family                                      
+Logistic Regression   96.883  98.484  98.477
+Decision Tree         97.688  98.891  97.875
+Random Forest         98.023  99.844  99.773
+HistGradientBoosting  99.055  99.523  99.562
+MLP                   98.609  99.195  98.961
+
+NORMAL FALSE-POSITIVE RATE (%)
+features                Raw  +Ratio  +Trust
+family                                     
+Logistic Regression   0.322   0.373   0.374
+Decision Tree         0.418   0.412   0.390
+Random Forest         0.396   0.420   0.416
+HistGradientBoosting  0.419   0.415   0.421
+MLP                   0.427   0.461   0.419
+
+FIT TIME (s)
+features                 Raw  +Ratio  +Trust
+family                                      
+Logistic Regression    2.050   1.821   1.737
+Decision Tree          0.600   0.412   0.718
+Random Forest          2.137   2.231   1.997
+HistGradientBoosting  25.096   7.836   5.401
+MLP                    9.789   8.884  10.852
+
+GRAYHOLE RECALL: mean difference in pp (corrected t-test p)
+                          +Ratio vs Raw +Trust vs +Ratio      +Trust vs Raw
+Logistic Regression   +1.60 (p=7.0e-05)  -0.01 (p=0.949)  +1.59 (p=5.7e-05)
+Decision Tree           +1.20 (p=0.001)  -1.02 (p=0.027)    +0.19 (p=0.427)
+Random Forest         +1.82 (p=1.1e-04)  -0.07 (p=0.321)  +1.75 (p=9.0e-05)
+HistGradientBoosting    +0.47 (p=0.046)  +0.04 (p=0.784)    +0.51 (p=0.033)
+MLP                     +0.59 (p=0.283)  -0.23 (p=0.503)    +0.35 (p=0.342)
+
+Full per-metric tests: results/model_family_synthetic_significance.csv
+==============================================================================

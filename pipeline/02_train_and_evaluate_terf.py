@@ -182,11 +182,19 @@ def run_cyberattack_experiments():
     
     # Save best model (TERF)
     terf_model_path = os.path.join(res_dir, 'terf_model.joblib')
+    import sklearn
     joblib.dump({
         'model': trained_models['Trust-Enhanced Random Forest (TERF)'],
         'scaler': scaler_terf,
         'features': terf_features,
-        'classes': list(classes)
+        'classes': list(classes),
+        # Provenance: a pickled model is only guaranteed to load identically under the
+        # scikit-learn version that saved it, and the test rows are needed to report
+        # honest (unseen-data) accuracy downstream (pipeline/08, frontend).
+        'sklearn_version': sklearn.__version__,
+        'dataset_rows': int(len(df)),
+        'test_index': np.sort(test_idx).astype(np.int32),
+        'split': {'test_size': 0.20, 'random_state': 42, 'stratify': 'Attack_Type'},
     }, terf_model_path)
     print(f"\n[4/5] Saved trained TERF model to:\n  {terf_model_path}")
     

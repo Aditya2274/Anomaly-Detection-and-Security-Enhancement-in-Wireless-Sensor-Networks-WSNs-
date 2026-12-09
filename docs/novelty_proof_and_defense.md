@@ -1,6 +1,6 @@
 # Novelty Proof and Academic Validation: TERF for WSN Intrusion Detection
 
-This document provides formal mathematical, empirical, algorithmic, and academic validation for the **Trust-Enhanced Random Forest (TERF)** framework on the **WSN-DS** benchmark dataset. It serves as an authoritative technical report and evaluation reference for the research architecture.
+1. [ ] This document provides formal mathematical, empirical, algorithmic, and academic validation for the **Trust-Enhanced Random Forest (TERF)** framework. All experiments use **synthetic data** from our own WSN-DS-style simulator (`pipeline/01_simulate_wsn_traffic.py`); the official WSN-DS records are not used. Numbers in this document come from the committed result files (`results/cyberattack_*.csv`, `results/robustness_report.txt`).
 
 ---
 
@@ -174,7 +174,7 @@ Since cryptographic verification is blind to insider betrayal, **TERF monitors b
 flowchart LR
     A["Mutual Monitoring<br/>(Promiscuous Listening)"] --> B["Trust Quantification<br/>• Direct Trust: DATA_F / DATA_R<br/>• Control Trust: Quota Violations"]
     B --> C["Machine Learning (TERF)<br/>Classifies Blackhole, Grayhole, Flooding"]
-    C --> D["Active Defense Action<br/>Composite Trust < 0.38<br/>➜ Quarantine & Topology Reroute"]
+    C --> D["Defense Policy<br/>Composite Trust < 0.40 ➜ Isolation Candidate<br/>(AT-TERF: 3-window confirmation + neighbour check)"]
 ```
 
 1. **Promiscuous Neighborhood Monitoring:**
@@ -200,7 +200,7 @@ flowchart LR
      \text{Composite Trust} = 0.50 \times \text{Direct} + 0.30 \times \text{Control} + 0.20 \times \text{Energy}
      $$
 3. **Automated Active Quarantine:**
-   When Composite Trust falls below **0.38**, the TERF defense layer labels the node **`MALICIOUS NODE ISOLATED`**, immediately removes it from the LEACH routing topology, and reroutes all multi-hop traffic around it.
+   When Composite Trust falls below **0.40**, the static policy in `pipeline/01` labels the node **`ISOLATION_CANDIDATE`**. In the AT-TERF layer (`model_training/AT-TERF/`), isolation additionally requires 3 consecutive suspicious windows and neighbour agreement; rerouting around isolated nodes is described here as the intended response and is not simulated.
 
 ---
 
@@ -228,7 +228,7 @@ A standard model looking only at an instantaneous snapshot (`DATA_D = 35`) canno
 * *Is this node experiencing temporary wireless interference?* OR
 * *Is this node a malicious Grayhole attacker selectively dropping packets?*
 
-Standard Random Forest misclassifies these ambiguous records as **Normal**, letting attacks succeed undetected.
+A standard Random Forest misclassifies some of these ambiguous records as **Normal**, letting attacks succeed undetected (25 of 1,280 test Grayhole rows in our benchmark).
 
 ---
 
@@ -242,18 +242,18 @@ Both **Standard Random Forest** and **Trust-Enhanced Random Forest (TERF)** were
                Blackhole  Flooding  Grayhole  Normal  Scheduling
 Blackhole           1280         0         0       0           0
 Flooding               0      1280         0       0           0
-Grayhole               0         0      1249      31           0  <-- 31 ATTACKS MISSED!
-Normal                 0         0        54   11146           0
+Grayhole               0         0      1255      25           0  <-- 25 ATTACKS MISSED
+Normal                 0         0        56   11144           0
 Scheduling             0         0         0       0         960
 ```
 
-### Trust-Enhanced Random Forest (TERF - Proposed Novelty):
+### Trust-Enhanced Random Forest (TERF - Proposed Approach):
 
 ```text
                Blackhole  Flooding  Grayhole  Normal  Scheduling
 Blackhole           1280         0         0       0           0
 Flooding               0      1280         0       0           0
-Grayhole               0         0      1272       8           0  <-- ONLY 8 MISSED!
+Grayhole               0         0      1272       8           0  <-- 8 MISSED
 Normal                 0         0        53   11147           0
 Scheduling             0         0         0       0         960
 ```
@@ -261,17 +261,25 @@ Scheduling             0         0         0       0         960
 ### Summary of Empirical Evidence:
 
 * **Total Grayhole Attack Test Records:** 1,280
-* **Standard Random Forest Missed:** **31 attacks** (falsely labeled as benign Normal traffic).
-* **TERF Missed:** **Only 8 attacks**.
-* **Attacks Recovered by Trust Formulation:** **23 stealth attacks intercepted**.
-* **Relative Reduction in Missed Attacks:** **74.2% drop in false negatives**.
-* **Recall Improvement:** **97.58% $\rightarrow$ 99.38% (+1.80%)**.
+* **Standard Random Forest Missed:** **25 attacks** (labeled as Normal traffic).
+* **TERF Missed:** **8 attacks**.
+* **Attacks Recovered by the Trust Features:** **17**.
+* **Relative Reduction in Missed Attacks:** **68.0% fewer false negatives**.
+* **Recall Improvement:** **98.05% $\rightarrow$ 99.38% (+1.33 pp)**. Grayhole precision is 95.73% (Std RF) vs 96.00% (TERF).
+
+*The Standard RF matrix is reconstructed from `results/cyberattack_per_class_metrics.csv` (its recall and precision determine every cell). An earlier run quoted 31 → 8 (−74.2%); that run is not reproducible from the committed files.*
+
+### Robustness: is the gain real? (`pipeline/03_robustness_eval.py`)
+
+* **Repeated CV:** over 50 paired folds (5-fold × 10 repeats), TERF beats the Standard RF in **every fold** on accuracy (+0.11 pp), macro F1 (+0.16 pp) and Grayhole recall (+1.68 pp). Nadeau–Bengio corrected t-test p < 1e-5; McNemar on the seed-42 split p = 1.95e-4.
+* **Trade-off:** Normal false-positive rate is slightly **higher** for TERF (0.42% vs 0.39%, p = 0.02).
+* **Ablation:** a Random Forest given only one extra feature, `DATA_D / DATA_R`, matches TERF (no significant difference, corrected p > 0.3). The measurable benefit therefore comes from exposing a **forwarding ratio** to the trees; Energy, Control and Composite trust add nothing measurable on this dataset.
 
 ---
 
 ## 4. Algorithmic Proof: Random Forest Feature Importance
 
-Random Forest calculates **Gini Feature Importance** (the total reduction in node impurity brought by each feature across all 60 decision trees).
+Random Forest calculates **Gini Feature Importance** (the total reduction in node impurity brought by each feature across all 60 decision trees). The table below is from the notebook model `model_training/results/terf_model.joblib`; the pipeline model `results/terf_model.joblib` gives the same ranking with trust features totalling 50.3%.
 
 If trust scores were redundant, their importance would be negligible ($\approx 0.0$). Instead, the trees prioritized trust features above all raw packet counters:
 
@@ -290,7 +298,9 @@ If trust scores were redundant, their importance would be negligible ($\approx 0
 
 ### Algorithmic Conclusion:
 
-Together, `Direct_Trust`, `Composite_Trust`, and `Control_Trust` account for **48.52% (nearly half) of the entire model's decision-making intelligence**. The random forest trees autonomously selected the trust scores as their primary discriminatory axes.
+Together, `Direct_Trust`, `Composite_Trust`, and `Control_Trust` account for **48.52%** of total Gini importance, so the forest splits on trust scores more than on any raw counter.
+
+**Caveats.** Gini importance shows which features the trees *used*, not that they are *necessary*: the trust scores are deterministic functions of the raw counters, and the ablation above shows a single drop-ratio feature performs as well. Gini importance is also biased toward continuous features such as these ratios. Finally, the simulator draws each class from mostly separate ranges, so a single rule (`Direct_Trust < 0.75`) already catches every Grayhole row at 0.84% Normal FPR.
 
 ---
 
@@ -301,21 +311,17 @@ Together, `Direct_Trust`, `Composite_Trust`, and `Control_Trust` account for **4
 * **Journal:** *Journal of Sensors* (Hindawi / Wiley) | **DOI:** [10.1155/2016/4731953](https://doi.org/10.1155/2016/4731953)
 * **Official Publisher Link:** [https://www.hindawi.com/journals/js/2016/4731953/](https://www.hindawi.com/journals/js/2016/4731953/)
 * **Official Kaggle Dataset Link:** [https://www.kaggle.com/datasets/bassamkasasbeh1/wsnds](https://www.kaggle.com/datasets/bassamkasasbeh1/wsnds)
-* **What the paper did in short:**The authors created the world’s first standardized benchmark dataset for WSN intrusion detection (WSN-DS) by simulating 100 sensor nodes running the LEACH routing protocol in NS-2. They tested baseline Neural Networks (ANN) and Decision Trees on four attack types: Blackhole, Flooding, Scheduling, and Grayhole.
-* **The critical finding / limitation it exposed:**While Blackhole and Flooding achieved $>99\%$ detection, Grayhole detection collapsed to between **75.3% and 83.2%**. The authors explicitly admitted: *"Grayhole is the most difficult attack to detect because selective packet dropping mimics natural network collisions."*
-* **Research Significance & Theoretical Justification:**
-  This finding establishes that Grayhole is the recognized performance bottleneck in WSN anomaly detection. While standard machine learning architectures hit a ceiling at 75%–83% on Grayhole due to feature overlap with collision-induced drops, the TERF architecture directly resolves this limitation by introducing multi-factor behavioral trust scores, achieving 99.38% Grayhole recall.
+* **What the paper did in short:** The authors built a dataset for WSN intrusion detection (WSN-DS, 374,661 records) by simulating sensor nodes running the LEACH routing protocol in NS-2, and trained an Artificial Neural Network (WEKA, holdout and 10-fold cross-validation) to classify four DoS attacks: Blackhole, Grayhole, Flooding and Scheduling.
+* **The finding relevant to us:** per the paper's abstract, the ANN's classification accuracy was 92.8% (Blackhole), 99.4% (Flooding), 92.2% (Scheduling), **75.6% (Grayhole)** and 99.8% (Normal). Grayhole was the weakest class.
+* **How we use it:** WSN-DS supplied our attack taxonomy and feature vocabulary and motivated our focus on Grayhole. Our 99.38% Grayhole recall is measured on **our synthetic data**, not on WSN-DS, so it is **not** directly comparable to 75.6%.
 
 ---
 
-### Paper 2: Govindan & Mohapatra (2012) — “Trust Management in Wireless Sensor Networks: A Survey”
+### Paper 2: Govindan & Mohapatra (2012) — “Trust Computations and Trust Dynamics in Mobile Adhoc Networks: A Survey”
 
-* **Journal:** *IEEE Communications Surveys & Tutorials* | **DOI:** [10.1109/SURV.2011.031611.00084](https://doi.org/10.1109/SURV.2011.031611.00084)
-* **Official Publisher Link:** [https://ieeexplore.ieee.org/document/5738221](https://ieeexplore.ieee.org/document/5738221)
-* **What the paper did in short:**A foundational IEEE survey on mathematical trust modeling in wireless sensor networks. It analyzed how sensor nodes can observe neighbor behavior to compute trustworthiness scores.
-* **The mathematical theorem it proved:**In lossy wireless networks (where physical obstacles and collisions naturally drop packets), an Intrusion Detection System that relies **only on instantaneous packet volume counters mathematically cannot distinguish between innocent channel errors and selective packet drops** without maintaining continuous behavioral trust ratios.
-* **Theoretical Justification:**
-  This theorem establishes that raw packet counters alone lack the dimensionality needed to separate physical channel collisions from selective forwarding attacks. Govindan & Mohapatra proved that maintaining dynamic behavioral trust ratios (such as $\text{DATA}_F / \text{DATA}_R$) over continuous observation windows is theoretically required to resolve this ambiguity, justifying TERF's trust engineering design.
+* **Journal:** *IEEE Communications Surveys & Tutorials*, vol. 14, no. 2, pp. 279–298 | **DOI (to confirm on IEEE Xplore):** [10.1109/SURV.2011.042711.00083](https://doi.org/10.1109/SURV.2011.042711.00083)
+* **What the paper did in short:** A survey of trust computation in **mobile ad hoc networks (MANETs)**: how trust is computed, propagated, predicted and aggregated, how network dynamics affect trust, and how trust supports security services.
+* **How we use it:** background for modelling trust as an observed, time-evolving quantity (e.g. a forwarding ratio smoothed over windows, as in AT-TERF). It is a survey of MANETs, not WSNs, and it does not prove a theorem about packet counters; we cite it only as general motivation.
 
 ---
 
@@ -323,12 +329,10 @@ Together, `Direct_Trust`, `Composite_Trust`, and `Control_Trust` account for **4
 
 * **Journal:** *Wireless Networks* (Springer Nature, Published 2025) | **DOI:** [10.1007/s11276-025-03987-3](https://doi.org/10.1007/s11276-025-03987-3)
 * **Official Publisher Link:** [https://link.springer.com/article/10.1007/s11276-025-03987-3](https://link.springer.com/article/10.1007/s11276-025-03987-3)
-* **What the paper did in short:**Published in 2025, this paper proposed TEAD, combining statistical trust evaluation with deep learning models (Autoencoders and LSTMs) to detect network anomalies in IoT and sensor networks, reporting $\sim 96\%$ accuracy.
-* **The limitation it left behind:**Deep learning models (Autoencoders and LSTMs) are computationally expensive, slow, and require heavy memory/GPU resources, making them impractical for resource-constrained, battery-powered WSN micro-gateways. Furthermore, TEAD was evaluated on generic IT datasets (NSL-KDD) rather than a protocol-specific WSN dataset.
-* **How this proves our project’s novelty (Why our TERF is superior):**It proves that Trust + ML is the current 2025 research frontier, and highlights our TERF model's specific edge advantages:
-  1. **Edge Deployment Feasibility:** Instead of heavy neural networks, our project uses Random Forest, achieving an inference latency of **0.0039 ms per sample**—fast enough to run on an inexpensive, low-power microcontroller or Raspberry Pi gateway.
-  2. **WSN Domain Specificity:** Unlike TEAD's generic IT data, our TERF model is evaluated directly on the WSN-DS protocol features (LEACH clustering rounds, TDMA slots).
-  3. **Higher Accuracy:** Our TERF model achieves **99.62% accuracy** (compared to TEAD’s $\sim 96\%$) and reduces false alarms to **0.47%**.
+* **Authors / venue:** R. W. Anwer, M. Abrar, A. Salam, F. Ullah. *Wireless Networks* 31(6):4179–4197, 2025.
+* **What the paper did in short:** TEAD evaluates node trust and applies anomaly detection (statistical models, LSTMs and autoencoders) to low-trust nodes in IoT-enabled WSNs. It is evaluated on **NSL-KDD and CIC-IDS-2017** (not WSN-DS) and reports 96% accuracy with a 2% false-positive and 3% false-negative rate (verified from the full text).
+* **How it relates to our work:** it shows that combining trust with ML is active research. Our design differs in using a lightweight Random Forest plus a rule-based temporal layer (AT-TERF) instead of sequence models.
+* **What we do not claim:** TERF's 99.62% accuracy is on our synthetic data, so it cannot be compared with TEAD's reported accuracy. Our batch prediction time (0.0008 ms per row on a PC) suggests a gateway-class device is plausible, but we have not measured on-device latency or memory.
 
 ---
 
@@ -336,13 +340,15 @@ Together, `Direct_Trust`, `Composite_Trust`, and `Control_Trust` account for **4
 
 | Research Question / Evaluation Vector                     | Foundational Literature               | Scientific Justification                                                                                                                                                        |
 | :-------------------------------------------------------- | :------------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Why Grayhole Detection is the Core Focus**        | **Almomani et al. (2016)**      | The WSN-DS benchmark established that standard ML baseline recall collapses to ~75% on Grayhole; TERF specifically resolves this documented deficiency.                         |
-| **Theoretical Need for Trust Features**             | **Govindan & Mohapatra (2012)** | Proved that instantaneous raw packet counters cannot mathematically separate channel loss from selective forwarding without temporal trust ratios.                              |
-| **Comparative Novelty vs. State-of-the-Art (2025)** | **Anwer et al. (2025)**         | Demonstrates superior edge feasibility over heavy deep learning (LSTM/Autoencoders), delivering 99.62% accuracy with 0.0039 ms latency suitable for resource-constrained nodes. |
+| **Why Grayhole Detection is the Core Focus**        | **Almomani et al. (2016)**      | The WSN-DS paper's ANN reached 75.6% accuracy on Grayhole, its weakest class; this motivates our focus (our own results are on synthetic data and are not comparable). |
+| **Motivation for Time-Evolving Trust**              | **Govindan & Mohapatra (2012)** | Survey of trust computation and dynamics in MANETs; general background for ratio-based, window-smoothed trust.                                                         |
+| **Positioning vs. Recent Work (2025)**              | **Anwer et al. (2025)**         | Shows trust + ML is active research; we explore a lighter Random Forest + rule-based temporal layer. No accuracy comparison is claimed (different data).               |
 
 ---
 
-## 6. Physical Mechanism Proof (The Underlying Logic)
+## 6. Physical Mechanism (Illustrative Example)
+
+*The reasoning below is an intuitive illustration, not a trace of what the trees compute. The concrete mechanism is simpler: an axis-aligned decision tree cannot split on a ratio of two features directly, so providing `DATA_F / DATA_R` explicitly makes selective dropping separable with one split (see the ablation in §3).*
 
 ```text
 Scenario: A sensor node drops 35 out of 100 received packets.
@@ -383,6 +389,66 @@ Question for ML Model: Is this node malicious or innocent?
 >
 > *This design is validated through three distinct pillars:*
 >
-> 1. * **Empirical Validation:** On an identical 16,000-record test partition, TERF reduced undetected Grayhole attacks from 31 down to 8 (a 74.2% reduction in false negatives), raising recall from 97.58% to 99.38%.*
-> 2. * **Algorithmic Validation:** Gini feature importance analysis reveals that `Direct_Trust` and `Composite_Trust` are autonomously selected as the top 2 decision axes, accounting for 41.67% of total impurity reduction across all ensemble trees.*
-> 3. * **Edge Deployment Feasibility:** TERF achieves an inference latency of 0.0039 ms per sample, confirming that the pipeline can run deterministically on low-power sensor microcontrollers and edge gateways without specialized hardware acceleration."*
+> 1. * **Empirical Validation:** On an identical 16,000-record synthetic test partition, TERF reduced undetected Grayhole attacks from 25 to 8 (68% fewer false negatives), raising recall from 98.05% to 99.38%. Across 50 repeated CV folds the gain holds in every fold (corrected t-test p < 1e-5).*
+> 2. * **Algorithmic Validation:** `Direct_Trust` and `Composite_Trust` are the top two features by Gini importance (41.67% combined). An ablation shows a single drop-ratio feature gives the same benefit, so the contribution is exposing forwarding ratios to the classifier.*
+> 3. * **Deployment Outlook:** Batch prediction costs about 0.0008 ms per row on a PC. A Random Forest is a plausible fit for a cluster head or edge gateway, not the sensor mote itself; on-device latency and memory have not been measured yet."*
+
+---
+
+## 8. Real-Data Validation and Temporal Detection (Q3 revision)
+
+### 8.1 WSN-DS: do trust features help on real NS-2 data?
+Five model families, Raw vs +Ratio vs +Trust features, compared on identical CV folds (`pipeline/05`; `results/model_family_wsnds_*`):
+* **Logistic Regression:** +8.0 pts Grayhole recall on WSN-DS cluster heads (corrected t-test p = 1.4e-8); its Normal false alarms fall from 21.5% to 9.4%.
+* **Decision Tree, Random Forest, HistGradientBoosting, MLP:** no significant Grayhole gain (all within ±0.6 pts). The Decision Tree's macro-F1 even drops slightly (−0.29 pts, p = 0.009).
+* **Conclusion:** trust features help simple detectors; flexible models learn the forwarding ratio themselves.
+
+### 8.2 The cluster-head shortcut
+Nearly all WSN-DS attack rows are cluster heads, while 97% of Normal rows are member nodes. For the same Random Forest:
+
+| Evaluation | Normal FPR |
+|---|---|
+| Full dataset | 0.15% |
+| Cluster heads only | **4.77%** (≈ 33×) |
+
+Including `id` or keeping duplicates changes accuracy by ≤ 0.03 pts (`results/wsnds_protocol_check.txt`). Our Grayhole recall (97.2–98.5%) is in line with published work (GXGBoost 98.9%), not superior to it.
+
+### 8.3 The single-window detectability floor
+Every single-window detector misses Grayhole nodes that drop less than about 25% of packets. **This is not an artefact of the training range:** the best possible single-window rule (a drop-ratio threshold at 1% false alarms) detects only **1.3%** of 15% droppers and 12.4% of 20% droppers (`pipeline/04`).
+
+### 8.4 AT-TERF with a calibrated trust-deviation monitor
+* **Why the original failed:** the original suspicion score followed P(attack), which is ≈ 0 for low-rate droppers.
+* **The fix** (`model_training/AT-TERF/trust_deviation.py`): a z-test on the node's mean Direct Trust over its last 20 windows, calibrated on honest nodes only for 1% node-level false alarms.
+
+| Synthetic temporal data | Detection |
+|---|---|
+| 15% droppers within 10 windows | **95.4%** (FPR 0.65%); original engine: 0% |
+| 12% droppers within 30 windows | **98.8%** |
+| Calibrated **CUSUM** baseline, 15% droppers within 10 windows | 82.4% |
+
+Under on/off attackers with interference (`pipeline/07`), isolation recall rises from 67% to 92%, and honest-node record FPR stays at 0.04%. CUSUM alone flags fewer honest nodes (2 vs 13 of 360) but is slower (median delay 4 vs 2 windows) and cannot name the attack type.
+
+**Closest prior work:** Cho & Qu (Sensors 2023) model consecutive packet drops. Our monitor differs: it tests windowed mean trust against an honest baseline, with a threshold calibrated to a target false-alarm rate, and is combined with a classifier-driven state machine.
+
+**Limitations:**
+* the temporal results are on simulated data, because WSN-DS merges runs without a run ID;
+* adaptive attackers that stay below the threshold (about 10–12% sustained drop) remain future work.
+
+
+---
+
+## 9. Novelty Assessment (literature check, Dec 2026)
+
+This project is best presented as an **empirical study**. The building blocks (trust ratios, Random Forests, sequential tests) are established; the contributions are what the experiments show.
+
+| Contribution | Closest prior work | Honest novelty |
+|---|---|---|
+| Cluster-head evaluation of WSN-DS (normal FPR 0.15% → 4.77%) | None found among the published WSN-DS studies we reviewed (all report full-dataset metrics) | **Strongest.** Claim it "to our knowledge" |
+| Trust features across 5 model families with corrected significance tests | Trust + ML is common (e.g. TEAD 2025); PhyProvTrust-WSN (Abouelkheir, *Sensors* 2026) adds provenance + trust to an RF IDS on WSN-DS (recall 97.1→97.4%), but for explainability, with no classifier-family or cluster-head analysis | **Low** for the idea, **moderate** for the controlled negative result |
+| Single-window detectability floor (~25%, best-rule bound) | Channel-aware detection (Shila, Cheng & Anjali, IEEE TWC 2010) already notes loss-rate detectors fail when the drop rate ≈ channel error | **Low–moderate.** We quantify a known difficulty |
+| AT-TERF calibrated trust-deviation monitor | SPRT for selective forwarding (Brown & Du, IEEE ICC 2008); consecutive-drop trust (Cho & Qu, Sensors 2023); CUSUM | **Low–moderate.** The new part is the calibrated combination with a classifier and the measured trade-offs |
+
+**Wording rule:**
+- never claim "first" or "novel" for trust features, the floor or the temporal monitor;
+- lead with the cluster-head finding;
+- earlier sections of this document that call the trust scores "the core novelty" should be read in that light.

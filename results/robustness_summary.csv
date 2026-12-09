@@ -1,0 +1,6 @@
+,accuracy,accuracy,macro_f1,macro_f1,grayhole_recall,grayhole_recall,normal_fpr,normal_fpr
+,mean,std,mean,std,mean,std,mean,std
+model,,,,,,,,
+Std RF,99.574,0.049,99.411,0.068,98.091,0.477,0.39,0.055
+RF + DropRatio,99.693,0.033,99.579,0.044,99.828,0.109,0.418,0.047
+TERF,99.689,0.036,99.573,0.049,99.77,0.136,0.419,0.05
