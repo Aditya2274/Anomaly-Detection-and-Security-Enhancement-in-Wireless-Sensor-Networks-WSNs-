@@ -1,0 +1,51 @@
+==============================================================================
+DO TRUST FEATURES HELP ACROSS MODEL FAMILIES?  dataset = wsnds_full
+365,788 rows | node-grouped stratified 5-fold x 2 | 2026-12-18 23:37:25
+==============================================================================
+
+MACRO F1 (%)
+features                 Raw  +Ratio  +Trust
+family                                      
+Logistic Regression   84.599  86.007  85.932
+Decision Tree         96.608  96.535  96.524
+Random Forest         97.279  97.315  97.324
+HistGradientBoosting  96.758  96.529  96.629
+MLP                   96.328  96.296  96.528
+
+GRAYHOLE RECALL (%)
+features                 Raw  +Ratio  +Trust
+family                                      
+Logistic Regression   58.928  61.077  64.421
+Decision Tree         95.542  95.857  95.718
+Random Forest         97.072  97.258  97.313
+HistGradientBoosting  97.641  98.004  97.956
+MLP                   95.168  94.913  95.759
+
+NORMAL FALSE-POSITIVE RATE (%)
+features                Raw  +Ratio  +Trust
+family                                     
+Logistic Regression   0.534   0.266   0.269
+Decision Tree         0.193   0.243   0.238
+Random Forest         0.150   0.149   0.147
+HistGradientBoosting  0.141   0.156   0.168
+MLP                   0.138   0.139   0.147
+
+FIT TIME (s)
+features                 Raw  +Ratio  +Trust
+family                                      
+Logistic Regression   24.475  21.273  23.953
+Decision Tree          1.689   1.704   2.289
+Random Forest          6.340   6.338   7.143
+HistGradientBoosting   4.150   4.948   5.182
+MLP                   58.622  48.909  53.348
+
+GRAYHOLE RECALL: mean difference in pp (corrected t-test p)
+                        +Ratio vs Raw   +Trust vs +Ratio      +Trust vs Raw
+Logistic Regression   +2.15 (p=0.029)  +3.34 (p=1.8e-05)  +5.49 (p=2.7e-05)
+Decision Tree         +0.32 (p=0.133)    -0.14 (p=0.131)    +0.18 (p=0.456)
+Random Forest         +0.19 (p=0.071)    +0.06 (p=0.642)    +0.24 (p=0.019)
+HistGradientBoosting  +0.36 (p=0.041)    -0.05 (p=0.790)    +0.32 (p=0.291)
+MLP                   -0.25 (p=0.847)    +0.85 (p=0.477)    +0.59 (p=0.594)
+
+Full per-metric tests: results/model_family_wsnds_full_node_significance.csv
+==============================================================================

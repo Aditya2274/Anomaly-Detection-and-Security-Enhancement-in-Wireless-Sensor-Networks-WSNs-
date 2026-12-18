@@ -1,0 +1,61 @@
+family,comparison,metric,mean_diff,corrected_t_p
+Logistic Regression,+Trust vs Raw,accuracy,4.792,2.1150633007217764e-06
+Logistic Regression,+Trust vs Raw,macro_f1,3.8927,1.8935971721512378e-06
+Logistic Regression,+Trust vs Raw,grayhole_recall,8.437,3.0916187679084866e-06
+Logistic Regression,+Trust vs Raw,normal_fpr,-12.1652,0.000209323582256484
+Logistic Regression,+Ratio vs Raw,accuracy,4.5145,4.1157484428452605e-06
+Logistic Regression,+Ratio vs Raw,macro_f1,3.6469,3.9542187643498204e-06
+Logistic Regression,+Ratio vs Raw,grayhole_recall,7.1685,1.346388191228257e-05
+Logistic Regression,+Ratio vs Raw,normal_fpr,-12.0491,0.00021688114971375651
+Logistic Regression,+Trust vs +Ratio,accuracy,0.2775,0.004062745890413527
+Logistic Regression,+Trust vs +Ratio,macro_f1,0.2458,0.004555336480842333
+Logistic Regression,+Trust vs +Ratio,grayhole_recall,1.2685,0.000947770065346496
+Logistic Regression,+Trust vs +Ratio,normal_fpr,-0.1161,0.4052375694288918
+Decision Tree,+Trust vs Raw,accuracy,-0.3569,0.006910862403588457
+Decision Tree,+Trust vs Raw,macro_f1,-0.2904,0.020760735232940985
+Decision Tree,+Trust vs Raw,grayhole_recall,-0.333,0.374967086470145
+Decision Tree,+Trust vs Raw,normal_fpr,1.3545,0.003777127752296536
+Decision Tree,+Ratio vs Raw,accuracy,-0.3879,0.004919663814891139
+Decision Tree,+Ratio vs Raw,macro_f1,-0.3107,0.01229770337207257
+Decision Tree,+Ratio vs Raw,grayhole_recall,-0.4097,0.28967315498517876
+Decision Tree,+Ratio vs Raw,normal_fpr,1.3192,0.000916627888504571
+Decision Tree,+Trust vs +Ratio,accuracy,0.0309,0.19883997366625966
+Decision Tree,+Trust vs +Ratio,macro_f1,0.0203,0.5100567631442899
+Decision Tree,+Trust vs +Ratio,grayhole_recall,0.0767,0.4140547669038531
+Decision Tree,+Trust vs +Ratio,normal_fpr,0.0353,0.7597593202989794
+Random Forest,+Trust vs Raw,accuracy,0.0216,0.7070850776967268
+Random Forest,+Trust vs Raw,macro_f1,0.0253,0.6710782581855104
+Random Forest,+Trust vs Raw,grayhole_recall,-0.0367,0.7618672706980799
+Random Forest,+Trust vs Raw,normal_fpr,-0.1244,0.3063137583018571
+Random Forest,+Ratio vs Raw,accuracy,0.0968,0.10300788393502042
+Random Forest,+Ratio vs Raw,macro_f1,0.0927,0.10076302201759449
+Random Forest,+Ratio vs Raw,grayhole_recall,0.1899,0.1927180557363957
+Random Forest,+Ratio vs Raw,normal_fpr,-0.1062,0.6700215908279574
+Random Forest,+Trust vs +Ratio,accuracy,-0.0752,0.23052091007893707
+Random Forest,+Trust vs +Ratio,macro_f1,-0.0674,0.33152965554362096
+Random Forest,+Trust vs +Ratio,grayhole_recall,-0.2266,0.07445760892639858
+Random Forest,+Trust vs +Ratio,normal_fpr,-0.0182,0.9432199394917881
+HistGradientBoosting,+Trust vs Raw,accuracy,0.0029,0.9450807018889842
+HistGradientBoosting,+Trust vs Raw,macro_f1,-0.0104,0.8173191026728966
+HistGradientBoosting,+Trust vs Raw,grayhole_recall,0.0337,0.7222219534870411
+HistGradientBoosting,+Trust vs Raw,normal_fpr,0.0002,0.998439380243181
+HistGradientBoosting,+Ratio vs Raw,accuracy,-0.0265,0.49213494502274213
+HistGradientBoosting,+Ratio vs Raw,macro_f1,-0.0201,0.6844792457274862
+HistGradientBoosting,+Ratio vs Raw,grayhole_recall,-0.0611,0.3970433956509857
+HistGradientBoosting,+Ratio vs Raw,normal_fpr,-0.0007,0.9941907114447778
+HistGradientBoosting,+Trust vs +Ratio,accuracy,0.0294,0.445015685014543
+HistGradientBoosting,+Trust vs +Ratio,macro_f1,0.0098,0.8755771295939149
+HistGradientBoosting,+Trust vs +Ratio,grayhole_recall,0.0948,0.1001606661025582
+HistGradientBoosting,+Trust vs +Ratio,normal_fpr,0.0009,0.9935402613936624
+MLP,+Trust vs Raw,accuracy,0.2749,0.42226644505875965
+MLP,+Trust vs Raw,macro_f1,0.2122,0.4771760393868176
+MLP,+Trust vs Raw,grayhole_recall,0.8158,0.3581133824076332
+MLP,+Trust vs Raw,normal_fpr,-0.2939,0.3367567430122812
+MLP,+Ratio vs Raw,accuracy,-0.8503,0.7038710880323379
+MLP,+Ratio vs Raw,macro_f1,-0.5521,0.7270705936753318
+MLP,+Ratio vs Raw,grayhole_recall,-2.3576,0.61645241131245
+MLP,+Ratio vs Raw,normal_fpr,-0.1417,0.7222685489384738
+MLP,+Trust vs +Ratio,accuracy,1.1251,0.5983193635267419
+MLP,+Trust vs +Ratio,macro_f1,0.7643,0.5997768244012686
+MLP,+Trust vs +Ratio,grayhole_recall,3.1733,0.4934698042749003
+MLP,+Trust vs +Ratio,normal_fpr,-0.1522,0.626467869161387

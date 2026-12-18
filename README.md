@@ -157,6 +157,7 @@ Repeated stratified 5-fold CV × 10 repeats (50 paired folds) on the same datase
 │   ├── 07_at_terf_v2_stress.py    # On/off attackers + interference stress test
 │   ├── 08_predict_dataset.py      # TERF prediction for every dataset row (feeds the console)
 │   ├── 09_noise_sensitivity.py    # Do the detectability results survive other honest-loss assumptions?
+│   ├── 10_wsnbfsf_node_grouped.py # WSN-BFSF (2023): row vs node-grouped CV, with and without node IDs
 │   └── cusum_baseline.py          # One-sided CUSUM baseline used by 06 and 07
 ├── results/                       # Benchmark outputs and trained models
 │   ├── wsn_attack_simulation.csv  # 80,000 synthetic WSN records with trust scores
@@ -166,9 +167,11 @@ Repeated stratified 5-fold CV × 10 repeats (50 paired folds) on the same datase
 │   ├── cyberattack_report.txt     # Benchmark summary report
 │   ├── cyberattack_model_comparison.csv # Cross-model metrics
 │   ├── cyberattack_per_class_metrics.csv # Per-attack class breakdown
-│   ├── robustness_* , detectability_* , model_family_* # Outputs of pipeline/03-05
-│   └── temporal_detectability* , at_terf_v2_stress* , wsnds_protocol_check.txt # Outputs of 06-07 and the WSN-DS protocol check
+│   ├── robustness_* , detectability_* , model_family_* # Outputs of pipeline/03-05 (model_family_*_node_* = node-grouped split)
+│   ├── temporal_detectability* , at_terf_v2_stress* , wsnds_protocol_check.txt # Outputs of 06-07 and the WSN-DS protocol check
+│   └── wsnbfsf_node_grouped_*     # Output of pipeline/10
 ├── data/WSN-DS.csv                # Official WSN-DS (download from Kaggle; do not commit)
+├── data/WSN-BFSF.csv              # WSN-BFSF, 2023 (Kaggle celilokur/wsnbfsfdataset; rename WSNBFSFdataset.csv; do not commit)
 ├── model_training/                # Notebooks, notebook-trained models, AT-TERF temporal layer
 │   └── AT-TERF/trust_deviation.py # Calibrated trust-deviation monitor (+ test_trust_deviation.py)
 ├── backend/index.js               # Express API over the AT-TERF output CSV (prototype, not connected; semester 8)
@@ -237,7 +240,11 @@ Download `WSN-DS.csv` from [Kaggle](https://www.kaggle.com/datasets/bassamkasasb
 ```bash
 python3 pipeline/05_model_family_baselines.py --dataset wsnds_ch --repeats 2   # cluster heads only
 python3 pipeline/05_model_family_baselines.py --dataset wsnds_full --repeats 1 # full dataset (slow: ~1 h with the MLP)
+# node-grouped split: no sensor node (id % 1000) in both train and test; writes model_family_<dataset>_node_*
+python3 pipeline/05_model_family_baselines.py --dataset wsnds_ch --split node
+python3 pipeline/05_model_family_baselines.py --dataset wsnds_full --split node
 ```
+(`pipeline/05` trains on integer class codes because scikit-learn 1.7.2's `MLPClassifier(early_stopping=True)` crashes on string labels. The committed row-split results predate that pin; the node-split results were produced with 1.7.2.)
 
 `pipeline/02` cannot read WSN-DS directly, because its columns differ (no `DATA_F`, `DATA_D` or residual `Energy`). The loader in `pipeline/05`:
 - removes 8,873 duplicate rows;
@@ -250,6 +257,33 @@ python3 pipeline/05_model_family_baselines.py --dataset wsnds_full --repeats 1 #
 - Restricted to cluster heads, normal false alarms rise from about 0.15% to about 4.8% (`results/wsnds_protocol_check.txt`).
 
 WSN-DS merges simulation runs without a run identifier, so per-node temporal tests are not possible on it.
+
+### Benchmark audits: node-grouped validation and the newer WSN-BFSF dataset
+Published WSN intrusion results split **rows** at random, so the same sensor appears in training and test. We repeated the experiments with **node-grouped** cross-validation: test nodes are never seen in training.
+
+**WSN-DS (2016) holds.** In WSN-DS, `id` = phase × 1000 + node (0–99), and attacks follow the rotating cluster-head role rather than fixed nodes. Grouping on the node changes every metric by less than 0.6 pts (Random Forest, 10 folds each):
+
+| | Row split | Node split |
+|---|---|---|
+| Full: Grayhole recall / Normal FPR | 97.37% / 0.147% | 97.31% / 0.147% |
+| Cluster heads: Grayhole recall / Normal FPR | 97.86% / 4.90% | 97.78% / 5.01% |
+
+The cluster-head finding therefore does not depend on node identity. The trust-feature gain for Logistic Regression also survives (+5.5 pts Grayhole recall on the full dataset, p = 2.7e-5). The tree models' gains are tiny (+0.2–0.4 pts) and their p-values move either side of 0.05 between splits, so we claim **no** significant gain for them.
+
+**WSN-BFSF (2023) does not.** WSN-BFSF (Dener, Okur et al., *IEEE IoT Journal* 11(2), 2024, doi:10.1109/JIOT.2023.3292209) is the most recent public WSN attack dataset we found: NS-2, 200 nodes, 312,106 packet-event rows, classes normal / Blackhole / Flooding / Forwarding (selective forwarding). `pipeline/10` shows:
+- **Labels mark node identity.** Every row from 8 Blackhole and 5 Forwarding nodes carries the attack label, including their routine traffic. Flooding marks rows whose source is node 18. A lookup on these IDs, with no learning, scores 99.16% accuracy.
+- **Without the identity columns, the attacks are nearly undetectable** (Random Forest, 2 × 5 folds per split):
+
+| Features | Split | Accuracy | Macro F1 | Blackhole recall | Forwarding recall | Flooding recall |
+|---|---|---|---|---|---|---|
+| All 17 columns (as published) | row | 99.92% | 99.6% | 98.8% | 98.9% | 99.99% |
+| No identity columns | row | 94.0% | 53.9% | 0.9% | 11.1% | 99.9% |
+| No identity columns | node | 93.6% | 50.3% | 0.4% | 4.6% | 99.6% |
+
+  Accuracy is misleading here: 84.2% of rows are normal.
+- **TERF's features cannot be computed.** The trace has send / receive / forward events only, apparently Event codes 1 / 2 / 4. The dataset is undocumented, so this mapping is inferred. There are no drop events, and data packets are never logged as received, so there is no per-node drop ratio.
+
+**Conclusion:** we keep WSN-DS as the main real-data benchmark and report WSN-BFSF as a benchmark audit. Its near-perfect published accuracy comes from node identity, not attack behaviour. RPL-TRACE (IEEE DataPort, 2026) covers Grayhole, but needs a subscription and is not yet validated by its authors.
 
 ### Further experiments
 | Script | Question | Output |
@@ -288,6 +322,7 @@ The temporal results are on simulated data: WSN-DS cannot be split into per-node
 | :--- | :--- |
 | Simulator, trust features, TERF + baselines, robustness and significance tests | ✅ This semester |
 | Detectability floor, model families, WSN-DS validation (full + cluster heads) | ✅ This semester |
+| Node-grouped validation on WSN-DS; WSN-BFSF (2023) benchmark audit | ✅ This semester |
 | AT-TERF + calibrated trust-deviation monitor, CUSUM baseline | ✅ This semester |
 | Dashboard + sandbox with live model inference | ✅ This semester |
 | Dashboard shows only real data: per-row model predictions, confusion matrix, live stream replaying real rows | ✅ This semester |

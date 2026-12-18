@@ -12,9 +12,14 @@ every model is wrapped in a StandardScaler pipeline fitted on the training fold.
 CV: repeated stratified 5-fold x 2 repeats (10 folds; the MLP makes 50 folds
 too slow). Paired significance: Nadeau-Bengio corrected resampled t-test.
 
-Usage:  python3 pipeline/05_model_family_baselines.py [--dataset synthetic]
-Writes NEW files only: results/model_family_<dataset>_{folds,summary,significance}.csv
-                       results/model_family_<dataset>_report.txt
+Split (--split):
+  row  : repeated stratified 5-fold on rows (default; the protocol of published WSN-DS work)
+  node : repeated stratified GROUP 5-fold on the sensor node, so no node is in both train and
+         test. WSN-DS: node = id % 1000 (id = phase*1000 + node 0-99); synthetic: Node_ID.
+
+Usage:  python3 pipeline/05_model_family_baselines.py [--dataset synthetic] [--split row]
+Writes NEW files only: results/model_family_<dataset>[_node]_{folds,summary,significance}.csv
+                       results/model_family_<dataset>[_node]_report.txt
 """
 
 import argparse
@@ -28,7 +33,7 @@ from scipy import stats
 from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score, f1_score, recall_score
-from sklearn.model_selection import RepeatedStratifiedKFold
+from sklearn.model_selection import RepeatedStratifiedKFold, StratifiedGroupKFold
 from sklearn.neural_network import MLPClassifier
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
@@ -108,6 +113,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--dataset', default='synthetic', choices=list(DATASETS))
     ap.add_argument('--repeats', type=int, default=2)
+    ap.add_argument('--split', default='row', choices=['row', 'node'])
     args = ap.parse_args()
     warnings.filterwarnings('ignore', category=UserWarning)
 
@@ -117,18 +123,32 @@ def main():
     gray = next((c for c in classes if c.lower().startswith('gray')), None)
     normal = next(c for c in classes if c.lower().startswith('normal'))
     print(f"[1/3] {args.dataset}: {len(df):,} rows, classes {classes}")
+    # Train on integer codes: scikit-learn 1.7.2's MLPClassifier(early_stopping=True) crashes on
+    # string labels (isnan on the predicted labels). Codes follow the sorted class names, so other
+    # models are unaffected; predictions are mapped back to names before scoring.
+    class_arr = np.array(classes)
+    y_code = np.searchsorted(class_arr, y)
 
-    cv = RepeatedStratifiedKFold(n_splits=5, n_repeats=args.repeats, random_state=2026)
+    if args.split == 'row':
+        cv = RepeatedStratifiedKFold(n_splits=5, n_repeats=args.repeats, random_state=2026)
+        splits = list(cv.split(df, y))
+    else:
+        groups = (df['id'] % 1000) if 'id' in df.columns else df['Node_ID']
+        splits = [s for r in range(args.repeats)
+                  for s in StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=2026 + r).split(df, y, groups)]
+        for tr, te in splits:
+            assert not set(groups.iloc[tr]) & set(groups.iloc[te]), 'node in both train and test'
+        print(f"      node split: {groups.nunique()} nodes, ~{groups.nunique() // 5} held out per fold")
     rows, t0 = [], time.time()
-    for fold, (tr, te) in enumerate(cv.split(df, y)):
+    for fold, (tr, te) in enumerate(splits):
         for fam, make in FAMILIES.items():
             for fs, cols in fsets.items():
                 model = make_pipeline(StandardScaler(), make(fold))
                 t1 = time.time()
-                model.fit(df.iloc[tr][cols], y[tr])
+                model.fit(df.iloc[tr][cols], y_code[tr])
                 fit_s = time.time() - t1
                 t1 = time.time()
-                p = model.predict(df.iloc[te][cols])
+                p = class_arr[model.predict(df.iloc[te][cols])]
                 pred_ms = (time.time() - t1) * 1000 / len(te)
                 yt = y[te]
                 rows.append({
@@ -139,7 +159,7 @@ def main():
                     'normal_fpr': ((p != normal) & (yt == normal)).sum() / (yt == normal).sum() * 100,
                     'fit_s': fit_s, 'predict_ms_per_row': pred_ms,
                 })
-        print(f"      fold {fold + 1}/{cv.get_n_splits()} done ({time.time() - t0:.0f}s)")
+        print(f"      fold {fold + 1}/{len(splits)} done ({time.time() - t0:.0f}s)")
     folds = pd.DataFrame(rows)
 
     metrics = ['accuracy', 'macro_f1', 'grayhole_recall', 'normal_fpr']
@@ -158,7 +178,7 @@ def main():
                             'mean_diff': round(float(np.mean(xa - xb)), 4), 'corrected_t_p': p})
     sig = pd.DataFrame(sig)
 
-    tag = f'model_family_{args.dataset}'
+    tag = f'model_family_{args.dataset}' + ('_node' if args.split == 'node' else '')
     folds.round(5).to_csv(os.path.join(RES_DIR, f'{tag}_folds.csv'), index=False)
     summary.to_csv(os.path.join(RES_DIR, f'{tag}_summary.csv'))
     sig.to_csv(os.path.join(RES_DIR, f'{tag}_significance.csv'), index=False)
@@ -173,7 +193,7 @@ def main():
     gh_txt = pd.DataFrame({c: [f"{gh_d.loc[f, c]:+.2f} (p={fmt(gh.loc[f, c])})" for f in FAMILIES] for c in gh.columns}, index=list(FAMILIES))
     lines = [
         "=" * 78, f"DO TRUST FEATURES HELP ACROSS MODEL FAMILIES?  dataset = {args.dataset}",
-        f"{len(df):,} rows | repeated stratified 5-fold x {args.repeats} | {time.strftime('%Y-%m-%d %H:%M:%S')}", "=" * 78, "",
+        f"{len(df):,} rows | {'repeated stratified' if args.split == 'row' else 'node-grouped stratified'} 5-fold x {args.repeats} | {time.strftime('%Y-%m-%d %H:%M:%S')}", "=" * 78, "",
         "MACRO F1 (%)", table('macro_f1'), "", "GRAYHOLE RECALL (%)", table('grayhole_recall'), "",
         "NORMAL FALSE-POSITIVE RATE (%)", table('normal_fpr'), "", "FIT TIME (s)", table('fit_s'), "",
         "GRAYHOLE RECALL: mean difference in pp (corrected t-test p)", gh_txt.to_string(), "",

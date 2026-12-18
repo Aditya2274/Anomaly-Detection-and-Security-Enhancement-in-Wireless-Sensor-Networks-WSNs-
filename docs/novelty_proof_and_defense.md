@@ -434,6 +434,22 @@ Under on/off attackers with interference (`pipeline/07`), isolation recall rises
 * the temporal results are on simulated data, because WSN-DS merges runs without a run ID;
 * adaptive attackers that stay below the threshold (about 10–12% sustained drop) remain future work.
 
+### 8.5 Benchmark audits: node-grouped validation and WSN-BFSF (Dec 2026)
+**Why.** The guide asked for a more recent dataset than WSN-DS (2016). Random row splits also put the same sensor in both training and test. A reviewer can ask whether the models recognise nodes rather than behaviour.
+
+**WSN-DS under node-grouped CV** (`pipeline/05 --split node`, grouping on `id % 1000`, 2 × 5 folds). Every metric stays within 0.6 pts of the row split. For Random Forest:
+- Grayhole recall: 97.37 → 97.31% (full) and 97.86 → 97.78% (cluster heads).
+- Normal FPR: 0.147 → 0.147% (full) and 4.90 → 5.01% (cluster heads).
+
+So the cluster-head shortcut (§8.2) is not a node-identity artefact. In WSN-DS, attacks follow the rotating cluster-head role, and every node number 0–99 is an attacker in some rounds. Logistic Regression's trust gain holds (+5.5 pts Grayhole recall, p = 2.7e-5). For tree models the gains are +0.2–0.4 pts with p-values either side of 0.05 depending on the split (RF +Ratio vs Raw: 0.021 row, 0.071 node), so **no significance is claimed for them**.
+
+**WSN-BFSF (2023)** (Dener, Okur et al., *IEEE IoT J.* 11(2), 2024; `pipeline/10`, 2 × 5 folds per split):
+- **Labels encode identity.** Blackhole and Forwarding labels cover every row of 8 and 5 fixed attacker nodes. Flooding covers rows whose source is node 18. A lookup on these IDs scores 99.16%.
+- **Results depend on node identity.** With all 17 columns on the row split (the published protocol), Random Forest reaches 99.92%. Removing the six identity columns (`S_Node`, `Node_id`, `Src_Node_ID`, `Dest_Node_Num`, `Source_IP_Port`, `Des_IP_Port`) drops Blackhole recall to 0.9% and Forwarding recall to 11.1% on the row split, and to 0.4% and 4.6% on the node split. Macro F1 falls from 99.6 to about 50–54. Flooding stays detectable from behaviour (about 99.6%).
+- **TERF's features cannot be computed.** Event codes are 1 / 2 / 4, inferred to mean send / receive / forward because the dataset is undocumented. There are no drop events and no receive events for data packets.
+
+**Use in the paper.** Present both as benchmark audits next to the cluster-head finding, under one theme: *WSN intrusion benchmarks overstate detection unless evaluation controls for role and identity.*
+
 
 ---
 
@@ -443,14 +459,16 @@ This project is best presented as an **empirical study**. The building blocks (t
 
 | Contribution | Closest prior work | Honest novelty |
 |---|---|---|
-| Cluster-head evaluation of WSN-DS (normal FPR 0.15% → 4.77%) | None found among the published WSN-DS studies we reviewed (all report full-dataset metrics) | **Strongest.** Claim it "to our knowledge" |
+| Cluster-head evaluation of WSN-DS (normal FPR 0.15% → 4.77%; holds under node-grouped CV, §8.5) | None found among the published WSN-DS studies we reviewed (all report full-dataset metrics) | **Strongest.** Claim it "to our knowledge" |
+| WSN-BFSF identity audit (99.92% → Blackhole/Forwarding recall 0.9%/11.1% without node IDs, §8.5) | **Literature not yet checked.** Studies using WSN-BFSF report row-split accuracy; we have not reviewed whether any group by node | **Potentially moderate.** Check the WSN-BFSF literature before writing "to our knowledge" |
 | Trust features across 5 model families with corrected significance tests | Trust + ML is common (e.g. TEAD 2025); PhyProvTrust-WSN (Abouelkheir, *Sensors* 2026) adds provenance + trust to an RF IDS on WSN-DS (recall 97.1→97.4%), but for explainability, with no classifier-family or cluster-head analysis | **Low** for the idea, **moderate** for the controlled negative result |
 | Single-window detectability floor (~25%, best-rule bound) | Channel-aware detection (Shila, Cheng & Anjali, IEEE TWC 2010) already notes loss-rate detectors fail when the drop rate ≈ channel error | **Low–moderate.** We quantify a known difficulty |
 | AT-TERF calibrated trust-deviation monitor | SPRT for selective forwarding (Brown & Du, IEEE ICC 2008); consecutive-drop trust (Cho & Qu, Sensors 2023); CUSUM (Page, Biometrika 1954) | **Low–moderate.** The new part is the calibrated combination with a classifier and the measured trade-offs |
 
 **Wording rule:**
 - never claim "first" or "novel" for trust features, the floor or the temporal monitor;
-- lead with the cluster-head finding;
+- lead with the cluster-head finding, with the WSN-BFSF audit as its companion;
+- call WSN-BFSF "a more recent benchmark", never "real-world data" (it is NS-2 simulation too);
 - earlier sections of this document that call the trust scores "the core novelty" should be read in that light.
 
 ---
@@ -576,3 +594,12 @@ Both produce per-node time series, which WSN-DS cannot (no run IDs).
   The classifier catches obvious attacks in a single window and names the type; the monitor catches slow droppers the classifier cannot see.
 * **Viva answer:** "AT-TERF combines the per-window TERF classifier with a sliding-window trust test, a moving-average relative of CUSUM, and confirms over 3 windows before isolating a node. The test catches slow droppers the classifier misses; the classifier names the attack type."
 * **If asked how it differs from CUSUM:** "CUSUM keeps one running score and forgets gradually; ours keeps the last 20 windows and drops anything older. In our experiments ours detects faster (95.4% vs 82.4% of 15% droppers within 10 windows; median isolation delay 2 vs 4 windows on v2) but flags more honest nodes on v2 (13 vs 2 of 360). Most of those 13 come from the classifier, not the monitor: the original AT-TERF without the monitor already flagged 10, so the monitor added 3. The comparison is full AT-TERF against CUSUM alone."
+
+### 10.9 "Is your model overfitting?" and "Why not use the newest dataset?"
+* **Overfitting: no.** On the synthetic data, TERF scores 99.86% on its training rows and 99.62% on unseen test rows, a gap of 0.24 pts (`results/terf_predictions_meta.json`). Across 50 CV folds the accuracy is 99.69 ± 0.04. An overfit model would show a large train–test gap and unstable folds.
+* **The real risks are an easy dataset and shortcuts, and we test for both:**
+  - The synthetic classes are separable by design (one `Direct_Trust < 0.75` rule catches every Grayhole row). That is why we validate on WSN-DS.
+  - *Role shortcut:* WSN-DS attackers are almost all cluster heads. Testing on cluster heads only raises Normal FPR from 0.15% to about 5% (§8.2).
+  - *Identity shortcut:* node-grouped CV changes WSN-DS results by under 0.6 pts, but it exposes WSN-BFSF, where accuracy comes from node IDs (§8.5).
+* **Viva answer:** "Our model doesn't overfit: train and test differ by 0.24 points and CV variance is tiny. The bigger risk in this field is shortcut learning in the benchmarks. We checked two shortcuts: cluster-head role on WSN-DS and node identity on both datasets."
+* **If asked why WSN-DS (2016) is still the main benchmark:** "We tried the most recent public WSN attack dataset, WSN-BFSF (2023). Its labels mark which node sent a row, so a node-ID lookup alone scores 99%. Without IDs, Blackhole and Forwarding detection falls to about 1–11%. It also has no packet-drop records, so trust features can't be computed. We report it as an audit and keep WSN-DS, validated with node-grouped CV, as the main real-data benchmark."

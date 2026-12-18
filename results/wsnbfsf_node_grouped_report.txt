@@ -1,0 +1,91 @@
+WSN-BFSF: row-stratified vs node-grouped cross-validation (pipeline/10)
+========================================================================
+Data: 312,106 rows, 200 nodes, classes ['Blackhole', 'Flooding', 'Forwarding', 'normal']
+Folds: 5 x 2 repeat(s) per split; seeds 42..43
+No-ML lookup (Node_id in attacker list, else Src_Node_ID == 18): 99.16% accuracy
+Blackhole nodes [33, 60, 61, 62, 63, 65, 74, 140]; Forwarding nodes [43, 80, 82, 83, 84]; flooder node 18
+Values: mean ± sd over folds, in %.
+
+--- accuracy ---
+model                  features          row split       node split
+Random Forest          ID-only       99.68 ±  0.02    91.70 ±  3.09
+Random Forest          All           99.92 ±  0.02    91.95 ±  3.06
+Random Forest          No-ID         94.03 ±  0.02    93.64 ±  1.49
+Random Forest          Behaviour     92.06 ±  0.08    91.23 ±  1.28
+HistGradientBoosting   ID-only       99.68 ±  0.02    91.70 ±  3.09
+HistGradientBoosting   All          100.00 ±  0.00    91.89 ±  3.09
+HistGradientBoosting   No-ID         93.88 ±  0.06    93.49 ±  1.64
+HistGradientBoosting   Behaviour     91.52 ±  0.06    91.25 ±  1.36
+
+--- macro_f1 ---
+model                  features          row split       node split
+Random Forest          ID-only       98.56 ±  0.08    64.88 ± 12.18
+Random Forest          All           99.62 ±  0.13    65.01 ± 12.36
+Random Forest          No-ID         53.86 ±  0.25    50.31 ±  1.51
+Random Forest          Behaviour     50.46 ±  0.48    46.75 ±  0.83
+HistGradientBoosting   ID-only       98.56 ±  0.08    64.88 ± 12.18
+HistGradientBoosting   All          100.00 ±  0.00    64.88 ± 12.35
+HistGradientBoosting   No-ID         53.40 ±  0.98    51.38 ±  2.57
+HistGradientBoosting   Behaviour     46.18 ±  0.21    45.40 ±  0.40
+
+--- normal_fpr ---
+model                  features          row split       node split
+Random Forest          ID-only        0.33 ±  0.02     4.98 ±  3.36
+Random Forest          All            0.00 ±  0.00     4.64 ±  3.20
+Random Forest          No-ID          0.06 ±  0.01     0.24 ±  0.27
+Random Forest          Behaviour      1.85 ±  0.05     2.36 ±  0.30
+HistGradientBoosting   ID-only        0.33 ±  0.02     4.98 ±  3.36
+HistGradientBoosting   All            0.00 ±  0.00     4.66 ±  3.22
+HistGradientBoosting   No-ID          0.18 ±  0.05     0.51 ±  0.76
+HistGradientBoosting   Behaviour      2.10 ±  0.06     2.25 ±  0.30
+
+--- recall_Blackhole ---
+model                  features          row split       node split
+Random Forest          ID-only      100.00 ±  0.00    25.02 ± 31.96
+Random Forest          All           98.81 ±  0.41    25.00 ± 31.94
+Random Forest          No-ID          0.91 ±  0.11     0.40 ±  0.97
+Random Forest          Behaviour      2.87 ±  0.44     0.93 ±  1.53
+HistGradientBoosting   ID-only      100.00 ±  0.00    25.02 ± 31.96
+HistGradientBoosting   All           99.99 ±  0.02    25.02 ± 31.96
+HistGradientBoosting   No-ID          0.36 ±  0.16     0.11 ±  0.13
+HistGradientBoosting   Behaviour      0.26 ±  0.08     0.02 ±  0.07
+
+--- recall_Flooding ---
+model                  features          row split       node split
+Random Forest          ID-only       99.56 ±  0.08    95.03 ±  3.22
+Random Forest          All           99.99 ±  0.01    95.84 ±  2.81
+Random Forest          No-ID         99.92 ±  0.04    99.62 ±  0.56
+Random Forest          Behaviour     95.32 ±  0.20    93.47 ±  1.03
+HistGradientBoosting   ID-only       99.56 ±  0.08    95.03 ±  3.22
+HistGradientBoosting   All          100.00 ±  0.00    95.39 ±  3.06
+HistGradientBoosting   No-ID         99.58 ±  0.14    99.24 ±  1.00
+HistGradientBoosting   Behaviour     94.42 ±  0.49    93.36 ±  1.20
+
+--- recall_Forwarding ---
+model                  features          row split       node split
+Random Forest          ID-only      100.00 ±  0.00    60.00 ± 51.64
+Random Forest          All           98.86 ±  0.61    55.42 ± 48.10
+Random Forest          No-ID         11.12 ±  0.64     4.60 ±  5.18
+Random Forest          Behaviour      7.02 ±  0.79     2.68 ±  2.62
+HistGradientBoosting   ID-only      100.00 ±  0.00    60.00 ± 51.64
+HistGradientBoosting   All          100.00 ±  0.00    55.31 ± 48.06
+HistGradientBoosting   No-ID         11.39 ±  2.54     9.90 ± 11.76
+HistGradientBoosting   Behaviour      1.35 ±  0.40     0.57 ±  0.98
+
+--- recall_normal ---
+model                  features          row split       node split
+Random Forest          ID-only       99.67 ±  0.02    95.02 ±  3.36
+Random Forest          All          100.00 ±  0.00    95.36 ±  3.20
+Random Forest          No-ID         99.94 ±  0.01    99.76 ±  0.27
+Random Forest          Behaviour     98.15 ±  0.05    97.64 ±  0.30
+HistGradientBoosting   ID-only       99.67 ±  0.02    95.02 ±  3.36
+HistGradientBoosting   All          100.00 ±  0.00    95.34 ±  3.22
+HistGradientBoosting   No-ID         99.82 ±  0.05    99.49 ±  0.76
+HistGradientBoosting   Behaviour     97.90 ±  0.06    97.75 ±  0.30
+
+Reading guide:
+  row split  = same nodes in train and test (protocol of published WSN-BFSF results).
+  node split = test nodes never seen in training; attacker labels must be inferred
+               from behaviour, not identity.
+  The gap between the two, and between ID-only and Behaviour, measures how much of
+  the row-split accuracy comes from recognising node identities.
