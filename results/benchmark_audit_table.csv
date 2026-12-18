@@ -1,0 +1,77 @@
+dataset,model,features,split,accuracy_mean,accuracy_std,macro_f1_mean,macro_f1_std,normal_fpr_mean,normal_fpr_std,recall_attack_1_mean,recall_attack_1_std,recall_attack_2_mean,recall_attack_2_std,n_folds
+WSN-BFSF,HistGradientBoosting,All,node,91.8875,3.0937,64.8839,12.3518,4.6634,3.2182,25.0239,31.9605,55.3115,48.0628,10
+WSN-BFSF,HistGradientBoosting,All,row,99.9996,0.0008,99.9988,0.0025,0.0,0.0,99.9916,0.0177,100.0,0.0,10
+WSN-BFSF,HistGradientBoosting,Behaviour,node,91.2506,1.359,45.4013,0.3957,2.2538,0.3043,0.0218,0.0689,0.5679,0.9765,10
+WSN-BFSF,HistGradientBoosting,Behaviour,row,91.5247,0.0599,46.1758,0.2071,2.0965,0.0614,0.2633,0.0798,1.3538,0.4021,10
+WSN-BFSF,HistGradientBoosting,ID-only,node,91.7023,3.0887,64.8781,12.1824,4.9826,3.3578,25.0239,31.9605,60.0,51.6398,10
+WSN-BFSF,HistGradientBoosting,ID-only,row,99.6773,0.0182,98.5571,0.0781,0.3333,0.0188,100.0,0.0,100.0,0.0,10
+WSN-BFSF,HistGradientBoosting,No-ID,node,93.488,1.641,51.3799,2.5717,0.5146,0.7647,0.1112,0.1317,9.8955,11.7602,10
+WSN-BFSF,HistGradientBoosting,No-ID,row,93.8831,0.0638,53.4005,0.984,0.1783,0.0515,0.3567,0.1606,11.393,2.5392,10
+WSN-BFSF,Random Forest,All,node,91.9549,3.0568,65.0066,12.3577,4.6361,3.1966,24.9967,31.9375,55.4155,48.098,10
+WSN-BFSF,Random Forest,All,row,99.9231,0.0239,99.6247,0.1312,0.0043,0.0041,98.8104,0.411,98.8555,0.6115,10
+WSN-BFSF,Random Forest,Behaviour,node,91.2318,1.281,46.7477,0.8257,2.3648,0.2993,0.9319,1.53,2.6818,2.6177,10
+WSN-BFSF,Random Forest,Behaviour,row,92.0576,0.0769,50.4601,0.4832,1.8475,0.053,2.8683,0.4359,7.0241,0.7904,10
+WSN-BFSF,Random Forest,ID-only,node,91.7023,3.0887,64.8781,12.1824,4.9826,3.3578,25.0239,31.9605,60.0,51.6398,10
+WSN-BFSF,Random Forest,ID-only,row,99.6773,0.0182,98.5571,0.0781,0.3333,0.0188,100.0,0.0,100.0,0.0,10
+WSN-BFSF,Random Forest,No-ID,node,93.6355,1.4905,50.3082,1.5141,0.2419,0.2683,0.4045,0.9731,4.6041,5.1785,10
+WSN-BFSF,Random Forest,No-ID,row,94.0269,0.0224,53.8639,0.2527,0.062,0.0126,0.9048,0.1061,11.1249,0.6381,10
+WSN-DS (all rows),Decision Tree,+Ratio,node,99.4213,0.075,96.5353,0.4997,0.2427,0.0485,95.8573,0.5436,,,10
+WSN-DS (all rows),Decision Tree,+Ratio,row,99.4251,0.0312,96.8204,0.0873,0.2406,0.0192,95.6504,0.8979,,,5
+WSN-DS (all rows),Decision Tree,+Trust,node,99.4197,0.0768,96.5244,0.491,0.2378,0.0488,95.7176,0.636,,,10
+WSN-DS (all rows),Decision Tree,+Trust,row,99.4215,0.0325,96.7979,0.0936,0.2397,0.0232,95.5641,0.9198,,,5
+WSN-DS (all rows),Decision Tree,Raw,node,99.4542,0.075,96.6079,0.4772,0.1933,0.0329,95.5421,0.4733,,,10
+WSN-DS (all rows),Decision Tree,Raw,row,99.4576,0.0347,96.9231,0.0741,0.2018,0.0291,95.521,0.965,,,5
+WSN-DS (all rows),HistGradientBoosting,+Ratio,node,99.5452,0.0932,96.5287,0.5744,0.1559,0.0322,98.0042,0.678,,,10
+WSN-DS (all rows),HistGradientBoosting,+Ratio,row,99.5765,0.0269,97.0428,0.1963,0.1557,0.0378,98.1739,0.2822,,,5
+WSN-DS (all rows),HistGradientBoosting,+Trust,node,99.5448,0.0634,96.6293,0.5769,0.168,0.0461,97.9562,0.6157,,,10
+WSN-DS (all rows),HistGradientBoosting,+Trust,row,99.5634,0.06,96.7412,0.6543,0.1563,0.039,98.1379,0.2706,,,5
+WSN-DS (all rows),HistGradientBoosting,Raw,node,99.5606,0.0645,96.758,0.4945,0.1409,0.0319,97.6409,0.8486,,,10
+WSN-DS (all rows),HistGradientBoosting,Raw,row,99.5547,0.063,96.6949,0.7933,0.156,0.0222,98.1667,0.2476,,,5
+WSN-DS (all rows),Logistic Regression,+Ratio,node,97.7457,0.2216,86.0071,0.5285,0.2659,0.0279,61.0773,2.1047,,,10
+WSN-DS (all rows),Logistic Regression,+Ratio,row,97.761,0.0514,86.3272,0.2798,0.2711,0.0171,60.7232,2.5674,,,5
+WSN-DS (all rows),Logistic Regression,+Trust,node,97.7427,0.2097,85.932,0.3995,0.2688,0.028,64.421,1.8325,,,10
+WSN-DS (all rows),Logistic Regression,+Trust,row,97.7812,0.0528,86.3909,0.27,0.2668,0.0226,64.4689,2.2337,,,5
+WSN-DS (all rows),Logistic Regression,Raw,node,97.3532,0.2766,84.5992,0.4668,0.5344,0.0966,58.9282,2.1067,,,10
+WSN-DS (all rows),Logistic Regression,Raw,row,97.3815,0.0353,84.9872,0.1972,0.527,0.0295,58.8108,1.8819,,,5
+WSN-DS (all rows),MLP,+Ratio,node,99.4798,0.0761,96.2964,0.5978,0.1391,0.0218,94.913,1.4847,,,10
+WSN-DS (all rows),MLP,+Ratio,row,99.4937,0.0386,96.63,0.23,0.1373,0.0178,95.2262,1.22,,,5
+WSN-DS (all rows),MLP,+Trust,node,99.515,0.0543,96.5282,0.6703,0.1467,0.0272,95.759,0.9732,,,10
+WSN-DS (all rows),MLP,+Trust,row,99.5229,0.0426,96.8337,0.3256,0.1455,0.0124,96.0456,1.1583,,,5
+WSN-DS (all rows),MLP,Raw,node,99.487,0.0682,96.3285,0.5653,0.1382,0.0248,95.1675,1.6707,,,10
+WSN-DS (all rows),MLP,Raw,row,99.4931,0.0596,96.6274,0.4153,0.1437,0.0245,95.7942,1.5544,,,5
+WSN-DS (all rows),Random Forest,+Ratio,node,99.6086,0.0366,97.3153,0.5906,0.1494,0.0255,97.2582,0.3519,,,10
+WSN-DS (all rows),Random Forest,+Ratio,row,99.6334,0.0215,97.6476,0.1801,0.1394,0.0202,97.534,0.347,,,5
+WSN-DS (all rows),Random Forest,+Trust,node,99.6126,0.0391,97.3239,0.594,0.1465,0.0285,97.3134,0.3216,,,10
+WSN-DS (all rows),Random Forest,+Trust,row,99.6186,0.0249,97.5808,0.146,0.147,0.0174,97.3686,0.3995,,,5
+WSN-DS (all rows),Random Forest,Raw,node,99.5994,0.0379,97.2793,0.6088,0.1496,0.026,97.072,0.2474,,,10
+WSN-DS (all rows),Random Forest,Raw,row,99.6088,0.0169,97.5649,0.1309,0.147,0.0194,97.1242,0.312,,,5
+WSN-DS (cluster heads),Decision Tree,+Ratio,node,96.7506,0.3506,96.4317,0.5978,7.3858,1.1453,96.8658,0.9524,,,10
+WSN-DS (cluster heads),Decision Tree,+Ratio,row,96.9366,0.1024,96.7809,0.1108,6.9513,0.7473,97.1278,0.506,,,10
+WSN-DS (cluster heads),Decision Tree,+Trust,node,96.7815,0.3302,96.452,0.5925,7.4211,1.1756,96.9425,0.9193,,,10
+WSN-DS (cluster heads),Decision Tree,+Trust,row,96.9166,0.1241,96.7596,0.1224,7.0672,0.6176,97.1349,0.4298,,,10
+WSN-DS (cluster heads),Decision Tree,Raw,node,97.1385,0.3238,96.7424,0.5143,6.0666,1.1101,97.2755,0.6703,,,10
+WSN-DS (cluster heads),Decision Tree,Raw,row,97.2846,0.1929,97.0462,0.157,5.7816,0.6336,97.4657,0.2462,,,10
+WSN-DS (cluster heads),HistGradientBoosting,+Ratio,node,98.0644,0.3659,97.4813,0.5313,3.9788,1.8155,98.424,0.4456,,,10
+WSN-DS (cluster heads),HistGradientBoosting,+Ratio,row,98.3427,0.1404,98.0301,0.1663,3.3268,0.3719,98.5657,0.2628,,,10
+WSN-DS (cluster heads),HistGradientBoosting,+Trust,node,98.0937,0.4032,97.491,0.5794,3.9796,1.9133,98.5188,0.4472,,,10
+WSN-DS (cluster heads),HistGradientBoosting,+Trust,row,98.3179,0.1259,98.0026,0.1482,3.4205,0.3124,98.5405,0.2621,,,10
+WSN-DS (cluster heads),HistGradientBoosting,Raw,node,98.0909,0.4057,97.5014,0.5621,3.9795,1.8464,98.4851,0.455,,,10
+WSN-DS (cluster heads),HistGradientBoosting,Raw,row,98.3002,0.1333,97.987,0.1358,3.3654,0.3456,98.5297,0.2578,,,10
+WSN-DS (cluster heads),Logistic Regression,+Ratio,node,81.4368,0.4722,84.4749,0.4327,9.5619,1.7988,62.6198,1.1385,,,10
+WSN-DS (cluster heads),Logistic Regression,+Ratio,row,81.6646,0.2982,84.9011,0.2411,9.4396,0.7965,62.3158,1.4497,,,10
+WSN-DS (cluster heads),Logistic Regression,+Trust,node,81.7143,0.5107,84.7207,0.4621,9.4458,1.8118,63.8883,1.1854,,,10
+WSN-DS (cluster heads),Logistic Regression,+Trust,row,81.9336,0.3159,85.134,0.2509,9.39,0.6987,63.4985,1.5054,,,10
+WSN-DS (cluster heads),Logistic Regression,Raw,node,76.9223,0.8987,80.8279,0.652,21.6109,3.1043,55.4513,1.5608,,,10
+WSN-DS (cluster heads),Logistic Regression,Raw,row,77.181,0.3669,81.2471,0.284,21.4498,0.433,55.4857,1.3698,,,10
+WSN-DS (cluster heads),MLP,+Ratio,node,94.9805,3.4779,95.1802,2.5877,5.3083,1.9576,91.6608,7.2977,,,10
+WSN-DS (cluster heads),MLP,+Ratio,row,96.2124,0.3843,96.2724,0.3218,5.346,0.8572,94.4245,1.1461,,,10
+WSN-DS (cluster heads),MLP,+Trust,node,96.1056,0.6311,95.9445,0.6369,5.156,1.8051,94.8341,1.2673,,,10
+WSN-DS (cluster heads),MLP,+Trust,row,96.1015,0.4342,96.1965,0.3481,4.9708,0.5264,94.7588,1.3639,,,10
+WSN-DS (cluster heads),MLP,Raw,node,95.8307,1.0204,95.7323,0.9157,5.45,1.546,94.0184,1.5324,,,10
+WSN-DS (cluster heads),MLP,Raw,row,96.2029,0.3382,96.2496,0.2763,5.335,0.5045,94.1979,1.2216,,,10
+WSN-DS (cluster heads),Random Forest,+Ratio,node,97.9451,0.3088,97.4991,0.6109,4.8986,1.5168,97.965,0.3823,,,10
+WSN-DS (cluster heads),Random Forest,+Ratio,row,98.0065,0.1026,97.748,0.1067,4.7667,0.3597,97.9761,0.2695,,,10
+WSN-DS (cluster heads),Random Forest,+Trust,node,97.8699,0.3037,97.4317,0.5758,4.8804,1.4918,97.7384,0.4258,,,10
+WSN-DS (cluster heads),Random Forest,+Trust,row,97.9003,0.1387,97.6342,0.136,4.9267,0.446,97.7928,0.2231,,,10
+WSN-DS (cluster heads),Random Forest,Raw,node,97.8483,0.3105,97.4064,0.5997,5.0048,1.5382,97.7751,0.4186,,,10
+WSN-DS (cluster heads),Random Forest,Raw,row,97.911,0.155,97.6604,0.1516,4.8991,0.4652,97.8575,0.3436,,,10

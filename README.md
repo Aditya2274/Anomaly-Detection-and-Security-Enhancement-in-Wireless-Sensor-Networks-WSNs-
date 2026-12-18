@@ -158,6 +158,7 @@ Repeated stratified 5-fold CV × 10 repeats (50 paired folds) on the same datase
 │   ├── 08_predict_dataset.py      # TERF prediction for every dataset row (feeds the console)
 │   ├── 09_noise_sensitivity.py    # Do the detectability results survive other honest-loss assumptions?
 │   ├── 10_wsnbfsf_node_grouped.py # WSN-BFSF (2023): row vs node-grouped CV, with and without node IDs
+│   ├── 11_benchmark_audit_table.py # Paper table: row vs node split, mean ± sd, from the 05/10 fold files
 │   └── cusum_baseline.py          # One-sided CUSUM baseline used by 06 and 07
 ├── results/                       # Benchmark outputs and trained models
 │   ├── wsn_attack_simulation.csv  # 80,000 synthetic WSN records with trust scores
@@ -169,7 +170,8 @@ Repeated stratified 5-fold CV × 10 repeats (50 paired folds) on the same datase
 │   ├── cyberattack_per_class_metrics.csv # Per-attack class breakdown
 │   ├── robustness_* , detectability_* , model_family_* # Outputs of pipeline/03-05 (model_family_*_node_* = node-grouped split)
 │   ├── temporal_detectability* , at_terf_v2_stress* , wsnds_protocol_check.txt # Outputs of 06-07 and the WSN-DS protocol check
-│   └── wsnbfsf_node_grouped_*     # Output of pipeline/10
+│   ├── wsnbfsf_node_grouped_*     # Output of pipeline/10
+│   └── benchmark_audit_table.{csv,md} # Output of pipeline/11
 ├── data/WSN-DS.csv                # Official WSN-DS (download from Kaggle; do not commit)
 ├── data/WSN-BFSF.csv              # WSN-BFSF, 2023 (Kaggle celilokur/wsnbfsfdataset; rename WSNBFSFdataset.csv; do not commit)
 ├── model_training/                # Notebooks, notebook-trained models, AT-TERF temporal layer
@@ -254,19 +256,21 @@ python3 pipeline/05_model_family_baselines.py --dataset wsnds_full --split node
 **Key results:**
 - Grayhole recall is 97.2–98.5%, in line with published tree ensembles.
 - Trust/ratio features significantly help Logistic Regression (+8 pts on cluster heads) but not tree ensembles, gradient boosting or MLPs.
-- Restricted to cluster heads, normal false alarms rise from about 0.15% to about 4.8% (`results/wsnds_protocol_check.txt`).
+- Restricted to cluster heads, normal false alarms rise from 0.15% to about 5% (Random Forest, 10 folds: 4.90 ± 0.47%; single 5-fold run in `results/wsnds_protocol_check.txt`: 4.77%).
 
 WSN-DS merges simulation runs without a run identifier, so per-node temporal tests are not possible on it.
 
 ### Benchmark audits: node-grouped validation and the newer WSN-BFSF dataset
 Published WSN intrusion results split **rows** at random, so the same sensor appears in training and test. We repeated the experiments with **node-grouped** cross-validation: test nodes are never seen in training.
 
-**WSN-DS (2016) holds.** In WSN-DS, `id` = phase × 1000 + node (0–99), and attacks follow the rotating cluster-head role rather than fixed nodes. Grouping on the node changes every metric by less than 0.6 pts (Random Forest, 10 folds each):
+**WSN-DS (2016) holds.** In WSN-DS, `id` = phase × 1000 + node (0–99), and attacks follow the rotating cluster-head role rather than fixed nodes. Grouping on the node changes Random Forest, Decision Tree, Logistic Regression and HistGradientBoosting metrics by at most 0.65 pts. The MLP varies most (up to 2.8 pts Grayhole recall on cluster heads). Random Forest, Raw features:
 
 | | Row split | Node split |
 |---|---|---|
-| Full: Grayhole recall / Normal FPR | 97.37% / 0.147% | 97.31% / 0.147% |
+| Full: Grayhole recall / Normal FPR | 97.12% / 0.15% | 97.07% / 0.15% |
 | Cluster heads: Grayhole recall / Normal FPR | 97.86% / 4.90% | 97.78% / 5.01% |
+
+Fold counts: full-dataset row split 5 folds, all others 10. With mean ± sd for every model and feature set: `results/benchmark_audit_table.md`, built by `pipeline/11_benchmark_audit_table.py`.
 
 The cluster-head finding therefore does not depend on node identity. The trust-feature gain for Logistic Regression also survives (+5.5 pts Grayhole recall on the full dataset, p = 2.7e-5). The tree models' gains are tiny (+0.2–0.4 pts) and their p-values move either side of 0.05 between splits, so we claim **no** significant gain for them.
 

@@ -411,6 +411,13 @@ Nearly all WSN-DS attack rows are cluster heads, while 97% of Normal rows are me
 | Full dataset | 0.15% |
 | Cluster heads only | **4.77%** (≈ 33×) |
 
+**Which number to quote.** The three cluster-head figures come from the same data under different fold setups, and they agree:
+- **4.77%:** one 5-fold run, seed 0 (`results/wsnds_protocol_check.txt`, protocol D).
+- **4.90 ± 0.47%:** 10 folds, row split (`pipeline/05`).
+- **5.01 ± 1.54%:** 10 folds, node-grouped (`pipeline/05 --split node`).
+
+For the journal, quote **4.90 ± 0.47% (10 folds) vs 0.15 ± 0.02% (all rows, 5 folds)** (≈ 33×, Random Forest, Raw features) as the headline, and give 4.77% and the node-grouped 5.01% as robustness checks. Use the same pair everywhere: abstract, results, slides.
+
 Including `id` or keeping duplicates changes accuracy by ≤ 0.03 pts (`results/wsnds_protocol_check.txt`). Our Grayhole recall (97.2–98.5%) is in line with published work (GXGBoost 98.9%), not superior to it.
 
 ### 8.3 The single-window detectability floor
@@ -437,9 +444,11 @@ Under on/off attackers with interference (`pipeline/07`), isolation recall rises
 ### 8.5 Benchmark audits: node-grouped validation and WSN-BFSF (Dec 2026)
 **Why.** The guide asked for a more recent dataset than WSN-DS (2016). Random row splits also put the same sensor in both training and test. A reviewer can ask whether the models recognise nodes rather than behaviour.
 
-**WSN-DS under node-grouped CV** (`pipeline/05 --split node`, grouping on `id % 1000`, 2 × 5 folds). Every metric stays within 0.6 pts of the row split. For Random Forest:
-- Grayhole recall: 97.37 → 97.31% (full) and 97.86 → 97.78% (cluster heads).
-- Normal FPR: 0.147 → 0.147% (full) and 4.90 → 5.01% (cluster heads).
+**WSN-DS under node-grouped CV** (`pipeline/05 --split node`, grouping on `id % 1000`, 2 × 5 folds). For Random Forest, Decision Tree, Logistic Regression and HistGradientBoosting every metric stays within 0.65 pts of the row split (largest per family: RF 0.33, DT 0.43, LR 0.46, HGB 0.65). The MLP varies most, up to 2.8 pts Grayhole recall on cluster heads. Random Forest, Raw features:
+- Grayhole recall: 97.12 → 97.07% (full) and 97.86 → 97.78% (cluster heads).
+- Normal FPR: 0.15 → 0.15% (full) and 4.90 → 5.01% (cluster heads).
+
+Full table with mean ± sd: `results/benchmark_audit_table.md` (`pipeline/11`).
 
 So the cluster-head shortcut (§8.2) is not a node-identity artefact. In WSN-DS, attacks follow the rotating cluster-head role, and every node number 0–99 is an attacker in some rounds. Logistic Regression's trust gain holds (+5.5 pts Grayhole recall, p = 2.7e-5). For tree models the gains are +0.2–0.4 pts with p-values either side of 0.05 depending on the split (RF +Ratio vs Raw: 0.021 row, 0.071 node), so **no significance is claimed for them**.
 
@@ -651,6 +660,6 @@ Both produce per-node time series, which WSN-DS cannot (no run IDs).
 * **The real risks are an easy dataset and shortcuts, and we test for both:**
   - The synthetic classes are separable by design (one `Direct_Trust < 0.75` rule catches every Grayhole row). That is why we validate on WSN-DS.
   - *Role shortcut:* WSN-DS attackers are almost all cluster heads. Testing on cluster heads only raises Normal FPR from 0.15% to about 5% (§8.2).
-  - *Identity shortcut:* node-grouped CV changes WSN-DS results by under 0.6 pts, but it exposes WSN-BFSF, where accuracy comes from node IDs (§8.5).
+  - *Identity shortcut:* node-grouped CV changes WSN-DS results by at most 0.65 pts for four of five model families (the MLP, up to 2.8 pts), but it exposes WSN-BFSF, where accuracy comes from node IDs (§8.5).
 * **Viva answer:** "Our model doesn't overfit: train and test differ by 0.24 points and CV variance is tiny. The bigger risk in this field is shortcut learning in the benchmarks. We checked two shortcuts: cluster-head role on WSN-DS and node identity on both datasets."
 * **If asked why WSN-DS (2016) is still the main benchmark:** "We tried the most recent public WSN attack dataset, WSN-BFSF (2023). Its labels mark which node sent a row, so a node-ID lookup alone scores 99%. Without IDs, Blackhole and Forwarding detection falls to about 1–11%. It also has no packet-drop records, so trust features can't be computed. We report it as an audit and keep WSN-DS, validated with node-grouped CV, as the main real-data benchmark."
