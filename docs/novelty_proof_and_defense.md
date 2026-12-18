@@ -460,7 +460,7 @@ This project is best presented as an **empirical study**. The building blocks (t
 | Contribution | Closest prior work | Honest novelty |
 |---|---|---|
 | Cluster-head evaluation of WSN-DS (normal FPR 0.15% → 4.77%; holds under node-grouped CV, §8.5) | None found among the published WSN-DS studies we reviewed (all report full-dataset metrics) | **Strongest.** Claim it "to our knowledge" |
-| WSN-BFSF identity audit (99.92% → Blackhole/Forwarding recall 0.9%/11.1% without node IDs, §8.5) | **Literature not yet checked.** Studies using WSN-BFSF report row-split accuracy; we have not reviewed whether any group by node | **Potentially moderate.** Check the WSN-BFSF literature before writing "to our knowledge" |
+| WSN-BFSF identity audit (99.92% → Blackhole/Forwarding recall 0.9%/11.1% without node IDs, §8.5) | None of the 14 WSN-BFSF studies we reviewed (2024–2026, §9.1) evaluates on unseen nodes. All use random or stratified row splits. At least 6 keep the identity columns, and 3 rank them among the top features. The one dataset-quality study (Ismail et al., ICMI 2024) removed the node ID from WSN-DS but kept WSN-BFSF's | **Moderate; the second-strongest claim.** Claim it "among the studies we reviewed" / "to our knowledge" |
 | Trust features across 5 model families with corrected significance tests | Trust + ML is common (e.g. TEAD 2025); PhyProvTrust-WSN (Abouelkheir, *Sensors* 2026) adds provenance + trust to an RF IDS on WSN-DS (recall 97.1→97.4%), but for explainability, with no classifier-family or cluster-head analysis | **Low** for the idea, **moderate** for the controlled negative result |
 | Single-window detectability floor (~25%, best-rule bound) | Channel-aware detection (Shila, Cheng & Anjali, IEEE TWC 2010) already notes loss-rate detectors fail when the drop rate ≈ channel error | **Low–moderate.** We quantify a known difficulty |
 | AT-TERF calibrated trust-deviation monitor | SPRT for selective forwarding (Brown & Du, IEEE ICC 2008); consecutive-drop trust (Cho & Qu, Sensors 2023); CUSUM (Page, Biometrika 1954) | **Low–moderate.** The new part is the calibrated combination with a classifier and the measured trade-offs |
@@ -469,7 +469,58 @@ This project is best presented as an **empirical study**. The building blocks (t
 - never claim "first" or "novel" for trust features, the floor or the temporal monitor;
 - lead with the cluster-head finding, with the WSN-BFSF audit as its companion;
 - call WSN-BFSF "a more recent benchmark", never "real-world data" (it is NS-2 simulation too);
-- earlier sections of this document that call the trust scores "the core novelty" should be read in that light.
+- earlier sections of this document that call the trust scores "the core novelty" should be read in that light;
+- do not claim to be the *first* to try node-grouped CV on WSN-DS. FedSHAP-WSN (Sharmila & Deepanramkumar, *Array* 31:101114, 2026) describes an "identity-grouped" WSN-DS split. Its public code (github.com/Deepan777/FedSHAP-WSN, `notebooks/NB1_Setup_Data.ipynb`, checked 19 Dec 2026) does not actually group by node:
+  - it searches for a column named `'id'`, but WSN-DS's column is `' id'` with a leading space, so it prints "No explicit node ID column found";
+  - it then hashes `Is_CH, who CH, Dist_To_CH, SCH_S, SCH_R, dist_CH_To_BS` into **245,656 pseudo-node groups for 374,661 rows**, which is close to a row-level split;
+  - the `id`, `Time` and `who CH` columns stay in its 18 input features.
+
+  Our split groups on the real sensor number (`id % 1000`, 100 nodes);
+- cite WSN-BFSF as "obtained from the authors' Kaggle upload (kaggle.com/datasets/celilokur/wsnbfsfdataset; listed authors Dener, Okur, Al, Orman; checked 19 Dec 2026)". The Cybersecurity Dataset Observatory (Cerasuolo et al., arXiv 2611.20812, Table 21, checked 9 Nov 2026) lists WSN-BFSF as "Data not published; no official download location was found", and the dataset has no documentation (Event codes 1/2/4 are inferred).
+
+### 9.1 WSN-BFSF literature review (Dec 2026)
+We screened all ~70 papers that cite WSN-BFSF on Google Scholar (19 Dec 2026). Fourteen of them run experiments on it:
+
+| Study | Split | Identity columns | Reported result | Read |
+|---|---|---|---|---|
+| Ismail, Dawoud & Reza, IEEE ICMI 2024 (doi 10.1109/ICMI60790.2024.10586154) | 80/20 | **Kept.** Removes `Node id` from WSN-DS but only `Trace_Level` and `Des_IP_Port` from WSN-BFSF. Its RFE ranks `Node_id`, `Dest_Node_Num` and `Src_Node_ID` first | LightGBM 99.9%; 100% with 14 features | full |
+| Nguyen, Vo & Yoo, *Sensors* 24:3339, 2024 (GSWO-CatBoost) | random 80/20 | **Kept.** The selected 5-feature subset includes index 3 = `Node_id` (our mapping from the published column order) | 99.99% | full |
+| Soni, Kukreja & Malhotra, *SN Comput. Sci.* 5:1105, 2024 | 80/20 | 16 features "as prescribed", none named as removed | 99.9% (SMOTE) | full |
+| Al Sukkar & Al-Sharaeh, *ETASR* 15(1), 2025 (doi 10.48084/etasr.7191) | random, after downsampling | **Kept.** LIME ranks `Dest_Node_Num` top for Forwarding; `Node_id` and `S_Node` lead for Normal | 100% (soft ensemble) | full |
+| Devi, Nandal & Sehrawat, *IJIT* 17:951, 2025 | "separate validation set" | not stated | 94% | full |
+| Mohan & Arumugam, ICIDA 2025, LNNS 2007, 2026 | 80/20 + SMOTETomek | not stated | RF 99.96% | abstract |
+| Baniata et al., *Future Internet* 18(3):119, 2026 | stratified 80/20 | χ² keeps 16 of 17; the dropped one isn't named | 99.37% | full |
+| Abouelkheir, *Sensors* 26(18):5695, 2026 | fixed partition | not stated | 99.3% | full |
+| Sharma, Rani & Shabaz, *Sci Rep* 2026 (GRU-LSTM) | split + k-fold | **Kept** (all 18 listed) | 98.74% | full |
+| Ahmad, *Appl. Comput. Inform.* 2026 (doi 10.1108/ACI-06-2026-0474) | 5-fold random CV | **Kept.** Removes record IDs from WSN-DS but uses all 17 WSN-BFSF columns | 99.0–99.2% | full |
+| Sankeawthong et al., *Computer Networks* 286:112430, 2026 (TrustFed-IDS) | Dirichlet label-skew clients (α = 0.5), not per node | **Kept** ("all original features are retained") | 96.1%; Forwarding F1 0.59–0.61, Blackhole F1 0.27 | full |
+| Sankeawthong et al., MobiSys Workshops 2026 (SecureNet) | k-fold | not stated | up to 99.98% | abstract |
+| Jabez et al., *IJCNIS* 18(2), 2026 (doi 10.5815/ijcnis.2026.02.12) | 80/20 rows | none named as removed | 99.2% | full |
+| Sinha et al., *Procedia CS* 283:2597, 2026 | 70/30 of the full dataset | none named as removed | DT 97.5% | full |
+
+**Excluded:** they only cite WSN-BFSF, or use other data:
+- Pitta et al. 2026 (WSN-DS)
+- ChainShieldML (*Sci Rep* 2025)
+- Dwivedi et al. (*Sci Rep* 2026)
+- SC-MLIDS (TON_IoT)
+- Fares et al. 2025
+- PSO_KAN 2025
+- DNN-KAN (*IEEE Access* 2025, merged WSN-DS)
+
+Rani & Bhasin (JIDMIS 2026) is a review that lists datasets we could not trace to any real source, so do not cite it.
+
+**Context citations for shortcut learning in IDS:**
+- Kostas, Just & Lones, *IEEE Networking Letters* 7(1), 2025 (identity features fail on isolated sessions)
+- Roy & Minu, arXiv 2609.28725, 2026 (random splits inflate IoT IDS recall)
+- Arp et al., USENIX Security 2022 ("Dos and Don'ts")
+- Engelen et al., IEEE S&P Workshops 2021 (CICIDS2017 audit)
+
+Check the last two in Google Scholar before citing them.
+
+**Paper wording:**
+> *In the 14 WSN-BFSF studies we reviewed (2024–2026), all evaluate on random row splits and none tests on unseen nodes. Even a dataset-quality comparison that removed the node identifier from WSN-DS kept WSN-BFSF's identity columns, which its own feature ranking placed first (Ismail et al., 2024). Under node-grouped evaluation without these columns, Blackhole and Forwarding recall falls to 0.4% and 4.6% (§8.5).*
+
+**Supporting observation (word it as "consistent with", not proof):** TrustFed-IDS normalises the features, and its neural network cannot look up node IDs exactly the way a tree can. Its Blackhole and Forwarding F1 on WSN-BFSF are low (0.27 and about 0.6), which fits our finding that these classes carry little behavioural signal.
 
 ---
 
