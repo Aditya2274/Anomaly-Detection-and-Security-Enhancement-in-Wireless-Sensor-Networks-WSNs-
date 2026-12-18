@@ -1765,12 +1765,25 @@ function updateClusterMonitoring() {
     else if (r.state === 'ISOLATION_CANDIDATE') cs.isolation++;
     
     if (!cs.nodeMap[r.node_id]) {
-      cs.nodeMap[r.node_id] = { count: 0, sumTrust: 0, sumSusp: 0, state: r.state, is_ch: r.is_ch, attack: r.attack };
+      cs.nodeMap[r.node_id] = { count: 0, sumTrust: 0, sumSusp: 0, state: 'NORMAL', stateCounts: {}, is_ch: r.is_ch, attack: r.attack };
     }
-    cs.nodeMap[r.node_id].count++;
-    cs.nodeMap[r.node_id].sumTrust += r.trust;
-    cs.nodeMap[r.node_id].sumSusp += r.susp;
-    cs.nodeMap[r.node_id].state = r.state;
+    var nm = cs.nodeMap[r.node_id];
+    nm.count++;
+    nm.sumTrust += r.trust;
+    nm.sumSusp += r.susp;
+    nm.stateCounts[r.state] = (nm.stateCounts[r.state] || 0) + 1;
+  }
+
+  // A node's state is its MAJORITY policy state over its rows in the window (ties go to the
+  // more severe state). Rows are not in time order, so there is no meaningful "latest" row.
+  var SEVERITY = ['NORMAL', 'SUSPICIOUS', 'VERIFICATION', 'ISOLATION_CANDIDATE'];
+  for (var c = 1; c <= 5; c++) {
+    var nmap = clusterStats[c].nodeMap;
+    Object.keys(nmap).forEach(function(nid) {
+      var sc = nmap[nid].stateCounts, best = 'NORMAL', bestN = -1;
+      SEVERITY.forEach(function(s) { var k = sc[s] || 0; if (k >= bestN && k > 0) { best = s; bestN = k; } });
+      nmap[nid].state = best;
+    });
   }
   
   for (var c = 1; c <= 5; c++) {
@@ -1874,7 +1887,9 @@ function renderClusterNodeInspector(cs) {
     var card = document.createElement('div');
     card.className = 'node-tile' + (isCh ? ' is-ch' : '');
     card.style.setProperty('--sc', STATE_COLOR[state] || 'var(--good)');
-    card.title = 'Node ' + nid + ' · latest state ' + state + ' · ' + (nInfo ? nInfo.count : 0) + ' observations';
+    var sc = nInfo ? nInfo.stateCounts : {};
+    card.title = 'Node ' + nid + ' · majority state ' + state + ' over ' + (nInfo ? nInfo.count : 0) + ' observations' +
+      ' (Normal ' + (sc.NORMAL || 0) + ', Suspicious ' + (sc.SUSPICIOUS || 0) + ', Verify ' + (sc.VERIFICATION || 0) + ', Isolate ' + (sc.ISOLATION_CANDIDATE || 0) + ')';
     card.innerHTML =
       '<div class="nt-top"><span class="nt-id">N' + String(nid).padStart(3, '0') + '</span>' + (isCh ? '<span class="nt-ch">CH</span>' : '') + '</div>' +
       '<div class="nt-trust"><div class="bar"><div style="width:' + (avgT * 100).toFixed(1) + '%"></div></div><b>' + avgT.toFixed(2) + '</b></div>' +

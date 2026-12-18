@@ -1,0 +1,129 @@
+============================================================================================
+SENSITIVITY TO THE HONEST-LOSS ASSUMPTION (Normal loss ~ Beta(a, b))
+2026-12-09 19:40:32 | synthetic data only | targets: 1% false alarms (rule: per row; temporal: per node)
+============================================================================================
+
+SETTINGS
+          Beta(a, b)  mean %  sd %  99th pct %  1-window rule thr %  deviation z*
+setting                                                                          
+low      (1.5, 48.5)     3.0   2.4        11.0                 11.1          3.18
+base       (1.5, 20)     7.0   5.4        24.5                 24.3          3.15
+high       (1.5, 10)    13.0   9.5        42.6                 42.4          3.06
+narrow       (6, 80)     7.0   2.7        14.7                 14.7          2.92
+wide       (1, 13.3)     7.0   6.5        29.2                 29.3          3.21
+harsh20     (1.5, 6)    20.0  13.7        59.8                 60.0          3.03
+harsh30   (1.5, 3.5)    30.0  18.7        78.4                 78.1          2.88
+
+NORMAL FALSE-ALARM RATE (%)
+  single window (TERF retrained per setting; rule refitted at the 99th percentile):
+detector  Best 1-window rule  TERF
+setting                           
+low                      1.0   0.0
+base                     1.2   0.6
+high                     1.1   2.6
+narrow                   1.1   0.0
+wide                     1.0   1.2
+harsh20                  1.0   2.5
+harsh30                  1.1   0.1
+
+  temporal, node level after 10 / 30 windows (deviation and CUSUM recalibrated per setting;
+  TERF (any of k) is not recalibrated):
+detector  AT-TERF + deviation  CUSUM (trust)  TERF (any of k)
+setting                                                      
+low                       0.4            0.2              0.0
+base                      0.2            0.2              4.1
+high                      0.6            0.2             21.3
+narrow                    0.6            0.4              0.0
+wide                      0.3            0.1             10.5
+harsh20                   0.0            0.0             20.5
+harsh30                   0.5            0.2              0.2
+
+detector  AT-TERF + deviation  CUSUM (trust)  TERF (any of k)
+setting                                                      
+low                       0.8            0.9              0.0
+base                      0.8            0.7             11.2
+high                      1.0            0.8             52.6
+narrow                    1.5            1.2              0.0
+wide                      0.8            0.8             29.1
+harsh20                   0.6            1.0             51.0
+harsh30                   0.9            1.0              0.8
+
+DETECTION OF A 15% DROPPER (%)
+  single window:
+detector  Best 1-window rule  TERF
+setting                           
+low                     87.6   2.4
+base                     1.4   0.3
+high                     0.0   0.0
+narrow                  52.5   1.5
+wide                     0.2   0.2
+harsh20                  0.0   0.0
+harsh30                  0.0   0.0
+
+  temporal, after 10 windows:
+detector  AT-TERF + deviation  CUSUM (trust)  TERF (any of k)
+setting                                                      
+low                     100.0          100.0             21.0
+base                     92.8           75.2              3.4
+high                      0.0            0.0              0.0
+narrow                  100.0          100.0             14.4
+wide                     65.8           26.2              1.2
+harsh20                   0.0            0.0              0.0
+harsh30                   0.0            0.0              0.0
+
+DROP RATE NEEDED FOR 50% / 90% DETECTION, and how far above the honest mean loss that is
+   experiment setting            detector  drop @50% %  drop @90% %  gap above honest mean @90% (pts)
+single_window     low                TERF         23.5         29.2                              26.2
+single_window     low  Best 1-window rule         11.2         15.8                              12.8
+single_window    base                TERF         28.0         34.3                              27.3
+single_window    base  Best 1-window rule         24.4         30.0                              23.0
+single_window    high                TERF         37.1         46.8                              33.7
+single_window    high  Best 1-window rule         43.2         49.4                              36.4
+single_window  narrow                TERF         24.8         30.6                              23.6
+single_window  narrow  Best 1-window rule         14.8         19.7                              12.8
+single_window    wide                TERF         28.5         34.7                              27.7
+single_window    wide  Best 1-window rule         29.3         35.7                              28.7
+single_window harsh20                TERF         55.1          NaN                               NaN
+single_window harsh20  Best 1-window rule         60.0         68.5                              48.5
+single_window harsh30                TERF          NaN          NaN                               NaN
+single_window harsh30  Best 1-window rule         77.1          NaN                               NaN
+ temporal_k10     low AT-TERF + deviation          6.2          7.6                               4.6
+ temporal_k10     low       CUSUM (trust)          6.5          7.7                               4.7
+ temporal_k10     low     TERF (any of k)         17.3         20.4                              17.4
+ temporal_k10    base AT-TERF + deviation         13.2         14.9                               7.9
+ temporal_k10    base       CUSUM (trust)         14.0         16.8                               9.8
+ temporal_k10    base     TERF (any of k)         21.6         24.7                              17.7
+ temporal_k10    high AT-TERF + deviation         23.0         27.2                              14.1
+ temporal_k10    high       CUSUM (trust)         26.0         29.2                              16.2
+ temporal_k10    high     TERF (any of k)         29.3         37.7                              24.7
+ temporal_k10  narrow AT-TERF + deviation          9.8         11.7                               4.7
+ temporal_k10  narrow       CUSUM (trust)         10.2         11.7                               4.8
+ temporal_k10  narrow     TERF (any of k)         18.7         23.3                              16.4
+ temporal_k10    wide AT-TERF + deviation         14.3         17.2                              10.2
+ temporal_k10    wide       CUSUM (trust)         16.0         17.7                              10.7
+ temporal_k10    wide     TERF (any of k)         22.0         25.3                              18.3
+ temporal_k10 harsh20 AT-TERF + deviation         35.0         39.0                              19.0
+ temporal_k10 harsh20       CUSUM (trust)         35.2         39.3                              19.3
+ temporal_k10 harsh20     TERF (any of k)         43.6         48.8                              28.8
+ temporal_k10 harsh30 AT-TERF + deviation         47.0         56.6                              26.6
+ temporal_k10 harsh30       CUSUM (trust)         54.6         58.9                              28.9
+ temporal_k10 harsh30     TERF (any of k)          NaN          NaN                               NaN
+ temporal_k30     low AT-TERF + deviation          5.0          5.7                               2.7
+ temporal_k30     low       CUSUM (trust)          5.0          6.9                               3.9
+ temporal_k30    base AT-TERF + deviation         10.8         11.8                               4.8
+ temporal_k30    base       CUSUM (trust)         11.0         11.9                               5.0
+ temporal_k30    high AT-TERF + deviation         19.2         22.4                               9.4
+ temporal_k30    high       CUSUM (trust)         21.0         24.2                              11.2
+ temporal_k30  narrow AT-TERF + deviation          8.8          9.8                               2.8
+ temporal_k30  narrow       CUSUM (trust)          8.9          9.8                               2.8
+ temporal_k30    wide AT-TERF + deviation         11.3         13.8                               6.8
+ temporal_k30    wide       CUSUM (trust)         12.2         14.4                               7.4
+ temporal_k30 harsh20 AT-TERF + deviation         28.0         34.4                              14.4
+ temporal_k30 harsh20       CUSUM (trust)         31.7         38.3                              18.3
+ temporal_k30 harsh30 AT-TERF + deviation         44.7         48.9                              18.9
+ temporal_k30 harsh30       CUSUM (trust)         45.0         49.0                              19.0
+
+READING GUIDE
+  - 'gap above honest mean' asks whether the detectable floor simply tracks the noise level.
+  - Settings change only honest loss; Grayhole training rows (28-62%) are unchanged.
+============================================================================================

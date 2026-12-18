@@ -1,0 +1,799 @@
+setting,experiment,detector,metric,level,value
+low,single_window,TERF,normal_fpr,,0.0
+low,single_window,Best 1-window rule,normal_fpr,,0.00964
+low,single_window,TERF,detection,0.05,0.0
+low,single_window,Best 1-window rule,detection,0.05,0.01367
+low,single_window,TERF,detection,0.08,0.0005
+low,single_window,Best 1-window rule,detection,0.08,0.12517
+low,single_window,TERF,detection,0.1,0.00133
+low,single_window,Best 1-window rule,detection,0.1,0.3365
+low,single_window,TERF,detection,0.12,0.00533
+low,single_window,Best 1-window rule,detection,0.12,0.60817
+low,single_window,TERF,detection,0.15,0.02417
+low,single_window,Best 1-window rule,detection,0.15,0.8755
+low,single_window,TERF,detection,0.18,0.09067
+low,single_window,Best 1-window rule,detection,0.18,0.9645
+low,single_window,TERF,detection,0.2,0.18583
+low,single_window,Best 1-window rule,detection,0.2,0.98383
+low,single_window,TERF,detection,0.22,0.356
+low,single_window,Best 1-window rule,detection,0.22,0.99117
+low,single_window,TERF,detection,0.25,0.63933
+low,single_window,Best 1-window rule,detection,0.25,0.99633
+low,single_window,TERF,detection,0.28,0.85833
+low,single_window,Best 1-window rule,detection,0.28,0.9985
+low,single_window,TERF,detection,0.3,0.93067
+low,single_window,Best 1-window rule,detection,0.3,0.99967
+low,single_window,TERF,detection,0.35,0.98783
+low,single_window,Best 1-window rule,detection,0.35,0.99983
+low,single_window,TERF,detection,0.4,0.99783
+low,single_window,Best 1-window rule,detection,0.4,1.0
+low,single_window,TERF,detection,0.5,1.0
+low,single_window,Best 1-window rule,detection,0.5,1.0
+low,single_window,TERF,detection,0.6,1.0
+low,single_window,Best 1-window rule,detection,0.6,1.0
+low,single_window,TERF,detection,0.7,1.0
+low,single_window,Best 1-window rule,detection,0.7,1.0
+low,single_window,TERF,detection,0.8,1.0
+low,single_window,Best 1-window rule,detection,0.8,1.0
+low,temporal_k10,TERF (any of k),normal_fpr,,0.0
+low,temporal_k10,AT-TERF + deviation,normal_fpr,,0.0035
+low,temporal_k10,CUSUM (trust),normal_fpr,,0.0025
+low,temporal_k30,TERF (any of k),normal_fpr,,0.0
+low,temporal_k30,AT-TERF + deviation,normal_fpr,,0.008
+low,temporal_k30,CUSUM (trust),normal_fpr,,0.009
+low,temporal_k10,TERF (any of k),detection,0.05,0.0
+low,temporal_k10,AT-TERF + deviation,detection,0.05,0.192
+low,temporal_k10,CUSUM (trust),detection,0.05,0.046
+low,temporal_k30,TERF (any of k),detection,0.05,0.0
+low,temporal_k30,AT-TERF + deviation,detection,0.05,0.868
+low,temporal_k30,CUSUM (trust),detection,0.05,0.718
+low,temporal_k10,TERF (any of k),detection,0.08,0.006
+low,temporal_k10,AT-TERF + deviation,detection,0.08,0.994
+low,temporal_k10,CUSUM (trust),detection,0.08,0.982
+low,temporal_k30,TERF (any of k),detection,0.08,0.01
+low,temporal_k30,AT-TERF + deviation,detection,0.08,1.0
+low,temporal_k30,CUSUM (trust),detection,0.08,1.0
+low,temporal_k10,TERF (any of k),detection,0.1,0.012
+low,temporal_k10,AT-TERF + deviation,detection,0.1,1.0
+low,temporal_k10,CUSUM (trust),detection,0.1,1.0
+low,temporal_k30,TERF (any of k),detection,0.1,0.034
+low,temporal_k30,AT-TERF + deviation,detection,0.1,1.0
+low,temporal_k30,CUSUM (trust),detection,0.1,1.0
+low,temporal_k10,TERF (any of k),detection,0.12,0.04
+low,temporal_k10,AT-TERF + deviation,detection,0.12,1.0
+low,temporal_k10,CUSUM (trust),detection,0.12,1.0
+low,temporal_k30,TERF (any of k),detection,0.12,0.124
+low,temporal_k30,AT-TERF + deviation,detection,0.12,1.0
+low,temporal_k30,CUSUM (trust),detection,0.12,1.0
+low,temporal_k10,TERF (any of k),detection,0.15,0.21
+low,temporal_k10,AT-TERF + deviation,detection,0.15,1.0
+low,temporal_k10,CUSUM (trust),detection,0.15,1.0
+low,temporal_k30,TERF (any of k),detection,0.15,0.462
+low,temporal_k30,AT-TERF + deviation,detection,0.15,1.0
+low,temporal_k30,CUSUM (trust),detection,0.15,1.0
+low,temporal_k10,TERF (any of k),detection,0.18,0.586
+low,temporal_k10,AT-TERF + deviation,detection,0.18,1.0
+low,temporal_k10,CUSUM (trust),detection,0.18,1.0
+low,temporal_k30,TERF (any of k),detection,0.18,0.948
+low,temporal_k30,AT-TERF + deviation,detection,0.18,1.0
+low,temporal_k30,CUSUM (trust),detection,0.18,1.0
+low,temporal_k10,TERF (any of k),detection,0.2,0.892
+low,temporal_k10,AT-TERF + deviation,detection,0.2,1.0
+low,temporal_k10,CUSUM (trust),detection,0.2,1.0
+low,temporal_k30,TERF (any of k),detection,0.2,0.998
+low,temporal_k30,AT-TERF + deviation,detection,0.2,1.0
+low,temporal_k30,CUSUM (trust),detection,0.2,1.0
+low,temporal_k10,TERF (any of k),detection,0.25,1.0
+low,temporal_k10,AT-TERF + deviation,detection,0.25,1.0
+low,temporal_k10,CUSUM (trust),detection,0.25,1.0
+low,temporal_k30,TERF (any of k),detection,0.25,1.0
+low,temporal_k30,AT-TERF + deviation,detection,0.25,1.0
+low,temporal_k30,CUSUM (trust),detection,0.25,1.0
+low,temporal_k10,TERF (any of k),detection,0.3,1.0
+low,temporal_k10,AT-TERF + deviation,detection,0.3,1.0
+low,temporal_k10,CUSUM (trust),detection,0.3,1.0
+low,temporal_k30,TERF (any of k),detection,0.3,1.0
+low,temporal_k30,AT-TERF + deviation,detection,0.3,1.0
+low,temporal_k30,CUSUM (trust),detection,0.3,1.0
+low,temporal_k10,TERF (any of k),detection,0.4,1.0
+low,temporal_k10,AT-TERF + deviation,detection,0.4,1.0
+low,temporal_k10,CUSUM (trust),detection,0.4,1.0
+low,temporal_k30,TERF (any of k),detection,0.4,1.0
+low,temporal_k30,AT-TERF + deviation,detection,0.4,1.0
+low,temporal_k30,CUSUM (trust),detection,0.4,1.0
+low,temporal_k10,TERF (any of k),detection,0.5,1.0
+low,temporal_k10,AT-TERF + deviation,detection,0.5,1.0
+low,temporal_k10,CUSUM (trust),detection,0.5,1.0
+low,temporal_k30,TERF (any of k),detection,0.5,1.0
+low,temporal_k30,AT-TERF + deviation,detection,0.5,1.0
+low,temporal_k30,CUSUM (trust),detection,0.5,1.0
+low,temporal_k10,TERF (any of k),detection,0.6,1.0
+low,temporal_k10,AT-TERF + deviation,detection,0.6,1.0
+low,temporal_k10,CUSUM (trust),detection,0.6,1.0
+low,temporal_k30,TERF (any of k),detection,0.6,1.0
+low,temporal_k30,AT-TERF + deviation,detection,0.6,1.0
+low,temporal_k30,CUSUM (trust),detection,0.6,1.0
+base,single_window,TERF,normal_fpr,,0.00571
+base,single_window,Best 1-window rule,normal_fpr,,0.0117
+base,single_window,TERF,detection,0.05,0.0
+base,single_window,Best 1-window rule,detection,0.05,0.0
+base,single_window,TERF,detection,0.08,0.0
+base,single_window,Best 1-window rule,detection,0.08,0.0
+base,single_window,TERF,detection,0.1,0.0
+base,single_window,Best 1-window rule,detection,0.1,0.0005
+base,single_window,TERF,detection,0.12,0.00083
+base,single_window,Best 1-window rule,detection,0.12,0.00317
+base,single_window,TERF,detection,0.15,0.003
+base,single_window,Best 1-window rule,detection,0.15,0.014
+base,single_window,TERF,detection,0.18,0.013
+base,single_window,Best 1-window rule,detection,0.18,0.05767
+base,single_window,TERF,detection,0.2,0.02983
+base,single_window,Best 1-window rule,detection,0.2,0.1275
+base,single_window,TERF,detection,0.22,0.078
+base,single_window,Best 1-window rule,detection,0.22,0.27433
+base,single_window,TERF,detection,0.25,0.23883
+base,single_window,Best 1-window rule,detection,0.25,0.56033
+base,single_window,TERF,detection,0.28,0.50383
+base,single_window,Best 1-window rule,detection,0.28,0.80733
+base,single_window,TERF,detection,0.3,0.69367
+base,single_window,Best 1-window rule,detection,0.3,0.90017
+base,single_window,TERF,detection,0.35,0.93467
+base,single_window,Best 1-window rule,detection,0.35,0.98083
+base,single_window,TERF,detection,0.4,0.988
+base,single_window,Best 1-window rule,detection,0.4,0.9965
+base,single_window,TERF,detection,0.5,0.99983
+base,single_window,Best 1-window rule,detection,0.5,1.0
+base,single_window,TERF,detection,0.6,1.0
+base,single_window,Best 1-window rule,detection,0.6,1.0
+base,single_window,TERF,detection,0.7,1.0
+base,single_window,Best 1-window rule,detection,0.7,1.0
+base,single_window,TERF,detection,0.8,1.0
+base,single_window,Best 1-window rule,detection,0.8,1.0
+base,temporal_k10,TERF (any of k),normal_fpr,,0.041
+base,temporal_k10,AT-TERF + deviation,normal_fpr,,0.002
+base,temporal_k10,CUSUM (trust),normal_fpr,,0.002
+base,temporal_k30,TERF (any of k),normal_fpr,,0.1125
+base,temporal_k30,AT-TERF + deviation,normal_fpr,,0.008
+base,temporal_k30,CUSUM (trust),normal_fpr,,0.007
+base,temporal_k10,TERF (any of k),detection,0.05,0.0
+base,temporal_k10,AT-TERF + deviation,detection,0.05,0.0
+base,temporal_k10,CUSUM (trust),detection,0.05,0.0
+base,temporal_k30,TERF (any of k),detection,0.05,0.0
+base,temporal_k30,AT-TERF + deviation,detection,0.05,0.0
+base,temporal_k30,CUSUM (trust),detection,0.05,0.0
+base,temporal_k10,TERF (any of k),detection,0.08,0.002
+base,temporal_k10,AT-TERF + deviation,detection,0.08,0.0
+base,temporal_k10,CUSUM (trust),detection,0.08,0.0
+base,temporal_k30,TERF (any of k),detection,0.08,0.002
+base,temporal_k30,AT-TERF + deviation,detection,0.08,0.0
+base,temporal_k30,CUSUM (trust),detection,0.08,0.0
+base,temporal_k10,TERF (any of k),detection,0.1,0.0
+base,temporal_k10,AT-TERF + deviation,detection,0.1,0.004
+base,temporal_k10,CUSUM (trust),detection,0.1,0.0
+base,temporal_k30,TERF (any of k),detection,0.1,0.002
+base,temporal_k30,AT-TERF + deviation,detection,0.1,0.172
+base,temporal_k30,CUSUM (trust),detection,0.1,0.036
+base,temporal_k10,TERF (any of k),detection,0.12,0.012
+base,temporal_k10,AT-TERF + deviation,detection,0.12,0.21
+base,temporal_k10,CUSUM (trust),detection,0.12,0.026
+base,temporal_k30,TERF (any of k),detection,0.12,0.018
+base,temporal_k30,AT-TERF + deviation,detection,0.12,0.986
+base,temporal_k30,CUSUM (trust),detection,0.12,0.932
+base,temporal_k10,TERF (any of k),detection,0.15,0.034
+base,temporal_k10,AT-TERF + deviation,detection,0.15,0.928
+base,temporal_k10,CUSUM (trust),detection,0.15,0.752
+base,temporal_k30,TERF (any of k),detection,0.15,0.11
+base,temporal_k30,AT-TERF + deviation,detection,0.15,1.0
+base,temporal_k30,CUSUM (trust),detection,0.15,1.0
+base,temporal_k10,TERF (any of k),detection,0.18,0.114
+base,temporal_k10,AT-TERF + deviation,detection,0.18,1.0
+base,temporal_k10,CUSUM (trust),detection,0.18,0.998
+base,temporal_k30,TERF (any of k),detection,0.18,0.318
+base,temporal_k30,AT-TERF + deviation,detection,0.18,1.0
+base,temporal_k30,CUSUM (trust),detection,0.18,1.0
+base,temporal_k10,TERF (any of k),detection,0.2,0.288
+base,temporal_k10,AT-TERF + deviation,detection,0.2,1.0
+base,temporal_k10,CUSUM (trust),detection,0.2,1.0
+base,temporal_k30,TERF (any of k),detection,0.2,0.66
+base,temporal_k30,AT-TERF + deviation,detection,0.2,1.0
+base,temporal_k30,CUSUM (trust),detection,0.2,1.0
+base,temporal_k10,TERF (any of k),detection,0.25,0.942
+base,temporal_k10,AT-TERF + deviation,detection,0.25,1.0
+base,temporal_k10,CUSUM (trust),detection,0.25,1.0
+base,temporal_k30,TERF (any of k),detection,0.25,1.0
+base,temporal_k30,AT-TERF + deviation,detection,0.25,1.0
+base,temporal_k30,CUSUM (trust),detection,0.25,1.0
+base,temporal_k10,TERF (any of k),detection,0.3,1.0
+base,temporal_k10,AT-TERF + deviation,detection,0.3,1.0
+base,temporal_k10,CUSUM (trust),detection,0.3,1.0
+base,temporal_k30,TERF (any of k),detection,0.3,1.0
+base,temporal_k30,AT-TERF + deviation,detection,0.3,1.0
+base,temporal_k30,CUSUM (trust),detection,0.3,1.0
+base,temporal_k10,TERF (any of k),detection,0.4,1.0
+base,temporal_k10,AT-TERF + deviation,detection,0.4,1.0
+base,temporal_k10,CUSUM (trust),detection,0.4,1.0
+base,temporal_k30,TERF (any of k),detection,0.4,1.0
+base,temporal_k30,AT-TERF + deviation,detection,0.4,1.0
+base,temporal_k30,CUSUM (trust),detection,0.4,1.0
+base,temporal_k10,TERF (any of k),detection,0.5,1.0
+base,temporal_k10,AT-TERF + deviation,detection,0.5,1.0
+base,temporal_k10,CUSUM (trust),detection,0.5,1.0
+base,temporal_k30,TERF (any of k),detection,0.5,1.0
+base,temporal_k30,AT-TERF + deviation,detection,0.5,1.0
+base,temporal_k30,CUSUM (trust),detection,0.5,1.0
+base,temporal_k10,TERF (any of k),detection,0.6,1.0
+base,temporal_k10,AT-TERF + deviation,detection,0.6,1.0
+base,temporal_k10,CUSUM (trust),detection,0.6,1.0
+base,temporal_k30,TERF (any of k),detection,0.6,1.0
+base,temporal_k30,AT-TERF + deviation,detection,0.6,1.0
+base,temporal_k30,CUSUM (trust),detection,0.6,1.0
+high,single_window,TERF,normal_fpr,,0.0258
+high,single_window,Best 1-window rule,normal_fpr,,0.01054
+high,single_window,TERF,detection,0.05,0.0
+high,single_window,Best 1-window rule,detection,0.05,0.0
+high,single_window,TERF,detection,0.08,0.0
+high,single_window,Best 1-window rule,detection,0.08,0.0
+high,single_window,TERF,detection,0.1,0.0
+high,single_window,Best 1-window rule,detection,0.1,0.0
+high,single_window,TERF,detection,0.12,0.0
+high,single_window,Best 1-window rule,detection,0.12,0.0
+high,single_window,TERF,detection,0.15,0.00017
+high,single_window,Best 1-window rule,detection,0.15,0.0
+high,single_window,TERF,detection,0.18,0.00033
+high,single_window,Best 1-window rule,detection,0.18,0.0
+high,single_window,TERF,detection,0.2,0.00083
+high,single_window,Best 1-window rule,detection,0.2,0.00017
+high,single_window,TERF,detection,0.22,0.00283
+high,single_window,Best 1-window rule,detection,0.22,0.00067
+high,single_window,TERF,detection,0.25,0.01217
+high,single_window,Best 1-window rule,detection,0.25,0.001
+high,single_window,TERF,detection,0.28,0.03517
+high,single_window,Best 1-window rule,detection,0.28,0.0045
+high,single_window,TERF,detection,0.3,0.08267
+high,single_window,Best 1-window rule,detection,0.3,0.00733
+high,single_window,TERF,detection,0.35,0.337
+high,single_window,Best 1-window rule,detection,0.35,0.06017
+high,single_window,TERF,detection,0.4,0.71783
+high,single_window,Best 1-window rule,detection,0.4,0.29833
+high,single_window,TERF,detection,0.5,0.98617
+high,single_window,Best 1-window rule,detection,0.5,0.93633
+high,single_window,TERF,detection,0.6,0.999
+high,single_window,Best 1-window rule,detection,0.6,0.99833
+high,single_window,TERF,detection,0.7,0.996
+high,single_window,Best 1-window rule,detection,0.7,1.0
+high,single_window,TERF,detection,0.8,0.99733
+high,single_window,Best 1-window rule,detection,0.8,1.0
+high,temporal_k10,TERF (any of k),normal_fpr,,0.2135
+high,temporal_k10,AT-TERF + deviation,normal_fpr,,0.0065
+high,temporal_k10,CUSUM (trust),normal_fpr,,0.002
+high,temporal_k30,TERF (any of k),normal_fpr,,0.5265
+high,temporal_k30,AT-TERF + deviation,normal_fpr,,0.01
+high,temporal_k30,CUSUM (trust),normal_fpr,,0.0075
+high,temporal_k10,TERF (any of k),detection,0.05,0.0
+high,temporal_k10,AT-TERF + deviation,detection,0.05,0.0
+high,temporal_k10,CUSUM (trust),detection,0.05,0.0
+high,temporal_k30,TERF (any of k),detection,0.05,0.0
+high,temporal_k30,AT-TERF + deviation,detection,0.05,0.0
+high,temporal_k30,CUSUM (trust),detection,0.05,0.0
+high,temporal_k10,TERF (any of k),detection,0.08,0.0
+high,temporal_k10,AT-TERF + deviation,detection,0.08,0.0
+high,temporal_k10,CUSUM (trust),detection,0.08,0.0
+high,temporal_k30,TERF (any of k),detection,0.08,0.0
+high,temporal_k30,AT-TERF + deviation,detection,0.08,0.0
+high,temporal_k30,CUSUM (trust),detection,0.08,0.0
+high,temporal_k10,TERF (any of k),detection,0.1,0.0
+high,temporal_k10,AT-TERF + deviation,detection,0.1,0.0
+high,temporal_k10,CUSUM (trust),detection,0.1,0.0
+high,temporal_k30,TERF (any of k),detection,0.1,0.0
+high,temporal_k30,AT-TERF + deviation,detection,0.1,0.0
+high,temporal_k30,CUSUM (trust),detection,0.1,0.0
+high,temporal_k10,TERF (any of k),detection,0.12,0.0
+high,temporal_k10,AT-TERF + deviation,detection,0.12,0.0
+high,temporal_k10,CUSUM (trust),detection,0.12,0.0
+high,temporal_k30,TERF (any of k),detection,0.12,0.0
+high,temporal_k30,AT-TERF + deviation,detection,0.12,0.0
+high,temporal_k30,CUSUM (trust),detection,0.12,0.0
+high,temporal_k10,TERF (any of k),detection,0.15,0.0
+high,temporal_k10,AT-TERF + deviation,detection,0.15,0.0
+high,temporal_k10,CUSUM (trust),detection,0.15,0.0
+high,temporal_k30,TERF (any of k),detection,0.15,0.0
+high,temporal_k30,AT-TERF + deviation,detection,0.15,0.0
+high,temporal_k30,CUSUM (trust),detection,0.15,0.0
+high,temporal_k10,TERF (any of k),detection,0.18,0.006
+high,temporal_k10,AT-TERF + deviation,detection,0.18,0.0
+high,temporal_k10,CUSUM (trust),detection,0.18,0.0
+high,temporal_k30,TERF (any of k),detection,0.18,0.012
+high,temporal_k30,AT-TERF + deviation,detection,0.18,0.05
+high,temporal_k30,CUSUM (trust),detection,0.18,0.0
+high,temporal_k10,TERF (any of k),detection,0.2,0.014
+high,temporal_k10,AT-TERF + deviation,detection,0.2,0.012
+high,temporal_k10,CUSUM (trust),detection,0.2,0.0
+high,temporal_k30,TERF (any of k),detection,0.2,0.038
+high,temporal_k30,AT-TERF + deviation,detection,0.2,0.806
+high,temporal_k30,CUSUM (trust),detection,0.2,0.38
+high,temporal_k10,TERF (any of k),detection,0.25,0.102
+high,temporal_k10,AT-TERF + deviation,detection,0.25,0.826
+high,temporal_k10,CUSUM (trust),detection,0.25,0.372
+high,temporal_k30,TERF (any of k),detection,0.25,0.304
+high,temporal_k30,AT-TERF + deviation,detection,0.25,1.0
+high,temporal_k30,CUSUM (trust),detection,0.25,1.0
+high,temporal_k10,TERF (any of k),detection,0.3,0.56
+high,temporal_k10,AT-TERF + deviation,detection,0.3,0.998
+high,temporal_k10,CUSUM (trust),detection,0.3,0.998
+high,temporal_k30,TERF (any of k),detection,0.3,0.926
+high,temporal_k30,AT-TERF + deviation,detection,0.3,1.0
+high,temporal_k30,CUSUM (trust),detection,0.3,1.0
+high,temporal_k10,TERF (any of k),detection,0.4,1.0
+high,temporal_k10,AT-TERF + deviation,detection,0.4,1.0
+high,temporal_k10,CUSUM (trust),detection,0.4,1.0
+high,temporal_k30,TERF (any of k),detection,0.4,1.0
+high,temporal_k30,AT-TERF + deviation,detection,0.4,1.0
+high,temporal_k30,CUSUM (trust),detection,0.4,1.0
+high,temporal_k10,TERF (any of k),detection,0.5,1.0
+high,temporal_k10,AT-TERF + deviation,detection,0.5,1.0
+high,temporal_k10,CUSUM (trust),detection,0.5,1.0
+high,temporal_k30,TERF (any of k),detection,0.5,1.0
+high,temporal_k30,AT-TERF + deviation,detection,0.5,1.0
+high,temporal_k30,CUSUM (trust),detection,0.5,1.0
+high,temporal_k10,TERF (any of k),detection,0.6,1.0
+high,temporal_k10,AT-TERF + deviation,detection,0.6,1.0
+high,temporal_k10,CUSUM (trust),detection,0.6,1.0
+high,temporal_k30,TERF (any of k),detection,0.6,1.0
+high,temporal_k30,AT-TERF + deviation,detection,0.6,1.0
+high,temporal_k30,CUSUM (trust),detection,0.6,1.0
+narrow,single_window,TERF,normal_fpr,,0.0
+narrow,single_window,Best 1-window rule,normal_fpr,,0.01107
+narrow,single_window,TERF,detection,0.05,0.0
+narrow,single_window,Best 1-window rule,detection,0.05,0.002
+narrow,single_window,TERF,detection,0.08,0.0
+narrow,single_window,Best 1-window rule,detection,0.08,0.01533
+narrow,single_window,TERF,detection,0.1,0.0005
+narrow,single_window,Best 1-window rule,detection,0.1,0.0635
+narrow,single_window,TERF,detection,0.12,0.00333
+narrow,single_window,Best 1-window rule,detection,0.12,0.18667
+narrow,single_window,TERF,detection,0.15,0.01467
+narrow,single_window,Best 1-window rule,detection,0.15,0.52533
+narrow,single_window,TERF,detection,0.18,0.05233
+narrow,single_window,Best 1-window rule,detection,0.18,0.81917
+narrow,single_window,TERF,detection,0.2,0.11517
+narrow,single_window,Best 1-window rule,detection,0.2,0.91233
+narrow,single_window,TERF,detection,0.22,0.24233
+narrow,single_window,Best 1-window rule,detection,0.22,0.95883
+narrow,single_window,TERF,detection,0.25,0.51667
+narrow,single_window,Best 1-window rule,detection,0.25,0.98683
+narrow,single_window,TERF,detection,0.28,0.7815
+narrow,single_window,Best 1-window rule,detection,0.28,0.9955
+narrow,single_window,TERF,detection,0.3,0.88883
+narrow,single_window,Best 1-window rule,detection,0.3,0.99833
+narrow,single_window,TERF,detection,0.35,0.98067
+narrow,single_window,Best 1-window rule,detection,0.35,0.999
+narrow,single_window,TERF,detection,0.4,0.99683
+narrow,single_window,Best 1-window rule,detection,0.4,1.0
+narrow,single_window,TERF,detection,0.5,1.0
+narrow,single_window,Best 1-window rule,detection,0.5,1.0
+narrow,single_window,TERF,detection,0.6,1.0
+narrow,single_window,Best 1-window rule,detection,0.6,1.0
+narrow,single_window,TERF,detection,0.7,1.0
+narrow,single_window,Best 1-window rule,detection,0.7,1.0
+narrow,single_window,TERF,detection,0.8,1.0
+narrow,single_window,Best 1-window rule,detection,0.8,1.0
+narrow,temporal_k10,TERF (any of k),normal_fpr,,0.0
+narrow,temporal_k10,AT-TERF + deviation,normal_fpr,,0.0065
+narrow,temporal_k10,CUSUM (trust),normal_fpr,,0.0035
+narrow,temporal_k30,TERF (any of k),normal_fpr,,0.0
+narrow,temporal_k30,AT-TERF + deviation,normal_fpr,,0.0145
+narrow,temporal_k30,CUSUM (trust),normal_fpr,,0.0115
+narrow,temporal_k10,TERF (any of k),detection,0.05,0.0
+narrow,temporal_k10,AT-TERF + deviation,detection,0.05,0.0
+narrow,temporal_k10,CUSUM (trust),detection,0.05,0.0
+narrow,temporal_k30,TERF (any of k),detection,0.05,0.0
+narrow,temporal_k30,AT-TERF + deviation,detection,0.05,0.0
+narrow,temporal_k30,CUSUM (trust),detection,0.05,0.0
+narrow,temporal_k10,TERF (any of k),detection,0.08,0.006
+narrow,temporal_k10,AT-TERF + deviation,detection,0.08,0.034
+narrow,temporal_k10,CUSUM (trust),detection,0.08,0.012
+narrow,temporal_k30,TERF (any of k),detection,0.08,0.008
+narrow,temporal_k30,AT-TERF + deviation,detection,0.08,0.184
+narrow,temporal_k30,CUSUM (trust),detection,0.08,0.108
+narrow,temporal_k10,TERF (any of k),detection,0.1,0.008
+narrow,temporal_k10,AT-TERF + deviation,detection,0.1,0.552
+narrow,temporal_k10,CUSUM (trust),detection,0.1,0.438
+narrow,temporal_k30,TERF (any of k),detection,0.1,0.018
+narrow,temporal_k30,AT-TERF + deviation,detection,0.1,0.992
+narrow,temporal_k30,CUSUM (trust),detection,0.1,0.996
+narrow,temporal_k10,TERF (any of k),detection,0.12,0.032
+narrow,temporal_k10,AT-TERF + deviation,detection,0.12,0.972
+narrow,temporal_k10,CUSUM (trust),detection,0.12,0.968
+narrow,temporal_k30,TERF (any of k),detection,0.12,0.082
+narrow,temporal_k30,AT-TERF + deviation,detection,0.12,1.0
+narrow,temporal_k30,CUSUM (trust),detection,0.12,1.0
+narrow,temporal_k10,TERF (any of k),detection,0.15,0.144
+narrow,temporal_k10,AT-TERF + deviation,detection,0.15,1.0
+narrow,temporal_k10,CUSUM (trust),detection,0.15,1.0
+narrow,temporal_k30,TERF (any of k),detection,0.15,0.346
+narrow,temporal_k30,AT-TERF + deviation,detection,0.15,1.0
+narrow,temporal_k30,CUSUM (trust),detection,0.15,1.0
+narrow,temporal_k10,TERF (any of k),detection,0.18,0.39
+narrow,temporal_k10,AT-TERF + deviation,detection,0.18,1.0
+narrow,temporal_k10,CUSUM (trust),detection,0.18,1.0
+narrow,temporal_k30,TERF (any of k),detection,0.18,0.8
+narrow,temporal_k30,AT-TERF + deviation,detection,0.18,1.0
+narrow,temporal_k30,CUSUM (trust),detection,0.18,1.0
+narrow,temporal_k10,TERF (any of k),detection,0.2,0.7
+narrow,temporal_k10,AT-TERF + deviation,detection,0.2,1.0
+narrow,temporal_k10,CUSUM (trust),detection,0.2,1.0
+narrow,temporal_k30,TERF (any of k),detection,0.2,0.974
+narrow,temporal_k30,AT-TERF + deviation,detection,0.2,1.0
+narrow,temporal_k30,CUSUM (trust),detection,0.2,1.0
+narrow,temporal_k10,TERF (any of k),detection,0.25,1.0
+narrow,temporal_k10,AT-TERF + deviation,detection,0.25,1.0
+narrow,temporal_k10,CUSUM (trust),detection,0.25,1.0
+narrow,temporal_k30,TERF (any of k),detection,0.25,1.0
+narrow,temporal_k30,AT-TERF + deviation,detection,0.25,1.0
+narrow,temporal_k30,CUSUM (trust),detection,0.25,1.0
+narrow,temporal_k10,TERF (any of k),detection,0.3,1.0
+narrow,temporal_k10,AT-TERF + deviation,detection,0.3,1.0
+narrow,temporal_k10,CUSUM (trust),detection,0.3,1.0
+narrow,temporal_k30,TERF (any of k),detection,0.3,1.0
+narrow,temporal_k30,AT-TERF + deviation,detection,0.3,1.0
+narrow,temporal_k30,CUSUM (trust),detection,0.3,1.0
+narrow,temporal_k10,TERF (any of k),detection,0.4,1.0
+narrow,temporal_k10,AT-TERF + deviation,detection,0.4,1.0
+narrow,temporal_k10,CUSUM (trust),detection,0.4,1.0
+narrow,temporal_k30,TERF (any of k),detection,0.4,1.0
+narrow,temporal_k30,AT-TERF + deviation,detection,0.4,1.0
+narrow,temporal_k30,CUSUM (trust),detection,0.4,1.0
+narrow,temporal_k10,TERF (any of k),detection,0.5,1.0
+narrow,temporal_k10,AT-TERF + deviation,detection,0.5,1.0
+narrow,temporal_k10,CUSUM (trust),detection,0.5,1.0
+narrow,temporal_k30,TERF (any of k),detection,0.5,1.0
+narrow,temporal_k30,AT-TERF + deviation,detection,0.5,1.0
+narrow,temporal_k30,CUSUM (trust),detection,0.5,1.0
+narrow,temporal_k10,TERF (any of k),detection,0.6,1.0
+narrow,temporal_k10,AT-TERF + deviation,detection,0.6,1.0
+narrow,temporal_k10,CUSUM (trust),detection,0.6,1.0
+narrow,temporal_k30,TERF (any of k),detection,0.6,1.0
+narrow,temporal_k30,AT-TERF + deviation,detection,0.6,1.0
+narrow,temporal_k30,CUSUM (trust),detection,0.6,1.0
+wide,single_window,TERF,normal_fpr,,0.01223
+wide,single_window,Best 1-window rule,normal_fpr,,0.00973
+wide,single_window,TERF,detection,0.05,0.0
+wide,single_window,Best 1-window rule,detection,0.05,0.0
+wide,single_window,TERF,detection,0.08,0.0
+wide,single_window,Best 1-window rule,detection,0.08,0.0
+wide,single_window,TERF,detection,0.1,0.0
+wide,single_window,Best 1-window rule,detection,0.1,0.0
+wide,single_window,TERF,detection,0.12,0.00033
+wide,single_window,Best 1-window rule,detection,0.12,0.00017
+wide,single_window,TERF,detection,0.15,0.00217
+wide,single_window,Best 1-window rule,detection,0.15,0.00183
+wide,single_window,TERF,detection,0.18,0.00933
+wide,single_window,Best 1-window rule,detection,0.18,0.008
+wide,single_window,TERF,detection,0.2,0.023
+wide,single_window,Best 1-window rule,detection,0.2,0.0175
+wide,single_window,TERF,detection,0.22,0.0615
+wide,single_window,Best 1-window rule,detection,0.22,0.04417
+wide,single_window,TERF,detection,0.25,0.20567
+wide,single_window,Best 1-window rule,detection,0.25,0.14783
+wide,single_window,TERF,detection,0.28,0.45433
+wide,single_window,Best 1-window rule,detection,0.28,0.36783
+wide,single_window,TERF,detection,0.3,0.64883
+wide,single_window,Best 1-window rule,detection,0.3,0.57167
+wide,single_window,TERF,detection,0.35,0.91717
+wide,single_window,Best 1-window rule,detection,0.35,0.888
+wide,single_window,TERF,detection,0.4,0.98283
+wide,single_window,Best 1-window rule,detection,0.4,0.97833
+wide,single_window,TERF,detection,0.5,1.0
+wide,single_window,Best 1-window rule,detection,0.5,0.99983
+wide,single_window,TERF,detection,0.6,1.0
+wide,single_window,Best 1-window rule,detection,0.6,1.0
+wide,single_window,TERF,detection,0.7,1.0
+wide,single_window,Best 1-window rule,detection,0.7,1.0
+wide,single_window,TERF,detection,0.8,1.0
+wide,single_window,Best 1-window rule,detection,0.8,1.0
+wide,temporal_k10,TERF (any of k),normal_fpr,,0.105
+wide,temporal_k10,AT-TERF + deviation,normal_fpr,,0.003
+wide,temporal_k10,CUSUM (trust),normal_fpr,,0.001
+wide,temporal_k30,TERF (any of k),normal_fpr,,0.291
+wide,temporal_k30,AT-TERF + deviation,normal_fpr,,0.0085
+wide,temporal_k30,CUSUM (trust),normal_fpr,,0.008
+wide,temporal_k10,TERF (any of k),detection,0.05,0.0
+wide,temporal_k10,AT-TERF + deviation,detection,0.05,0.0
+wide,temporal_k10,CUSUM (trust),detection,0.05,0.0
+wide,temporal_k30,TERF (any of k),detection,0.05,0.0
+wide,temporal_k30,AT-TERF + deviation,detection,0.05,0.0
+wide,temporal_k30,CUSUM (trust),detection,0.05,0.0
+wide,temporal_k10,TERF (any of k),detection,0.08,0.0
+wide,temporal_k10,AT-TERF + deviation,detection,0.08,0.0
+wide,temporal_k10,CUSUM (trust),detection,0.08,0.0
+wide,temporal_k30,TERF (any of k),detection,0.08,0.0
+wide,temporal_k30,AT-TERF + deviation,detection,0.08,0.0
+wide,temporal_k30,CUSUM (trust),detection,0.08,0.0
+wide,temporal_k10,TERF (any of k),detection,0.1,0.0
+wide,temporal_k10,AT-TERF + deviation,detection,0.1,0.0
+wide,temporal_k10,CUSUM (trust),detection,0.1,0.0
+wide,temporal_k30,TERF (any of k),detection,0.1,0.002
+wide,temporal_k30,AT-TERF + deviation,detection,0.1,0.006
+wide,temporal_k30,CUSUM (trust),detection,0.1,0.0
+wide,temporal_k10,TERF (any of k),detection,0.12,0.002
+wide,temporal_k10,AT-TERF + deviation,detection,0.12,0.016
+wide,temporal_k10,CUSUM (trust),detection,0.12,0.0
+wide,temporal_k30,TERF (any of k),detection,0.12,0.01
+wide,temporal_k30,AT-TERF + deviation,detection,0.12,0.758
+wide,temporal_k30,CUSUM (trust),detection,0.12,0.462
+wide,temporal_k10,TERF (any of k),detection,0.15,0.012
+wide,temporal_k10,AT-TERF + deviation,detection,0.15,0.658
+wide,temporal_k10,CUSUM (trust),detection,0.15,0.262
+wide,temporal_k30,TERF (any of k),detection,0.15,0.032
+wide,temporal_k30,AT-TERF + deviation,detection,0.15,1.0
+wide,temporal_k30,CUSUM (trust),detection,0.15,1.0
+wide,temporal_k10,TERF (any of k),detection,0.18,0.088
+wide,temporal_k10,AT-TERF + deviation,detection,0.18,0.992
+wide,temporal_k10,CUSUM (trust),detection,0.18,0.968
+wide,temporal_k30,TERF (any of k),detection,0.18,0.272
+wide,temporal_k30,AT-TERF + deviation,detection,0.18,1.0
+wide,temporal_k30,CUSUM (trust),detection,0.18,1.0
+wide,temporal_k10,TERF (any of k),detection,0.2,0.234
+wide,temporal_k10,AT-TERF + deviation,detection,0.2,1.0
+wide,temporal_k10,CUSUM (trust),detection,0.2,0.998
+wide,temporal_k30,TERF (any of k),detection,0.2,0.54
+wide,temporal_k30,AT-TERF + deviation,detection,0.2,1.0
+wide,temporal_k30,CUSUM (trust),detection,0.2,1.0
+wide,temporal_k10,TERF (any of k),detection,0.25,0.894
+wide,temporal_k10,AT-TERF + deviation,detection,0.25,1.0
+wide,temporal_k10,CUSUM (trust),detection,0.25,1.0
+wide,temporal_k30,TERF (any of k),detection,0.25,1.0
+wide,temporal_k30,AT-TERF + deviation,detection,0.25,1.0
+wide,temporal_k30,CUSUM (trust),detection,0.25,1.0
+wide,temporal_k10,TERF (any of k),detection,0.3,1.0
+wide,temporal_k10,AT-TERF + deviation,detection,0.3,1.0
+wide,temporal_k10,CUSUM (trust),detection,0.3,1.0
+wide,temporal_k30,TERF (any of k),detection,0.3,1.0
+wide,temporal_k30,AT-TERF + deviation,detection,0.3,1.0
+wide,temporal_k30,CUSUM (trust),detection,0.3,1.0
+wide,temporal_k10,TERF (any of k),detection,0.4,1.0
+wide,temporal_k10,AT-TERF + deviation,detection,0.4,1.0
+wide,temporal_k10,CUSUM (trust),detection,0.4,1.0
+wide,temporal_k30,TERF (any of k),detection,0.4,1.0
+wide,temporal_k30,AT-TERF + deviation,detection,0.4,1.0
+wide,temporal_k30,CUSUM (trust),detection,0.4,1.0
+wide,temporal_k10,TERF (any of k),detection,0.5,1.0
+wide,temporal_k10,AT-TERF + deviation,detection,0.5,1.0
+wide,temporal_k10,CUSUM (trust),detection,0.5,1.0
+wide,temporal_k30,TERF (any of k),detection,0.5,1.0
+wide,temporal_k30,AT-TERF + deviation,detection,0.5,1.0
+wide,temporal_k30,CUSUM (trust),detection,0.5,1.0
+wide,temporal_k10,TERF (any of k),detection,0.6,1.0
+wide,temporal_k10,AT-TERF + deviation,detection,0.6,1.0
+wide,temporal_k10,CUSUM (trust),detection,0.6,1.0
+wide,temporal_k30,TERF (any of k),detection,0.6,1.0
+wide,temporal_k30,AT-TERF + deviation,detection,0.6,1.0
+wide,temporal_k30,CUSUM (trust),detection,0.6,1.0
+harsh20,single_window,TERF,normal_fpr,,0.02536
+harsh20,single_window,Best 1-window rule,normal_fpr,,0.01009
+harsh20,single_window,TERF,detection,0.05,0.0
+harsh20,single_window,Best 1-window rule,detection,0.05,0.0
+harsh20,single_window,TERF,detection,0.08,0.0
+harsh20,single_window,Best 1-window rule,detection,0.08,0.0
+harsh20,single_window,TERF,detection,0.1,0.0
+harsh20,single_window,Best 1-window rule,detection,0.1,0.0
+harsh20,single_window,TERF,detection,0.12,0.0
+harsh20,single_window,Best 1-window rule,detection,0.12,0.0
+harsh20,single_window,TERF,detection,0.15,0.0
+harsh20,single_window,Best 1-window rule,detection,0.15,0.0
+harsh20,single_window,TERF,detection,0.18,0.0
+harsh20,single_window,Best 1-window rule,detection,0.18,0.0
+harsh20,single_window,TERF,detection,0.2,0.0
+harsh20,single_window,Best 1-window rule,detection,0.2,0.0
+harsh20,single_window,TERF,detection,0.22,0.0
+harsh20,single_window,Best 1-window rule,detection,0.22,0.0
+harsh20,single_window,TERF,detection,0.25,0.00017
+harsh20,single_window,Best 1-window rule,detection,0.25,0.0
+harsh20,single_window,TERF,detection,0.28,0.00017
+harsh20,single_window,Best 1-window rule,detection,0.28,0.0
+harsh20,single_window,TERF,detection,0.3,0.0005
+harsh20,single_window,Best 1-window rule,detection,0.3,0.0
+harsh20,single_window,TERF,detection,0.35,0.00633
+harsh20,single_window,Best 1-window rule,detection,0.35,0.0
+harsh20,single_window,TERF,detection,0.4,0.02533
+harsh20,single_window,Best 1-window rule,detection,0.4,0.0005
+harsh20,single_window,TERF,detection,0.5,0.38517
+harsh20,single_window,Best 1-window rule,detection,0.5,0.0245
+harsh20,single_window,TERF,detection,0.6,0.60967
+harsh20,single_window,Best 1-window rule,detection,0.6,0.49967
+harsh20,single_window,TERF,detection,0.7,0.04517
+harsh20,single_window,Best 1-window rule,detection,0.7,0.97333
+harsh20,single_window,TERF,detection,0.8,0.01533
+harsh20,single_window,Best 1-window rule,detection,0.8,0.9995
+harsh20,temporal_k10,TERF (any of k),normal_fpr,,0.2055
+harsh20,temporal_k10,AT-TERF + deviation,normal_fpr,,0.0005
+harsh20,temporal_k10,CUSUM (trust),normal_fpr,,0.0
+harsh20,temporal_k30,TERF (any of k),normal_fpr,,0.5105
+harsh20,temporal_k30,AT-TERF + deviation,normal_fpr,,0.006
+harsh20,temporal_k30,CUSUM (trust),normal_fpr,,0.0105
+harsh20,temporal_k10,TERF (any of k),detection,0.05,0.0
+harsh20,temporal_k10,AT-TERF + deviation,detection,0.05,0.0
+harsh20,temporal_k10,CUSUM (trust),detection,0.05,0.0
+harsh20,temporal_k30,TERF (any of k),detection,0.05,0.0
+harsh20,temporal_k30,AT-TERF + deviation,detection,0.05,0.0
+harsh20,temporal_k30,CUSUM (trust),detection,0.05,0.0
+harsh20,temporal_k10,TERF (any of k),detection,0.08,0.0
+harsh20,temporal_k10,AT-TERF + deviation,detection,0.08,0.0
+harsh20,temporal_k10,CUSUM (trust),detection,0.08,0.0
+harsh20,temporal_k30,TERF (any of k),detection,0.08,0.0
+harsh20,temporal_k30,AT-TERF + deviation,detection,0.08,0.0
+harsh20,temporal_k30,CUSUM (trust),detection,0.08,0.0
+harsh20,temporal_k10,TERF (any of k),detection,0.1,0.0
+harsh20,temporal_k10,AT-TERF + deviation,detection,0.1,0.0
+harsh20,temporal_k10,CUSUM (trust),detection,0.1,0.0
+harsh20,temporal_k30,TERF (any of k),detection,0.1,0.0
+harsh20,temporal_k30,AT-TERF + deviation,detection,0.1,0.0
+harsh20,temporal_k30,CUSUM (trust),detection,0.1,0.0
+harsh20,temporal_k10,TERF (any of k),detection,0.12,0.0
+harsh20,temporal_k10,AT-TERF + deviation,detection,0.12,0.0
+harsh20,temporal_k10,CUSUM (trust),detection,0.12,0.0
+harsh20,temporal_k30,TERF (any of k),detection,0.12,0.0
+harsh20,temporal_k30,AT-TERF + deviation,detection,0.12,0.0
+harsh20,temporal_k30,CUSUM (trust),detection,0.12,0.0
+harsh20,temporal_k10,TERF (any of k),detection,0.15,0.0
+harsh20,temporal_k10,AT-TERF + deviation,detection,0.15,0.0
+harsh20,temporal_k10,CUSUM (trust),detection,0.15,0.0
+harsh20,temporal_k30,TERF (any of k),detection,0.15,0.0
+harsh20,temporal_k30,AT-TERF + deviation,detection,0.15,0.0
+harsh20,temporal_k30,CUSUM (trust),detection,0.15,0.0
+harsh20,temporal_k10,TERF (any of k),detection,0.18,0.0
+harsh20,temporal_k10,AT-TERF + deviation,detection,0.18,0.0
+harsh20,temporal_k10,CUSUM (trust),detection,0.18,0.0
+harsh20,temporal_k30,TERF (any of k),detection,0.18,0.0
+harsh20,temporal_k30,AT-TERF + deviation,detection,0.18,0.0
+harsh20,temporal_k30,CUSUM (trust),detection,0.18,0.0
+harsh20,temporal_k10,TERF (any of k),detection,0.2,0.0
+harsh20,temporal_k10,AT-TERF + deviation,detection,0.2,0.0
+harsh20,temporal_k10,CUSUM (trust),detection,0.2,0.0
+harsh20,temporal_k30,TERF (any of k),detection,0.2,0.0
+harsh20,temporal_k30,AT-TERF + deviation,detection,0.2,0.0
+harsh20,temporal_k30,CUSUM (trust),detection,0.2,0.0
+harsh20,temporal_k10,TERF (any of k),detection,0.25,0.0
+harsh20,temporal_k10,AT-TERF + deviation,detection,0.25,0.0
+harsh20,temporal_k10,CUSUM (trust),detection,0.25,0.0
+harsh20,temporal_k30,TERF (any of k),detection,0.25,0.002
+harsh20,temporal_k30,AT-TERF + deviation,detection,0.25,0.0
+harsh20,temporal_k30,CUSUM (trust),detection,0.25,0.0
+harsh20,temporal_k10,TERF (any of k),detection,0.3,0.014
+harsh20,temporal_k10,AT-TERF + deviation,detection,0.3,0.0
+harsh20,temporal_k10,CUSUM (trust),detection,0.3,0.0
+harsh20,temporal_k30,TERF (any of k),detection,0.3,0.028
+harsh20,temporal_k30,AT-TERF + deviation,detection,0.3,0.82
+harsh20,temporal_k30,CUSUM (trust),detection,0.3,0.398
+harsh20,temporal_k10,TERF (any of k),detection,0.4,0.222
+harsh20,temporal_k10,AT-TERF + deviation,detection,0.4,0.996
+harsh20,temporal_k10,CUSUM (trust),detection,0.4,0.97
+harsh20,temporal_k30,TERF (any of k),detection,0.4,0.516
+harsh20,temporal_k30,AT-TERF + deviation,detection,0.4,1.0
+harsh20,temporal_k30,CUSUM (trust),detection,0.4,1.0
+harsh20,temporal_k10,TERF (any of k),detection,0.5,0.99
+harsh20,temporal_k10,AT-TERF + deviation,detection,0.5,1.0
+harsh20,temporal_k10,CUSUM (trust),detection,0.5,1.0
+harsh20,temporal_k30,TERF (any of k),detection,0.5,1.0
+harsh20,temporal_k30,AT-TERF + deviation,detection,0.5,1.0
+harsh20,temporal_k30,CUSUM (trust),detection,0.5,1.0
+harsh20,temporal_k10,TERF (any of k),detection,0.6,1.0
+harsh20,temporal_k10,AT-TERF + deviation,detection,0.6,1.0
+harsh20,temporal_k10,CUSUM (trust),detection,0.6,1.0
+harsh20,temporal_k30,TERF (any of k),detection,0.6,1.0
+harsh20,temporal_k30,AT-TERF + deviation,detection,0.6,1.0
+harsh20,temporal_k30,CUSUM (trust),detection,0.6,1.0
+harsh30,single_window,TERF,normal_fpr,,0.00054
+harsh30,single_window,Best 1-window rule,normal_fpr,,0.01062
+harsh30,single_window,TERF,detection,0.05,0.0
+harsh30,single_window,Best 1-window rule,detection,0.05,0.0
+harsh30,single_window,TERF,detection,0.08,0.0
+harsh30,single_window,Best 1-window rule,detection,0.08,0.0
+harsh30,single_window,TERF,detection,0.1,0.0
+harsh30,single_window,Best 1-window rule,detection,0.1,0.0
+harsh30,single_window,TERF,detection,0.12,0.0
+harsh30,single_window,Best 1-window rule,detection,0.12,0.0
+harsh30,single_window,TERF,detection,0.15,0.0
+harsh30,single_window,Best 1-window rule,detection,0.15,0.0
+harsh30,single_window,TERF,detection,0.18,0.0
+harsh30,single_window,Best 1-window rule,detection,0.18,0.0
+harsh30,single_window,TERF,detection,0.2,0.0
+harsh30,single_window,Best 1-window rule,detection,0.2,0.0
+harsh30,single_window,TERF,detection,0.22,0.0
+harsh30,single_window,Best 1-window rule,detection,0.22,0.0
+harsh30,single_window,TERF,detection,0.25,0.0
+harsh30,single_window,Best 1-window rule,detection,0.25,0.0
+harsh30,single_window,TERF,detection,0.28,0.0
+harsh30,single_window,Best 1-window rule,detection,0.28,0.0
+harsh30,single_window,TERF,detection,0.3,0.00017
+harsh30,single_window,Best 1-window rule,detection,0.3,0.0
+harsh30,single_window,TERF,detection,0.35,0.00017
+harsh30,single_window,Best 1-window rule,detection,0.35,0.0
+harsh30,single_window,TERF,detection,0.4,0.00133
+harsh30,single_window,Best 1-window rule,detection,0.4,0.0
+harsh30,single_window,TERF,detection,0.5,0.001
+harsh30,single_window,Best 1-window rule,detection,0.5,0.0
+harsh30,single_window,TERF,detection,0.6,0.00117
+harsh30,single_window,Best 1-window rule,detection,0.6,0.00117
+harsh30,single_window,TERF,detection,0.7,0.0
+harsh30,single_window,Best 1-window rule,detection,0.7,0.03833
+harsh30,single_window,TERF,detection,0.8,0.0
+harsh30,single_window,Best 1-window rule,detection,0.8,0.6915
+harsh30,temporal_k10,TERF (any of k),normal_fpr,,0.002
+harsh30,temporal_k10,AT-TERF + deviation,normal_fpr,,0.005
+harsh30,temporal_k10,CUSUM (trust),normal_fpr,,0.002
+harsh30,temporal_k30,TERF (any of k),normal_fpr,,0.0075
+harsh30,temporal_k30,AT-TERF + deviation,normal_fpr,,0.009
+harsh30,temporal_k30,CUSUM (trust),normal_fpr,,0.0095
+harsh30,temporal_k10,TERF (any of k),detection,0.05,0.0
+harsh30,temporal_k10,AT-TERF + deviation,detection,0.05,0.0
+harsh30,temporal_k10,CUSUM (trust),detection,0.05,0.0
+harsh30,temporal_k30,TERF (any of k),detection,0.05,0.0
+harsh30,temporal_k30,AT-TERF + deviation,detection,0.05,0.0
+harsh30,temporal_k30,CUSUM (trust),detection,0.05,0.0
+harsh30,temporal_k10,TERF (any of k),detection,0.08,0.0
+harsh30,temporal_k10,AT-TERF + deviation,detection,0.08,0.0
+harsh30,temporal_k10,CUSUM (trust),detection,0.08,0.0
+harsh30,temporal_k30,TERF (any of k),detection,0.08,0.0
+harsh30,temporal_k30,AT-TERF + deviation,detection,0.08,0.0
+harsh30,temporal_k30,CUSUM (trust),detection,0.08,0.0
+harsh30,temporal_k10,TERF (any of k),detection,0.1,0.0
+harsh30,temporal_k10,AT-TERF + deviation,detection,0.1,0.0
+harsh30,temporal_k10,CUSUM (trust),detection,0.1,0.0
+harsh30,temporal_k30,TERF (any of k),detection,0.1,0.0
+harsh30,temporal_k30,AT-TERF + deviation,detection,0.1,0.0
+harsh30,temporal_k30,CUSUM (trust),detection,0.1,0.0
+harsh30,temporal_k10,TERF (any of k),detection,0.12,0.0
+harsh30,temporal_k10,AT-TERF + deviation,detection,0.12,0.0
+harsh30,temporal_k10,CUSUM (trust),detection,0.12,0.0
+harsh30,temporal_k30,TERF (any of k),detection,0.12,0.0
+harsh30,temporal_k30,AT-TERF + deviation,detection,0.12,0.0
+harsh30,temporal_k30,CUSUM (trust),detection,0.12,0.0
+harsh30,temporal_k10,TERF (any of k),detection,0.15,0.0
+harsh30,temporal_k10,AT-TERF + deviation,detection,0.15,0.0
+harsh30,temporal_k10,CUSUM (trust),detection,0.15,0.0
+harsh30,temporal_k30,TERF (any of k),detection,0.15,0.0
+harsh30,temporal_k30,AT-TERF + deviation,detection,0.15,0.0
+harsh30,temporal_k30,CUSUM (trust),detection,0.15,0.0
+harsh30,temporal_k10,TERF (any of k),detection,0.18,0.0
+harsh30,temporal_k10,AT-TERF + deviation,detection,0.18,0.0
+harsh30,temporal_k10,CUSUM (trust),detection,0.18,0.0
+harsh30,temporal_k30,TERF (any of k),detection,0.18,0.0
+harsh30,temporal_k30,AT-TERF + deviation,detection,0.18,0.0
+harsh30,temporal_k30,CUSUM (trust),detection,0.18,0.0
+harsh30,temporal_k10,TERF (any of k),detection,0.2,0.0
+harsh30,temporal_k10,AT-TERF + deviation,detection,0.2,0.0
+harsh30,temporal_k10,CUSUM (trust),detection,0.2,0.0
+harsh30,temporal_k30,TERF (any of k),detection,0.2,0.0
+harsh30,temporal_k30,AT-TERF + deviation,detection,0.2,0.0
+harsh30,temporal_k30,CUSUM (trust),detection,0.2,0.0
+harsh30,temporal_k10,TERF (any of k),detection,0.25,0.0
+harsh30,temporal_k10,AT-TERF + deviation,detection,0.25,0.0
+harsh30,temporal_k10,CUSUM (trust),detection,0.25,0.0
+harsh30,temporal_k30,TERF (any of k),detection,0.25,0.002
+harsh30,temporal_k30,AT-TERF + deviation,detection,0.25,0.0
+harsh30,temporal_k30,CUSUM (trust),detection,0.25,0.0
+harsh30,temporal_k10,TERF (any of k),detection,0.3,0.004
+harsh30,temporal_k10,AT-TERF + deviation,detection,0.3,0.0
+harsh30,temporal_k10,CUSUM (trust),detection,0.3,0.0
+harsh30,temporal_k30,TERF (any of k),detection,0.3,0.008
+harsh30,temporal_k30,AT-TERF + deviation,detection,0.3,0.0
+harsh30,temporal_k30,CUSUM (trust),detection,0.3,0.0
+harsh30,temporal_k10,TERF (any of k),detection,0.4,0.01
+harsh30,temporal_k10,AT-TERF + deviation,detection,0.4,0.0
+harsh30,temporal_k10,CUSUM (trust),detection,0.4,0.0
+harsh30,temporal_k30,TERF (any of k),detection,0.4,0.032
+harsh30,temporal_k30,AT-TERF + deviation,detection,0.4,0.05
+harsh30,temporal_k30,CUSUM (trust),detection,0.4,0.0
+harsh30,temporal_k10,TERF (any of k),detection,0.5,0.01
+harsh30,temporal_k10,AT-TERF + deviation,detection,0.5,0.71
+harsh30,temporal_k10,CUSUM (trust),detection,0.5,0.082
+harsh30,temporal_k30,TERF (any of k),detection,0.5,0.034
+harsh30,temporal_k30,AT-TERF + deviation,detection,0.5,1.0
+harsh30,temporal_k30,CUSUM (trust),detection,0.5,1.0
+harsh30,temporal_k10,TERF (any of k),detection,0.6,0.006
+harsh30,temporal_k10,AT-TERF + deviation,detection,0.6,1.0
+harsh30,temporal_k10,CUSUM (trust),detection,0.6,1.0
+harsh30,temporal_k30,TERF (any of k),detection,0.6,0.032
+harsh30,temporal_k30,AT-TERF + deviation,detection,0.6,1.0
+harsh30,temporal_k30,CUSUM (trust),detection,0.6,1.0

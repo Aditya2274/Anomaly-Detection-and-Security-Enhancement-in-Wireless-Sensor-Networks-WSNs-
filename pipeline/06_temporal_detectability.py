@@ -59,8 +59,11 @@ TARGET_FPR = 0.01
 CLUSTER_CH = {1: 10, 2: 30, 3: 50, 4: 70, 5: 90}
 
 
-def node_windows(n_nodes, kind, drop, rng):
-    """n_nodes x WINDOWS rows following pipeline/01 (Normal or Grayhole branch)."""
+def node_windows(n_nodes, kind, drop, rng, loss_ab=(1.5, 20.0)):
+    """n_nodes x WINDOWS rows following pipeline/01 (Normal or Grayhole branch).
+
+    loss_ab: Beta(a, b) parameters of honest per-window loss (default as in pipeline/01;
+    pipeline/09 varies them for the noise sensitivity analysis)."""
     n = n_nodes * WINDOWS
     node = np.repeat(np.arange(n_nodes), WINDOWS)
     window = np.tile(np.arange(1, WINDOWS + 1), n_nodes)
@@ -74,7 +77,7 @@ def node_windows(n_nodes, kind, drop, rng):
     sch_s, sch_r = rng.integers(1, 6, size=n), rng.integers(1, 6, size=n)
     energy_base = rng.uniform(0.7, 2.0, size=n)
     if kind == 'Normal':
-        ratio = rng.beta(1.5, 20.0, size=n)
+        ratio = rng.beta(loss_ab[0], loss_ab[1], size=n)
         energy = np.clip(energy_base - rng.uniform(0.04, 0.18, size=n), 0.1, 2.0)
     else:
         ratio = None
